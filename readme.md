@@ -6,6 +6,22 @@ Built on [RPGJS v5](https://v5.rpgjs.dev) (standalone).
 
 ![CodeQuest](public/codequest-art/codequest-emblem.png)
 
+## Play the Japanese village demo
+
+**[https://codequest.exams.live/](https://codequest.exams.live/)** — live Go Basics quest on a Japanese-styled Gopher Village.
+
+This public repo ships **Pipoya** starter maps so you can develop immediately. The hosted demo uses a separately licensed graphics pack that is **not** redistributed here. Screenshots below are from that live build.
+
+<p align="center">
+  <a href="https://codequest.exams.live/"><img src="docs/screenshots/title.jpg" alt="CodeQuest title screen over Japanese Gopher Village" width="720" /></a>
+</p>
+
+| Title | Placement quiz | Gopher Village |
+|-------|----------------|----------------|
+| ![Title](docs/screenshots/title.jpg) | ![Quiz](docs/screenshots/placement-quiz.jpg) | ![Village](docs/screenshots/village.jpg) |
+
+Want that look (or any other art) in your own clone? See **[Use your own graphics pack](docs/custom-graphics.md)**.
+
 ## Why CodeQuest?
 
 | | |
@@ -14,6 +30,7 @@ Built on [RPGJS v5](https://v5.rpgjs.dev) (standalone).
 | **Deterministic** | Same quiz answers → same difficulty → same puzzles and boss. No gameplay RNG. |
 | **Shared world** | Settlements and routes live in one atlas; packs bind into districts. |
 | **Ready demos** | Ship with **Go Basics** and **Generative AI vs Agentic AI**. |
+| **Bring your own art** | Swap spritesheets and Tiled maps; keep licensed vendor zips local. |
 
 ## Quick start
 
@@ -45,14 +62,13 @@ Hub: **Prompt Plaza**. Boss: **RunawayAgent** in the **Cave of Misuse**.
 | URL | `?pack=agentic-vs-genai` |
 | Default | `go-basics` |
 
-## Screenshots of the loop
+## Default art in this repo
 
 ```text
 Title → Placement quiz → Village lessons → Cave boss → Quest complete
 ```
 
-Maps use the RPGJS starter **Pipoya** tilesets. Characters use the starter `hero` / `female` sheets plus OpenGameArt animal sprites (see [docs/assets-licenses.md](docs/assets-licenses.md)).
-
+Maps use the RPGJS starter **Pipoya** tilesets. Characters use the starter `hero` / `female` sheets plus OpenGameArt animal sprites (see [docs/assets-licenses.md](docs/assets-licenses.md)). To replace them with your own pack: [docs/custom-graphics.md](docs/custom-graphics.md).
 ## Architecture
 
 ```text
@@ -83,6 +99,7 @@ node scripts/run-with-pack.mjs python-basics npm run dev
 Guides:
 
 - [docs/create-a-game.md](docs/create-a-game.md) — step-by-step
+- [docs/custom-graphics.md](docs/custom-graphics.md) — your own tiles / characters
 - [docs/pack-schema.md](docs/pack-schema.md) — schema reference
 - [packages/content/templates/checklist.md](packages/content/templates/checklist.md)
 
@@ -105,7 +122,8 @@ Placement answers determine tier; tier selects authored puzzles and bosses. See 
 ## License
 
 - **Code:** [MIT](LICENSE)
-- **Art:** Pipoya (via RPGJS starter) and OpenGameArt LPC fauna — see [docs/assets-licenses.md](docs/assets-licenses.md)
+- **Art in this repo:** Pipoya (via RPGJS starter) and OpenGameArt LPC fauna — see [docs/assets-licenses.md](docs/assets-licenses.md)
+- **Demo screenshots** (`docs/screenshots/`): captured from the hosted Japanese village build at [codequest.exams.live](https://codequest.exams.live/); the underlying licensed tilesets are not included in this repository
 - Pedagogical source for `agentic-vs-genai`: [IBM Think — Agentic AI vs generative AI](https://www.ibm.com/think/topics/agentic-ai-vs-generative-ai)
 
 ## Contributing
