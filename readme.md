@@ -16,9 +16,11 @@ This public repo ships **Pipoya** starter maps so you can develop immediately. T
   <a href="https://codequest.exams.live/"><img src="docs/screenshots/title.jpg" alt="CodeQuest title screen over Japanese Gopher Village" width="720" /></a>
 </p>
 
-| Title | Placement quiz | Gopher Village |
-|-------|----------------|----------------|
-| ![Title](docs/screenshots/title.jpg) | ![Quiz](docs/screenshots/placement-quiz.jpg) | ![Village](docs/screenshots/village.jpg) |
+| Title | Placement quiz |
+|-------|----------------|
+| ![Title](docs/screenshots/title.jpg) | ![Quiz](docs/screenshots/placement-quiz.jpg) |
+
+![Gopher Village](docs/screenshots/village.jpg)
 
 Want that look (or any other art) in your own clone? See **[Use your own graphics pack](docs/custom-graphics.md)**.
 
