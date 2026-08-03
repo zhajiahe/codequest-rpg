@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>CodeQuest</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./node_modules/@rpgjs/ui-css/src/reset.css">
+    <link rel="stylesheet" href="./node_modules/@rpgjs/ui-css/src/index.css">
+    <link rel="stylesheet" href="./node_modules/@rpgjs/ui-css/src/theme-default/theme.css">
+    <style>
+      :root {
+        --cq-bg: #1a1c2e;
+        --cq-surface-2: #252840;
+        --cq-border: #3a3f63;
+        --cq-text: #eaeaea;
+        --cq-muted: #9aa0b5;
+        --cq-blue: #7ec8e3;
+        --cq-gold: #f2c94c;
+        --cq-success: #a6e3a1;
+        --cq-danger: #f38ba8;
+        --cq-radius: 8px;
+      }
+      body, #rpg {
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+      }
+      .cq-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        box-sizing: border-box;
+        background: rgba(10, 12, 24, 0.82);
+        z-index: 100;
+      }
+      .cq-panel {
+        box-sizing: border-box;
+        max-width: 100%;
+        max-height: calc(100dvh - 2rem);
+        overflow: auto;
+        background: var(--cq-bg);
+        border: 4px solid var(--cq-blue);
+        border-radius: var(--cq-radius);
+        color: var(--cq-text);
+        font-family: 'Fredoka', sans-serif;
+      }
+      button:focus-visible, [tabindex]:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="rpg"></div>
+  </body>
+</html>

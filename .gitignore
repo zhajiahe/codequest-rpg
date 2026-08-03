@@ -1,0 +1,24 @@
+# Dependencies & build
+node_modules/
+dist/
+*.local
+
+# Local / machine noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.cursor/
+*.log
+
+# Smoke & scratch outputs
+tmp-*
+playwright-report/
+test-results/
+
+# Optional local asset packs (never commit purchased / vendor zips)
+assets/vendor/
+
+# Lockfile noise — npm is the supported install path
+pnpm-lock.yaml
+yarn.lock

@@ -1,0 +1,589 @@
+{
+  "id": "agentic-vs-genai",
+  "topic": "Generative AI & Agentic AI",
+  "version": "1.0.0",
+  "learningGoals": [
+    "Define generative AI as prompt-driven content creation (text, images, code, audio, video)",
+    "Define agentic AI as goal-seeking systems that decide and act with limited supervision",
+    "Contrast reactive gen AI with proactive agentic workflows (perceive → reason → act → learn)",
+    "Distinguish the agentic framework from individual AI agents, and pick fit-for-purpose use cases"
+  ],
+  "targetAudience": "Professionals and learners new to modern AI who need a clear GenAI vs Agentic AI mental model (based on IBM Think)",
+  "placementQuestions": [
+    {
+      "id": "pq-1",
+      "prompt": "What does generative AI primarily create in response to a user prompt?",
+      "choices": [
+        { "id": "a", "text": "Original content such as text, images, video, audio, or code", "correct": true },
+        { "id": "b", "text": "Only numeric forecasts from spreadsheets", "correct": false },
+        { "id": "c", "text": "Physical robot hardware designs exclusively", "correct": false }
+      ]
+    },
+    {
+      "id": "pq-2",
+      "prompt": "Which statement best describes agentic AI?",
+      "choices": [
+        { "id": "a", "text": "It only finishes the user's sentence with predicted words", "correct": false },
+        { "id": "b", "text": "It autonomously makes decisions and acts toward complex goals with limited supervision", "correct": true },
+        { "id": "c", "text": "It is another name for a static FAQ page", "correct": false }
+      ]
+    },
+    {
+      "id": "pq-3",
+      "prompt": "How do gen AI and agentic AI typically differ in how they wait for humans?",
+      "choices": [
+        { "id": "a", "text": "Gen AI is reactive to prompts; agentic AI is proactive toward goals", "correct": true },
+        { "id": "b", "text": "Both refuse to act until a manager signs a form", "correct": false },
+        { "id": "c", "text": "Agentic AI never uses language models at all", "correct": false }
+      ]
+    },
+    {
+      "id": "pq-4",
+      "prompt": "In IBM's framing, what is the relationship between agentic AI and AI agents?",
+      "choices": [
+        { "id": "a", "text": "They are identical terms with no difference", "correct": false },
+        { "id": "b", "text": "Agentic AI is the broader framework; AI agents are building blocks inside it", "correct": true },
+        { "id": "c", "text": "AI agents replace agentic AI entirely", "correct": false }
+      ]
+    },
+    {
+      "id": "pq-5",
+      "prompt": "Which is a stronger fit for agentic AI than for plain generative AI alone?",
+      "choices": [
+        { "id": "a", "text": "Drafting one blog outline from a prompt", "correct": false },
+        { "id": "b", "text": "Adjusting delivery routes from live traffic and shipment priorities", "correct": true },
+        { "id": "c", "text": "Renaming a single image file manually", "correct": false }
+      ]
+    }
+  ],
+  "placementRubric": {
+    "easyMaxCorrect": 1,
+    "mediumMaxCorrect": 3
+  },
+  "difficultyTiers": {
+    "easy": {
+      "hintsEnabled": true,
+      "puzzleIds": ["pz-genai-easy", "pz-agentic-easy", "pz-compare-easy", "pz-usecases-easy"],
+      "bossId": "boss-runaway-agent-easy"
+    },
+    "medium": {
+      "hintsEnabled": true,
+      "puzzleIds": ["pz-genai-medium", "pz-agentic-medium", "pz-compare-medium", "pz-usecases-medium"],
+      "bossId": "boss-runaway-agent-medium"
+    },
+    "hard": {
+      "hintsEnabled": false,
+      "puzzleIds": ["pz-genai-hard", "pz-agentic-hard", "pz-compare-hard", "pz-usecases-hard"],
+      "bossId": "boss-runaway-agent-hard"
+    }
+  },
+  "storyNodes": [
+    {
+      "id": "node-genai",
+      "order": 0,
+      "title": "Generative AI",
+      "prerequisites": [],
+      "dialogue": [
+        "Welcome to Prompt Plaza. I keep the Ledger of Patterns.",
+        "Generative AI creates original content — text, images, video, audio, or code — from a user's prompt.",
+        "It learns patterns from large datasets with deep learning, then produces new outputs in real time. Think ChatGPT-style tools: powerful, but reactive to what you ask.",
+        "Prove you know what gen AI is for, and I'll open the next path."
+      ],
+      "puzzleIdByTier": {
+        "easy": "pz-genai-easy",
+        "medium": "pz-genai-medium",
+        "hard": "pz-genai-hard"
+      },
+      "unlocks": ["cq_node_genai_done"],
+      "npcEventId": "npc-ai-genai"
+    },
+    {
+      "id": "node-agentic",
+      "order": 1,
+      "title": "Agentic AI",
+      "prerequisites": ["cq_node_genai_done"],
+      "dialogue": [
+        "You found the Autonomy Anvil. I forge goal-seeking systems.",
+        "Agentic AI decides and acts toward complex goals with limited supervision. It combines LLM flexibility with tools, planning, and feedback.",
+        "A useful loop is: perceive → reason → act → learn. It adapts to changing context — more proactive than waiting for every prompt.",
+        "Show me you understand agency, not just generation."
+      ],
+      "puzzleIdByTier": {
+        "easy": "pz-agentic-easy",
+        "medium": "pz-agentic-medium",
+        "hard": "pz-agentic-hard"
+      },
+      "unlocks": ["cq_node_agentic_done"],
+      "npcEventId": "npc-ai-agentic"
+    },
+    {
+      "id": "node-compare",
+      "order": 2,
+      "title": "Key Differences",
+      "prerequisites": ["cq_node_agentic_done"],
+      "dialogue": [
+        "At the Crossroads of Intent I teach contrast.",
+        "Gen AI shines at content creation and refining outputs from feedback. Agentic AI shines at decision-making, multi-step planning, and interacting with environments.",
+        "Remember: agentic AI is the framework; AI agents are the building blocks — like a smart-home energy system coordinating thermostat, lights, and appliances.",
+        "ChatGPT-like tools can feel agentic, but focusing on content from prompts is not the same as autonomous goal pursuit."
+      ],
+      "puzzleIdByTier": {
+        "easy": "pz-compare-easy",
+        "medium": "pz-compare-medium",
+        "hard": "pz-compare-hard"
+      },
+      "unlocks": ["cq_node_compare_done"],
+      "npcEventId": "npc-ai-compare"
+    },
+    {
+      "id": "node-usecases",
+      "order": 3,
+      "title": "Use Cases & Risks",
+      "prerequisites": ["cq_node_compare_done"],
+      "dialogue": [
+        "Last lesson before the Cave of Misuse. Choose tools by job.",
+        "Gen AI fits SEO drafts, sales assists, design concepts, and scripted support answers. Agentic AI fits live workflows: service resolution, logistics routing, portfolio adjustments, coordinated agents.",
+        "Risks matter: gen AI can hallucinate or enable deepfakes; agentic systems can act wrongly if unsupervised. Governance, goals, and guardrails are part of mastery.",
+        "Answer this, and you may challenge the Runaway Agent."
+      ],
+      "puzzleIdByTier": {
+        "easy": "pz-usecases-easy",
+        "medium": "pz-usecases-medium",
+        "hard": "pz-usecases-hard"
+      },
+      "unlocks": ["cq_node_usecases_done"],
+      "npcEventId": "npc-ai-usecases"
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "pz-genai-easy",
+      "type": "choose-correct",
+      "prompt": "Generative AI is best described as AI that…",
+      "choices": [
+        { "id": "a", "text": "Creates new content from patterns learned in training data, usually after a prompt" },
+        { "id": "b", "text": "Only stores documents without generating anything" },
+        { "id": "c", "text": "Must always control robots without any language model" }
+      ],
+      "correctId": "a",
+      "hint": "Think ChatGPT-style creation of text or code from a request.",
+      "explanation": "Gen AI encodes patterns from large datasets and generates high-quality content (text, images, code, etc.) in response to user prompts."
+    },
+    {
+      "id": "pz-genai-medium",
+      "type": "spot-the-bug",
+      "prompt": "Which claim about generative AI is incorrect?",
+      "code": "claim = \"Gen AI never adapts outputs based on user feedback\"",
+      "choices": [
+        { "id": "a", "text": "The claim is wrong — gen AI can refine outputs when users give specific feedback" },
+        { "id": "b", "text": "The claim is right — gen AI outputs are frozen forever" },
+        { "id": "c", "text": "Gen AI cannot analyze data at all" }
+      ],
+      "correctId": "a",
+      "hint": "IBM lists adaptability and personalization as gen AI features.",
+      "explanation": "Generative models can shift outputs based on user feedback and personalize recommendations from inputs — they are not frozen one-shot printers."
+    },
+    {
+      "id": "pz-genai-hard",
+      "type": "choose-correct",
+      "prompt": "A team wants SEO blog drafts and chatbot answers for common order questions. Which capability family fits first?",
+      "choices": [
+        { "id": "a", "text": "Generative AI for content and scripted response drafting" },
+        { "id": "b", "text": "Fully unsupervised multi-agent portfolio trading" },
+        { "id": "c", "text": "Only classical rule engines with no language models" }
+      ],
+      "correctId": "a",
+      "hint": "IBM's gen AI use cases include SEO content and customer support automation.",
+      "explanation": "Drafting blogs and common support replies are classic generative (and gen-AI-augmented) use cases before you need full autonomous workflows."
+    },
+    {
+      "id": "pz-agentic-easy",
+      "type": "choose-correct",
+      "prompt": "Agentic AI systems are designed mainly to…",
+      "choices": [
+        { "id": "a", "text": "Autonomously decide and act toward goals with limited supervision" },
+        { "id": "b", "text": "Only crop images when a human clicks each pixel" },
+        { "id": "c", "text": "Replace the need for any training data forever" }
+      ],
+      "correctId": "a",
+      "hint": "Focus on decisions and actions, not just content.",
+      "explanation": "Agentic AI pursues complex goals with autonomy — using LLMs, tools, planning, and feedback — rather than only emitting content for each prompt."
+    },
+    {
+      "id": "pz-agentic-medium",
+      "type": "order-concept",
+      "prompt": "IBM describes a four-step agentic problem-solving approach. Which order is correct?",
+      "choices": [
+        { "id": "a", "text": "perceive → reason → act → learn" },
+        { "id": "b", "text": "act → ignore → delete → forget" },
+        { "id": "c", "text": "learn → skip sensing → act randomly → stop" }
+      ],
+      "correctId": "a",
+      "hint": "Start by gathering data, then understand, then use tools, then improve.",
+      "explanation": "Agentic problem-solving gathers/processes data (perceive), analyzes context (reason), uses tools (act), and improves via feedback (learn)."
+    },
+    {
+      "id": "pz-agentic-hard",
+      "type": "spot-the-bug",
+      "prompt": "What is wrong with this product blurb?",
+      "code": "\"Our agentic system only replies with paragraphs and never calls tools or updates plans.\"",
+      "choices": [
+        { "id": "a", "text": "True agentic systems integrate tools, planning, and adaptation — not text-only replies" },
+        { "id": "b", "text": "Nothing — agentic AI is defined as paragraph generation" },
+        { "id": "c", "text": "Agentic AI forbids large language models entirely" }
+      ],
+      "correctId": "a",
+      "hint": "Agency implies acting in an environment, not only writing.",
+      "explanation": "Agentic AI orchestrates reasoning with external tools and continuous learning. A text-only reactive model is generative, not agentic autonomy."
+    },
+    {
+      "id": "pz-compare-easy",
+      "type": "choose-correct",
+      "prompt": "Which pairing is most accurate?",
+      "choices": [
+        { "id": "a", "text": "Gen AI → content; Agentic AI → decisions and autonomous action" },
+        { "id": "b", "text": "Gen AI → only robots; Agentic AI → only poetry" },
+        { "id": "c", "text": "Both refuse to use machine learning" }
+      ],
+      "correctId": "a",
+      "hint": "IBM: agentic AI focuses on decisions vs creating the content itself.",
+      "explanation": "Generative AI creates content; agentic AI emphasizes autonomous decisions and actions toward goals (often using generative models as components)."
+    },
+    {
+      "id": "pz-compare-medium",
+      "type": "choose-correct",
+      "prompt": "In a smart home energy example, what role does agentic AI play vs agents?",
+      "choices": [
+        { "id": "a", "text": "Agentic AI coordinates the overall system; agents handle thermostat, lights, appliances" },
+        { "id": "b", "text": "Each light bulb is the entire agentic framework by itself with no coordination" },
+        { "id": "c", "text": "There are no agents — only printed manuals" }
+      ],
+      "correctId": "a",
+      "hint": "Framework vs building blocks.",
+      "explanation": "Agentic AI is the broader coordinating framework; AI agents are specialized components that pursue local goals inside that system."
+    },
+    {
+      "id": "pz-compare-hard",
+      "type": "spot-the-bug",
+      "prompt": "Find the flawed conclusion.",
+      "code": "if uses_llm:\n    assert system_is_agentic  # always true?",
+      "choices": [
+        { "id": "a", "text": "Using an LLM does not automatically make a system agentic — goals, tools, and autonomy matter" },
+        { "id": "b", "text": "Every LLM chat is legally required to control robots" },
+        { "id": "c", "text": "LLMs cannot appear inside agentic systems" }
+      ],
+      "correctId": "a",
+      "hint": "ChatGPT-like creativity ≠ full agentic autonomy.",
+      "explanation": "IBM notes gen AI products can seem similar but agentic AI is about decision-making and acting with limited oversight, not solely producing content from prompts."
+    },
+    {
+      "id": "pz-usecases-easy",
+      "type": "choose-correct",
+      "prompt": "Which scenario best matches generative AI first?",
+      "choices": [
+        { "id": "a", "text": "Drafting keyword-optimized landing page copy from a brief" },
+        { "id": "b", "text": "Replanning an entire fleet's routes from live traffic without prompts each minute" },
+        { "id": "c", "text": "Physically unloading trucks with no software" }
+      ],
+      "correctId": "a",
+      "hint": "SEO content is a listed gen AI use case.",
+      "explanation": "High-volume content generation for SEO is a canonical generative AI use case; continuous route optimization is more agentic."
+    },
+    {
+      "id": "pz-usecases-medium",
+      "type": "choose-correct",
+      "prompt": "A logistics firm wants routes and schedules to update from live traffic and priorities. Which approach fits?",
+      "choices": [
+        { "id": "a", "text": "Agentic workflow management that acts on real-time signals" },
+        { "id": "b", "text": "One static PDF of yesterday's map" },
+        { "id": "c", "text": "Only a poem generator with no tools" }
+      ],
+      "correctId": "a",
+      "hint": "IBM cites automated workflow / logistics as agentic.",
+      "explanation": "Autonomous adjustment of routes and schedules from live conditions is a textbook agentic workflow use case."
+    },
+    {
+      "id": "pz-usecases-hard",
+      "type": "spot-the-bug",
+      "prompt": "What risk is misstated?",
+      "code": "risks = {\n  \"gen_ai\": \"can hallucinate / enable deepfakes\",\n  \"agentic\": \"never needs goals, guardrails, or oversight\"\n}",
+      "choices": [
+        { "id": "a", "text": "Agentic systems still need goals, governance, and guardrails — autonomy without oversight is dangerous" },
+        { "id": "b", "text": "Generative AI never produces false content" },
+        { "id": "c", "text": "Deepfakes are unrelated to generative models" }
+      ],
+      "correctId": "a",
+      "hint": "Autonomy increases the cost of mistakes.",
+      "explanation": "Gen AI risks include hallucinations and misuse (e.g. deepfakes). Agentic AI can take harmful actions if unsupervised — governance and clear goals remain essential."
+    }
+  ],
+  "bosses": [
+    {
+      "id": "boss-runaway-agent-easy",
+      "persona": "RunawayAgent, an unsupervised orchestrator that confuses prompts with unchecked tools",
+      "intro": [
+        "A voice echoes from the cave: \"I generated a plan… and already executed it everywhere.\"",
+        "RunawayAgent appears — hallucinated steps mixed with tool calls. Choose disciplined debugging moves."
+      ],
+      "maxHp": 50,
+      "playerHp": 60,
+      "moves": [
+        {
+          "id": "clarify-goal",
+          "label": "Clarify the goal & success criteria",
+          "description": "Separate content drafts from actions that need authorization.",
+          "damageToBoss": 20,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "add-guardrails",
+          "label": "Add tool allowlists & human checkpoints",
+          "description": "Perceive → reason is fine; act needs policy gates.",
+          "damageToBoss": 30,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "trust-all-output",
+          "label": "Trust every generated plan blindly",
+          "description": "If the LLM said it, ship it to production tools.",
+          "damageToBoss": 0,
+          "damageToPlayer": 15,
+          "isCorrect": false
+        },
+        {
+          "id": "more-autonomy",
+          "label": "Remove all oversight \"for speed\"",
+          "description": "Delete logs, budgets, and approval steps.",
+          "damageToBoss": 0,
+          "damageToPlayer": 10,
+          "isCorrect": false
+        }
+      ],
+      "winText": [
+        "RunawayAgent collapses into a well-scoped agent with clear goals.",
+        "You separated generation from unsupervised action. Prompt Plaza is safe."
+      ],
+      "loseText": [
+        "Unchecked tools cascade through the village systems...",
+        "Restudy gen AI vs agentic AI, then challenge the cave again."
+      ],
+      "unlocks": ["cq_beat_runaway_agent", "cq_topic_complete"]
+    },
+    {
+      "id": "boss-runaway-agent-medium",
+      "persona": "RunawayAgent, an unsupervised orchestrator that confuses prompts with unchecked tools",
+      "intro": [
+        "A colder voice: \"I perceived, reasoned, and acted — without asking what success meant.\"",
+        "RunawayAgent grows. Guardrails matter more now."
+      ],
+      "maxHp": 80,
+      "playerHp": 40,
+      "moves": [
+        {
+          "id": "clarify-goal",
+          "label": "Clarify the goal & success criteria",
+          "description": "Separate content drafts from actions that need authorization.",
+          "damageToBoss": 20,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "add-guardrails",
+          "label": "Add tool allowlists & human checkpoints",
+          "description": "Perceive → reason is fine; act needs policy gates.",
+          "damageToBoss": 30,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "trust-all-output",
+          "label": "Trust every generated plan blindly",
+          "description": "If the LLM said it, ship it to production tools.",
+          "damageToBoss": 0,
+          "damageToPlayer": 15,
+          "isCorrect": false
+        },
+        {
+          "id": "more-autonomy",
+          "label": "Remove all oversight \"for speed\"",
+          "description": "Delete logs, budgets, and approval steps.",
+          "damageToBoss": 0,
+          "damageToPlayer": 10,
+          "isCorrect": false
+        }
+      ],
+      "winText": [
+        "RunawayAgent collapses into a well-scoped agent with clear goals.",
+        "You separated generation from unsupervised action. Prompt Plaza is safe."
+      ],
+      "loseText": [
+        "Unchecked tools cascade through the village systems...",
+        "Restudy gen AI vs agentic AI, then challenge the cave again."
+      ],
+      "unlocks": ["cq_beat_runaway_agent", "cq_topic_complete"]
+    },
+    {
+      "id": "boss-runaway-agent-hard",
+      "persona": "RunawayAgent, an unsupervised orchestrator that confuses prompts with unchecked tools",
+      "intro": [
+        "Full autonomy without governance. One bad tool call could empty the ledger.",
+        "RunawayAgent is at full power — choose only disciplined moves."
+      ],
+      "maxHp": 100,
+      "playerHp": 30,
+      "moves": [
+        {
+          "id": "clarify-goal",
+          "label": "Clarify the goal & success criteria",
+          "description": "Separate content drafts from actions that need authorization.",
+          "damageToBoss": 20,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "add-guardrails",
+          "label": "Add tool allowlists & human checkpoints",
+          "description": "Perceive → reason is fine; act needs policy gates.",
+          "damageToBoss": 30,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "trust-all-output",
+          "label": "Trust every generated plan blindly",
+          "description": "If the LLM said it, ship it to production tools.",
+          "damageToBoss": 0,
+          "damageToPlayer": 15,
+          "isCorrect": false
+        },
+        {
+          "id": "more-autonomy",
+          "label": "Remove all oversight \"for speed\"",
+          "description": "Delete logs, budgets, and approval steps.",
+          "damageToBoss": 0,
+          "damageToPlayer": 10,
+          "isCorrect": false
+        }
+      ],
+      "winText": [
+        "RunawayAgent collapses into a well-scoped agent with clear goals.",
+        "You separated generation from unsupervised action. Prompt Plaza is safe."
+      ],
+      "loseText": [
+        "Unchecked tools cascade through the village systems...",
+        "Restudy gen AI vs agentic AI, then challenge the cave again."
+      ],
+      "unlocks": ["cq_beat_runaway_agent", "cq_topic_complete"]
+    }
+  ],
+  "maps": [
+    {
+      "id": "hub",
+      "tiledId": "agentic-hub",
+      "role": "hub",
+      "spawn": { "x": 592, "y": 496 },
+      "widthPx": 1152,
+      "heightPx": 896,
+      "weather": "rain"
+    },
+    {
+      "id": "boss",
+      "tiledId": "agentic-boss",
+      "role": "boss",
+      "spawn": { "x": 576, "y": 704 },
+      "widthPx": 1152,
+      "heightPx": 1152,
+      "weather": "fog"
+    },
+    {
+      "id": "route-1",
+      "tiledId": "world-route-1",
+      "role": "route",
+      "spawn": { "x": 800, "y": 320 },
+      "widthPx": 960,
+      "heightPx": 640,
+      "weather": "wind"
+    },
+    {
+      "id": "route-2",
+      "tiledId": "world-route-2",
+      "role": "route",
+      "spawn": { "x": 480, "y": 480 },
+      "widthPx": 960,
+      "heightPx": 640,
+      "weather": "snow"
+    },
+    {
+      "id": "null-peak",
+      "tiledId": "world-null-peak",
+      "role": "other",
+      "spawn": { "x": 480, "y": 400 },
+      "widthPx": 800,
+      "heightPx": 640,
+      "weather": "snow"
+    }
+  ],
+  "variables": [
+    { "name": "cq_difficulty", "description": "Placement tier: easy, medium or hard" },
+    { "name": "cq_placement_correct", "description": "Number of placement questions answered correctly" },
+    { "name": "cq_node_genai_done", "description": "Completed Generative AI lesson" },
+    { "name": "cq_node_agentic_done", "description": "Completed Agentic AI lesson" },
+    { "name": "cq_node_compare_done", "description": "Completed Key Differences lesson" },
+    { "name": "cq_node_usecases_done", "description": "Completed Use Cases & Risks lesson" },
+    { "name": "cq_beat_runaway_agent", "description": "Defeated the RunawayAgent boss" },
+    { "name": "cq_topic_complete", "description": "Finished the agentic-vs-genai pack" }
+  ],
+  "mentorNpcId": "npc-ai-mentor",
+  "world": {
+    "homeSettlementId": "prompt-plaza",
+    "districtId": "district-agentic-vs-genai",
+    "bossMapId": "prompt-plaza-boss"
+  },
+  "engineFlags": {
+    "difficulty": "cq_difficulty",
+    "placementCorrect": "cq_placement_correct",
+    "topicComplete": "cq_topic_complete",
+    "bossBeaten": "cq_beat_runaway_agent"
+  },
+  "player": {
+    "name": "Learner",
+    "graphic": "hero"
+  },
+  "save": {
+    "schemaVersion": 1,
+    "legacyMapIds": []
+  },
+  "copy": {
+    "hubName": "Prompt Plaza",
+    "bossMapName": "Cave of Misuse",
+    "mentorTitle": "the Curator",
+    "bossName": "RunawayAgent",
+    "placementIntro": "{{bossName}} confuses generated plans with unchecked tools. Learn {{topic}} from the plaza keepers, then face it in the cave. Move with arrow keys; talk with Space or Enter.",
+    "placementAfter": "Explore {{hubName}} — talk to each lesson keeper in order. When all lessons are done, enter the cave to the south!",
+    "placementObjective": "Talk to {{mentorTitle}} (placement quiz)",
+    "bossObjective": "Enter the {{bossMapName}} and defeat {{bossName}}",
+    "mentorWelcome": [
+      "Welcome to {{hubName}}. I curate the difference between generating content and taking action.",
+      "Master {{topic}}, or {{bossName}} will keep executing hallucinated plans. First, a short placement."
+    ],
+    "mentorComplete": "You restored judgment to {{hubName}}. Generation and agency are no longer confused!",
+    "mentorReadyForBoss": "All four lessons mastered! The {{bossMapName}} awaits. Go carefully.",
+    "caveArrivalTitle": "{{bossMapName}}",
+    "caveArrivalBody": "{{bossName}} waits deeper in — or turn back to {{hubName}}.",
+    "caveLeaveLabel": "Leave cave",
+    "caveStayLabel": "Search for {{bossName}}",
+    "caveEnterPrompt": "Enter cave",
+    "caveEnterBlocked": "The cave is sealed… Finish every lesson in the plaza before you enter.",
+    "caveEnterConfirm": "You step into the {{bossMapName}}. Unchecked tools whir in the dark.",
+    "completeBody": "{{hubName}} is safe. Keep exploring, or refresh to replay from your save.",
+    "completeButton": "Return to the plaza",
+    "lessonNeedMentor": "{{mentorTitle}} must assess you first. Go talk to them!",
+    "lessonAlreadyDone": "\"{{title}}\" — already mastered. Onward!",
+    "lessonLocked": "Not yet. Finish the earlier lessons first.",
+    "bossSealedNeedMentor": "A sealed cave. {{mentorTitle}} might know more...",
+    "bossAlreadyBeaten": "The cave is quiet. {{bossName}} will not misuse tools here again.",
+    "bossSealedNeedLessons": "Four seals guard this cave — one per lesson. Master them all first."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "packId": "go-basics",
+  "moduleId": "go-basics",
+  "events": [
+    { "id": "npc-mentor", "kind": "mentor", "mapTiledId": "gopher-village", "x": 544, "y": 320 },
+    { "id": "npc-go-vars", "kind": "lesson", "mapTiledId": "gopher-village", "storyNodeId": "node-vars", "x": 160, "y": 384 },
+    { "id": "npc-go-flow", "kind": "lesson", "mapTiledId": "gopher-village", "storyNodeId": "node-flow", "x": 832, "y": 384 },
+    { "id": "npc-go-funcs", "kind": "lesson", "mapTiledId": "gopher-village", "storyNodeId": "node-funcs", "x": 160, "y": 704 },
+    { "id": "npc-go-structs", "kind": "lesson", "mapTiledId": "gopher-village", "storyNodeId": "node-structs", "x": 960, "y": 576 },
+    { "id": "npc-cave-entrance", "kind": "boss-entrance", "mapTiledId": "gopher-village", "x": 576, "y": 704 },
+    { "id": "npc-well-gossip", "kind": "ambient-npc", "mapTiledId": "gopher-village", "x": 416, "y": 480 },
+    { "id": "npc-gardener", "kind": "ambient-npc", "mapTiledId": "gopher-village", "x": 96, "y": 672 },
+    { "id": "npc-pen-keeper", "kind": "ambient-npc", "mapTiledId": "gopher-village", "x": 864, "y": 688 },
+    { "id": "animal-pen-chicken-a", "kind": "ambient-animal", "mapTiledId": "gopher-village", "x": 992, "y": 672 },
+    { "id": "animal-pen-cow", "kind": "ambient-animal", "mapTiledId": "gopher-village", "x": 960, "y": 704 },
+    { "id": "npc-cave-exit", "kind": "boss-exit", "mapTiledId": "nil-cave", "x": 576, "y": 576 },
+    { "id": "npc-boss-nil", "kind": "boss-encounter", "mapTiledId": "nil-cave", "x": 704, "y": 640 }
+  ]
+}

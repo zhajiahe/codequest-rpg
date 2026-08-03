@@ -1,0 +1,46 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["dom", "esnext"],
+    "module": "ES2020",
+    "outDir": "./lib",
+    "rootDir": ".",
+    "strict": true,
+    "sourceMap": true,
+    "strictNullChecks": true,
+    "strictPropertyInitialization": false,
+    "moduleResolution": "bundler",
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "removeComments": false,
+    "noUnusedParameters": false,
+    "noUnusedLocals": false,
+    "noImplicitThis": false,
+    "noImplicitAny": false,
+    "noImplicitReturns": false,
+    "declaration": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "stripInternal": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "packages/content/**/*.ts",
+    "packages/world/**/*.ts",
+    "src/types/**/*",
+    "node_modules/canvasengine/*"
+  ],
+  "exclude": [
+    "src/tiled/**/*.tsx",
+    "packages/content/registry.ts",
+    "packages/content/validate-cli.ts",
+    "dist",
+    "node_modules"
+  ],
+  "typeRoots": [
+    "node_modules/@types",
+    "src/types"
+  ]
+}

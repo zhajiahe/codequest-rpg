@@ -1,0 +1,83 @@
+[
+  {
+    "viewport": {
+      "width": 1024,
+      "height": 576
+    },
+    "panel": {
+      "width": 560,
+      "height": 379,
+      "overflowY": "auto"
+    },
+    "heading": "CodeQuest",
+    "description": "Learn Golang. Help the village. Defeat the bug.",
+    "buttons": [
+      {
+        "label": "New Quest",
+        "disabled": false,
+        "width": 552,
+        "height": 47
+      },
+      {
+        "label": "Continue",
+        "disabled": true,
+        "width": 552,
+        "height": 47
+      }
+    ]
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "panel": {
+      "width": 560,
+      "height": 379,
+      "overflowY": "auto"
+    },
+    "heading": "CodeQuest",
+    "description": "Learn Golang. Help the village. Defeat the bug.",
+    "buttons": [
+      {
+        "label": "New Quest",
+        "disabled": false,
+        "width": 552,
+        "height": 47
+      },
+      {
+        "label": "Continue",
+        "disabled": true,
+        "width": 552,
+        "height": 47
+      }
+    ]
+  },
+  {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "panel": {
+      "width": 560,
+      "height": 379,
+      "overflowY": "auto"
+    },
+    "heading": "CodeQuest",
+    "description": "Learn Golang. Help the village. Defeat the bug.",
+    "buttons": [
+      {
+        "label": "New Quest",
+        "disabled": false,
+        "width": 552,
+        "height": 47
+      },
+      {
+        "label": "Continue",
+        "disabled": true,
+        "width": 552,
+        "height": 47
+      }
+    ]
+  }
+]

@@ -1,0 +1,33 @@
+name: CodeQuest quality
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run maps:generate
+      - run: git diff --exit-code -- src/tiled
+      - run: npm run quality:check
+      - name: Browser quality gates
+        run: |
+          npm run dev > /tmp/codequest-vite.log 2>&1 &
+          for i in {1..60}; do
+            curl --fail --silent http://127.0.0.1:5173 >/dev/null && break
+            sleep 1
+          done
+          curl --fail http://127.0.0.1:5173 >/dev/null
+          npm run visual:check
+          npm run smoke:boot
+          npm run smoke:hud
+

@@ -1,0 +1,574 @@
+{
+  "id": "go-basics",
+  "topic": "Golang",
+  "version": "1.0.0",
+  "learningGoals": [
+    "Declare and use variables with Go's type system",
+    "Write control flow with for, if and switch",
+    "Define functions with multiple return values and defer",
+    "Use structs and idiomatic error handling"
+  ],
+  "targetAudience": "Programmers new to Go (any prior language welcome)",
+  "placementQuestions": [
+    {
+      "id": "pq-1",
+      "prompt": "Which keyword declares a variable in Go?",
+      "choices": [
+        { "id": "a", "text": "var", "correct": true },
+        { "id": "b", "text": "let", "correct": false },
+        { "id": "c", "text": "dim", "correct": false }
+      ]
+    },
+    {
+      "id": "pq-2",
+      "prompt": "What is the zero value of an int in Go?",
+      "choices": [
+        { "id": "a", "text": "nil", "correct": false },
+        { "id": "b", "text": "0", "correct": true },
+        { "id": "c", "text": "undefined", "correct": false }
+      ]
+    },
+    {
+      "id": "pq-3",
+      "prompt": "Which loop keywords does Go have?",
+      "choices": [
+        { "id": "a", "text": "for, while and do-while", "correct": false },
+        { "id": "b", "text": "only for", "correct": true },
+        { "id": "c", "text": "loop and repeat", "correct": false }
+      ]
+    },
+    {
+      "id": "pq-4",
+      "prompt": "How are errors conventionally handled in Go?",
+      "choices": [
+        { "id": "a", "text": "try / catch blocks", "correct": false },
+        { "id": "b", "text": "Returned as values and checked with if err != nil", "correct": true },
+        { "id": "c", "text": "Global error handlers", "correct": false }
+      ]
+    },
+    {
+      "id": "pq-5",
+      "prompt": "What does  x := 5  do in Go?",
+      "choices": [
+        { "id": "a", "text": "Compares x with 5", "correct": false },
+        { "id": "b", "text": "Declares x and assigns 5, inferring the type", "correct": true },
+        { "id": "c", "text": "Creates a constant named x", "correct": false }
+      ]
+    }
+  ],
+  "placementRubric": {
+    "easyMaxCorrect": 1,
+    "mediumMaxCorrect": 3
+  },
+  "difficultyTiers": {
+    "easy": {
+      "hintsEnabled": true,
+      "puzzleIds": ["pz-vars-easy", "pz-flow-easy", "pz-funcs-easy", "pz-structs-easy"],
+      "bossId": "boss-nil-pointer-easy"
+    },
+    "medium": {
+      "hintsEnabled": true,
+      "puzzleIds": ["pz-vars-medium", "pz-flow-medium", "pz-funcs-medium", "pz-structs-medium"],
+      "bossId": "boss-nil-pointer-medium"
+    },
+    "hard": {
+      "hintsEnabled": false,
+      "puzzleIds": ["pz-vars-hard", "pz-flow-hard", "pz-funcs-hard", "pz-structs-hard"],
+      "bossId": "boss-nil-pointer-hard"
+    }
+  },
+  "storyNodes": [
+    {
+      "id": "node-vars",
+      "order": 0,
+      "title": "Variables & Types",
+      "prerequisites": [],
+      "dialogue": [
+        "Welcome to Gopher Village! I keep the Ledger of Names.",
+        "In Go, every value has a type. Declare with 'var x int = 5', or let Go infer it: 'x := 5'.",
+        "Unset variables aren't garbage — they hold their zero value: 0, \"\", or nil.",
+        "Prove you understand, and I'll mark your ledger."
+      ],
+      "puzzleIdByTier": {
+        "easy": "pz-vars-easy",
+        "medium": "pz-vars-medium",
+        "hard": "pz-vars-hard"
+      },
+      "unlocks": ["cq_node_vars_done"],
+      "npcEventId": "npc-go-vars"
+    },
+    {
+      "id": "node-flow",
+      "order": 1,
+      "title": "Control Flow",
+      "prerequisites": ["cq_node_vars_done"],
+      "dialogue": [
+        "Ah, the Ledger sent you. I tend the Crossroads.",
+        "Go has exactly one loop: 'for'. It plays every role — while, forever, and counted loops.",
+        "'if' needs no parentheses, and 'switch' does NOT fall through by default.",
+        "Show me you can read the road signs."
+      ],
+      "puzzleIdByTier": {
+        "easy": "pz-flow-easy",
+        "medium": "pz-flow-medium",
+        "hard": "pz-flow-hard"
+      },
+      "unlocks": ["cq_node_flow_done"],
+      "npcEventId": "npc-go-flow"
+    },
+    {
+      "id": "node-funcs",
+      "order": 2,
+      "title": "Functions",
+      "prerequisites": ["cq_node_flow_done"],
+      "dialogue": [
+        "You've come far. I forge functions at this anvil.",
+        "Go functions can return several values at once — most famously (result, error).",
+        "'defer' schedules a call for when the function returns. Deferred calls run last-in, first-out.",
+        "Strike true, and the anvil is yours."
+      ],
+      "puzzleIdByTier": {
+        "easy": "pz-funcs-easy",
+        "medium": "pz-funcs-medium",
+        "hard": "pz-funcs-hard"
+      },
+      "unlocks": ["cq_node_funcs_done"],
+      "npcEventId": "npc-go-funcs"
+    },
+    {
+      "id": "node-structs",
+      "order": 3,
+      "title": "Structs & Errors",
+      "prerequisites": ["cq_node_funcs_done"],
+      "dialogue": [
+        "The final lesson before the cave. Listen well.",
+        "A struct groups fields: 'type User struct { Name string }'. No classes — just types and methods.",
+        "Errors are ordinary values. Check them: 'if err != nil { return err }'. Never ignore them.",
+        "And beware nil — maps and pointers that were never initialized. That's what lurks in the cave.",
+        "Answer this, and you are ready."
+      ],
+      "puzzleIdByTier": {
+        "easy": "pz-structs-easy",
+        "medium": "pz-structs-medium",
+        "hard": "pz-structs-hard"
+      },
+      "unlocks": ["cq_node_structs_done"],
+      "npcEventId": "npc-go-structs"
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "pz-vars-easy",
+      "type": "choose-correct",
+      "prompt": "Which line declares an integer variable x with the value 5?",
+      "choices": [
+        { "id": "a", "text": "var x int = 5" },
+        { "id": "b", "text": "int x = 5;" },
+        { "id": "c", "text": "x = int(5)" }
+      ],
+      "correctId": "a",
+      "hint": "Go puts the type AFTER the name, and declarations start with 'var'.",
+      "explanation": "Go declares variables as 'var name type = value'. You could also write 'x := 5' inside a function."
+    },
+    {
+      "id": "pz-vars-medium",
+      "type": "spot-the-bug",
+      "prompt": "This code will not compile. Why?",
+      "code": "var name string = 42",
+      "choices": [
+        { "id": "a", "text": "42 is an int, but name is declared as string" },
+        { "id": "b", "text": "A semicolon is missing at the end" },
+        { "id": "c", "text": "'name' is a reserved word in Go" }
+      ],
+      "correctId": "a",
+      "hint": "Look at the declared type and the value's type.",
+      "explanation": "Go is statically typed and never converts implicitly: you cannot assign an int literal to a string variable."
+    },
+    {
+      "id": "pz-vars-hard",
+      "type": "spot-the-bug",
+      "prompt": "What does this program print?",
+      "code": "x := 10\nif true {\n    x := 20\n    _ = x\n}\nfmt.Println(x)",
+      "choices": [
+        { "id": "a", "text": "10" },
+        { "id": "b", "text": "20" },
+        { "id": "c", "text": "It does not compile" }
+      ],
+      "correctId": "a",
+      "hint": "The ':=' inside the if block creates a NEW variable.",
+      "explanation": "':=' inside the block shadows the outer x. The inner x (20) dies at the closing brace, so the outer x (10) is printed."
+    },
+    {
+      "id": "pz-flow-easy",
+      "type": "choose-correct",
+      "prompt": "Which keyword starts every loop in Go?",
+      "choices": [
+        { "id": "a", "text": "while" },
+        { "id": "b", "text": "for" },
+        { "id": "c", "text": "loop" }
+      ],
+      "correctId": "b",
+      "hint": "Go has only ONE loop keyword.",
+      "explanation": "Go only has 'for'. 'for x < 10 {}' acts as a while loop, and 'for {}' loops forever."
+    },
+    {
+      "id": "pz-flow-medium",
+      "type": "spot-the-bug",
+      "prompt": "This condition is rejected by the compiler. What's wrong?",
+      "code": "if x = 5 {\n    fmt.Println(\"five\")\n}",
+      "choices": [
+        { "id": "a", "text": "'=' assigns; the comparison operator is '=='" },
+        { "id": "b", "text": "The condition must be wrapped in parentheses" },
+        { "id": "c", "text": "'if' requires a 'then' keyword" }
+      ],
+      "correctId": "a",
+      "hint": "One of those equals signs is lonely.",
+      "explanation": "'x = 5' is a statement, not a boolean expression. Use 'x == 5'. (Go also allows 'if x := 5; x > 3 {}' — an init statement plus a condition.)"
+    },
+    {
+      "id": "pz-flow-hard",
+      "type": "choose-correct",
+      "prompt": "In a Go switch, what happens after a case body finishes?",
+      "choices": [
+        { "id": "a", "text": "Execution falls through to the next case, like C" },
+        { "id": "b", "text": "The switch exits — no fallthrough unless you write 'fallthrough'" },
+        { "id": "c", "text": "You must write 'break' or the program panics" }
+      ],
+      "correctId": "b",
+      "hint": "Go inverted the C default.",
+      "explanation": "Go switch cases break automatically. The rare times you want C-style behavior, you write the 'fallthrough' keyword explicitly."
+    },
+    {
+      "id": "pz-funcs-easy",
+      "type": "choose-correct",
+      "prompt": "Which signature returns both an int and an error?",
+      "choices": [
+        { "id": "a", "text": "func parse(s string) (int, error)" },
+        { "id": "b", "text": "func parse(s string) int, error" },
+        { "id": "c", "text": "func parse(s string) -> int | error" }
+      ],
+      "correctId": "a",
+      "hint": "Multiple return values are wrapped in parentheses.",
+      "explanation": "Multiple return types are listed in parentheses: '(int, error)'. Callers receive both: 'n, err := parse(s)'."
+    },
+    {
+      "id": "pz-funcs-medium",
+      "type": "spot-the-bug",
+      "prompt": "The compiler rejects this function. Why?",
+      "code": "func add(a, b int) int {\n    sum := a + b\n}",
+      "choices": [
+        { "id": "a", "text": "It declares a result type but never returns a value" },
+        { "id": "b", "text": "Parameters a and b must each repeat 'int'" },
+        { "id": "c", "text": "':=' cannot be used inside functions" }
+      ],
+      "correctId": "a",
+      "hint": "The signature promises an int. Does the body deliver one?",
+      "explanation": "A function with a return type must end with a return. Add 'return sum'. (Sharing one type across parameters, 'a, b int', is fine.)"
+    },
+    {
+      "id": "pz-funcs-hard",
+      "type": "choose-correct",
+      "prompt": "What does this print?",
+      "code": "func main() {\n    for i := 1; i <= 3; i++ {\n        defer fmt.Print(i, \" \")\n    }\n}",
+      "choices": [
+        { "id": "a", "text": "1 2 3" },
+        { "id": "b", "text": "3 2 1" },
+        { "id": "c", "text": "Nothing — deferred calls are discarded" }
+      ],
+      "correctId": "b",
+      "hint": "Deferred calls go onto a stack.",
+      "explanation": "Each defer pushes a call onto a stack; they run last-in, first-out when main returns, printing 3 2 1. Arguments are evaluated at defer time."
+    },
+    {
+      "id": "pz-structs-easy",
+      "type": "choose-correct",
+      "prompt": "Which line correctly defines a struct type?",
+      "choices": [
+        { "id": "a", "text": "type User struct { Name string }" },
+        { "id": "b", "text": "struct User { Name: string }" },
+        { "id": "c", "text": "class User { Name string }" }
+      ],
+      "correctId": "a",
+      "hint": "Go has no 'class' keyword, and definitions start with 'type'.",
+      "explanation": "'type User struct { ... }' defines a named struct type. Go has no classes; behavior comes from methods defined on types."
+    },
+    {
+      "id": "pz-structs-medium",
+      "type": "choose-correct",
+      "prompt": "What is the idiomatic way to handle an error returned by a function?",
+      "choices": [
+        { "id": "a", "text": "if err != nil { return err }" },
+        { "id": "b", "text": "try { ... } catch (err) { ... }" },
+        { "id": "c", "text": "Ignore it with '_' — errors are optional" }
+      ],
+      "correctId": "a",
+      "hint": "Errors are values you inspect immediately.",
+      "explanation": "Go treats errors as ordinary return values. Check 'if err != nil' right after the call and return or handle the error."
+    },
+    {
+      "id": "pz-structs-hard",
+      "type": "spot-the-bug",
+      "prompt": "This code compiles but panics at runtime. Why?",
+      "code": "var m map[string]int\nm[\"answer\"] = 42",
+      "choices": [
+        { "id": "a", "text": "m is a nil map — it must be created with make() before writing" },
+        { "id": "b", "text": "Map keys cannot be strings" },
+        { "id": "c", "text": "42 overflows the int type" }
+      ],
+      "correctId": "a",
+      "hint": "What is the zero value of a map?",
+      "explanation": "A declared-but-uninitialized map is nil. Reading from a nil map is safe, but writing panics. Use 'm := make(map[string]int)' first."
+    }
+  ],
+  "bosses": [
+    {
+      "id": "boss-nil-pointer-easy",
+      "persona": "NilPointer, a shadowy dereference that haunts the cave",
+      "intro": [
+        "A cold voice echoes: \"panic: runtime error: invalid memory address or nil pointer dereference\"",
+        "NilPointer materializes! Choose your debugging moves wisely."
+      ],
+      "maxHp": 50,
+      "playerHp": 60,
+      "moves": [
+        {
+          "id": "read-stack",
+          "label": "Read the stack trace",
+          "description": "Find the exact line where the nil dereference happened.",
+          "damageToBoss": 20,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "nil-check",
+          "label": "Add a nil check",
+          "description": "Guard the dereference: if p != nil { ... }",
+          "damageToBoss": 30,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "blame-compiler",
+          "label": "Blame the compiler",
+          "description": "\"This must be a Go bug...\" (it never is)",
+          "damageToBoss": 0,
+          "damageToPlayer": 15,
+          "isCorrect": false
+        },
+        {
+          "id": "restart-hope",
+          "label": "Restart and hope",
+          "description": "Run it again without changing anything.",
+          "damageToBoss": 0,
+          "damageToPlayer": 10,
+          "isCorrect": false
+        }
+      ],
+      "winText": [
+        "NilPointer dissolves into a well-guarded pointer!",
+        "You understood the panic instead of fearing it. Gopher Village is safe."
+      ],
+      "loseText": [
+        "NilPointer overwhelms you with cascading panics...",
+        "Rest, reread the lessons, and challenge the cave again."
+      ],
+      "unlocks": ["cq_beat_nil_pointer", "cq_topic_complete"]
+    },
+    {
+      "id": "boss-nil-pointer-medium",
+      "persona": "NilPointer, a shadowy dereference that haunts the cave",
+      "intro": [
+        "A cold voice echoes: \"panic: runtime error: invalid memory address or nil pointer dereference\"",
+        "NilPointer materializes, larger this time! Choose your debugging moves wisely."
+      ],
+      "maxHp": 80,
+      "playerHp": 40,
+      "moves": [
+        {
+          "id": "read-stack",
+          "label": "Read the stack trace",
+          "description": "Find the exact line where the nil dereference happened.",
+          "damageToBoss": 20,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "nil-check",
+          "label": "Add a nil check",
+          "description": "Guard the dereference: if p != nil { ... }",
+          "damageToBoss": 30,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "blame-compiler",
+          "label": "Blame the compiler",
+          "description": "\"This must be a Go bug...\" (it never is)",
+          "damageToBoss": 0,
+          "damageToPlayer": 15,
+          "isCorrect": false
+        },
+        {
+          "id": "restart-hope",
+          "label": "Restart and hope",
+          "description": "Run it again without changing anything.",
+          "damageToBoss": 0,
+          "damageToPlayer": 10,
+          "isCorrect": false
+        }
+      ],
+      "winText": [
+        "NilPointer dissolves into a well-guarded pointer!",
+        "You understood the panic instead of fearing it. Gopher Village is safe."
+      ],
+      "loseText": [
+        "NilPointer overwhelms you with cascading panics...",
+        "Rest, reread the lessons, and challenge the cave again."
+      ],
+      "unlocks": ["cq_beat_nil_pointer", "cq_topic_complete"]
+    },
+    {
+      "id": "boss-nil-pointer-hard",
+      "persona": "NilPointer, a shadowy dereference that haunts the cave",
+      "intro": [
+        "A cold voice echoes: \"panic: runtime error: invalid memory address or nil pointer dereference\"",
+        "NilPointer materializes at full power! One careless move could end you."
+      ],
+      "maxHp": 100,
+      "playerHp": 30,
+      "moves": [
+        {
+          "id": "read-stack",
+          "label": "Read the stack trace",
+          "description": "Find the exact line where the nil dereference happened.",
+          "damageToBoss": 20,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "nil-check",
+          "label": "Add a nil check",
+          "description": "Guard the dereference: if p != nil { ... }",
+          "damageToBoss": 30,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "blame-compiler",
+          "label": "Blame the compiler",
+          "description": "\"This must be a Go bug...\" (it never is)",
+          "damageToBoss": 0,
+          "damageToPlayer": 15,
+          "isCorrect": false
+        },
+        {
+          "id": "restart-hope",
+          "label": "Restart and hope",
+          "description": "Run it again without changing anything.",
+          "damageToBoss": 0,
+          "damageToPlayer": 10,
+          "isCorrect": false
+        }
+      ],
+      "winText": [
+        "NilPointer dissolves into a well-guarded pointer!",
+        "You understood the panic instead of fearing it. Gopher Village is safe."
+      ],
+      "loseText": [
+        "NilPointer overwhelms you with cascading panics...",
+        "Rest, reread the lessons, and challenge the cave again."
+      ],
+      "unlocks": ["cq_beat_nil_pointer", "cq_topic_complete"]
+    }
+  ],
+  "maps": [
+    {
+      "id": "hub",
+      "tiledId": "gopher-village",
+      "role": "hub",
+      "spawn": { "x": 592, "y": 496 },
+      "widthPx": 1152,
+      "heightPx": 896,
+      "weather": "clear"
+    },
+    {
+      "id": "boss",
+      "tiledId": "nil-cave",
+      "role": "boss",
+      "spawn": { "x": 576, "y": 704 },
+      "widthPx": 1152,
+      "heightPx": 1152,
+      "weather": "fog"
+    },
+    {
+      "id": "route-1",
+      "tiledId": "world-route-1",
+      "role": "route",
+      "spawn": { "x": 160, "y": 320 },
+      "widthPx": 960,
+      "heightPx": 640,
+      "weather": "wind"
+    }
+  ],
+  "variables": [
+    { "name": "cq_difficulty", "description": "Placement tier: easy, medium or hard" },
+    { "name": "cq_placement_correct", "description": "Number of placement questions answered correctly" },
+    { "name": "cq_node_vars_done", "description": "Completed Variables & Types lesson" },
+    { "name": "cq_node_flow_done", "description": "Completed Control Flow lesson" },
+    { "name": "cq_node_funcs_done", "description": "Completed Functions lesson" },
+    { "name": "cq_node_structs_done", "description": "Completed Structs & Errors lesson" },
+    { "name": "cq_beat_nil_pointer", "description": "Defeated the NilPointer boss" },
+    { "name": "cq_topic_complete", "description": "Finished the go-basics pack" }
+  ],
+  "mentorNpcId": "npc-mentor",
+  "world": {
+    "homeSettlementId": "gopher-hamlet",
+    "districtId": "district-go-basics",
+    "bossMapId": "gopher-hamlet-boss"
+  },
+  "engineFlags": {
+    "difficulty": "cq_difficulty",
+    "placementCorrect": "cq_placement_correct",
+    "topicComplete": "cq_topic_complete",
+    "bossBeaten": "cq_beat_nil_pointer"
+  },
+  "player": {
+    "name": "Gopher",
+    "graphic": "hero"
+  },
+  "save": {
+    "schemaVersion": 1,
+    "legacyMapIds": ["simplemap"]
+  },
+  "copy": {
+    "hubName": "Gopher Village",
+    "bossMapName": "Nil Cave",
+    "mentorTitle": "the Elder",
+    "bossName": "NilPointer",
+    "placementIntro": "A bug named {{bossName}} haunts {{hubName}}. Learn {{topic}} from the villagers, then face it in the cave. Move with the arrow keys; talk with Space or Enter.",
+    "placementAfter": "Explore {{hubName}} — houses, the well, and the lesson keepers. When all lessons are done, enter the cave to the south!",
+    "placementObjective": "Talk to {{mentorTitle}} (placement quiz)",
+    "bossObjective": "Enter the {{bossMapName}} and defeat {{bossName}}",
+    "mentorWelcome": [
+      "Welcome to {{hubName}}, traveler! I am the Elder. A bug named {{bossName}} haunts our cave.",
+      "Only someone who masters {{topic}} can defeat it. First, let me gauge what you already know."
+    ],
+    "mentorComplete": "You saved us all. {{hubName}} will sing of you forever!",
+    "mentorReadyForBoss": "All lessons mastered! The cave to the south awaits. Go, hero!",
+    "caveArrivalTitle": "{{bossMapName}}",
+    "caveArrivalBody": "A cold draft pulls into the dark. {{bossName}} waits deeper in — or you can turn back to {{hubName}}.",
+    "caveLeaveLabel": "Leave cave",
+    "caveStayLabel": "Search for {{bossName}}",
+    "caveEnterPrompt": "Enter cave",
+    "caveEnterBlocked": "A cold draft leaks from the cave… Finish every lesson in the village before you enter.",
+    "caveEnterConfirm": "You step into the {{bossMapName}}. Something waits in the dark.",
+    "completeBody": "{{hubName}} is safe. Keep exploring, or refresh to replay from your save.",
+    "completeButton": "Return to the village",
+    "lessonNeedMentor": "{{mentorTitle}} in the village must assess you first. Go talk to them!",
+    "lessonAlreadyDone": "\"{{title}}\" — you have already mastered this. Onward!",
+    "lessonLocked": "Not yet, traveler. Finish the earlier lessons first.",
+    "bossSealedNeedMentor": "A sealed cave. {{mentorTitle}} in the village might know more...",
+    "bossAlreadyBeaten": "The cave is quiet now. {{bossName}} will not trouble this village again.",
+    "bossSealedNeedLessons": "The cave is sealed by four seals — one for each lesson of the village. Master them all first."
+  }
+}

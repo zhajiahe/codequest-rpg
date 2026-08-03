@@ -1,0 +1,198 @@
+{
+  "id": "codequest-knowledge-world",
+  "version": "1.0.0",
+  "title": "CodeQuest Knowledge World",
+  "description": "Shared overworld of settlements and routes. Topic packs bind as districts; later settlements connect into one knowledge continent.",
+  "maps": [
+    {
+      "id": "gopher-hamlet-hub",
+      "tiledId": "gopher-village",
+      "label": "Gopher Hamlet",
+      "weather": "clear",
+      "biome": "meadow",
+      "spawn": {
+        "x": 592,
+        "y": 496
+      },
+      "widthPx": 1152,
+      "heightPx": 896
+    },
+    {
+      "id": "gopher-hamlet-boss",
+      "tiledId": "nil-cave",
+      "label": "Nil Cave",
+      "weather": "fog",
+      "biome": "dungeon",
+      "spawn": {
+        "x": 576,
+        "y": 704
+      },
+      "widthPx": 1152,
+      "heightPx": 1152
+    },
+    {
+      "id": "prompt-plaza-hub",
+      "tiledId": "agentic-hub",
+      "label": "Prompt Plaza",
+      "weather": "rain",
+      "biome": "coastal",
+      "spawn": {
+        "x": 592,
+        "y": 496
+      },
+      "widthPx": 1152,
+      "heightPx": 896
+    },
+    {
+      "id": "prompt-plaza-boss",
+      "tiledId": "agentic-boss",
+      "label": "Cave of Misuse",
+      "weather": "fog",
+      "biome": "dungeon",
+      "spawn": {
+        "x": 576,
+        "y": 704
+      },
+      "widthPx": 1152,
+      "heightPx": 1152
+    },
+    {
+      "id": "route-1",
+      "tiledId": "world-route-1",
+      "label": "Route 1 — Meadow Path",
+      "weather": "wind",
+      "biome": "meadow",
+      "spawn": {
+        "x": 160,
+        "y": 320
+      },
+      "widthPx": 960,
+      "heightPx": 640
+    },
+    {
+      "id": "route-2",
+      "tiledId": "world-route-2",
+      "label": "Route 2 — Alpine Approach",
+      "weather": "snow",
+      "biome": "alpine",
+      "spawn": {
+        "x": 480,
+        "y": 480
+      },
+      "widthPx": 960,
+      "heightPx": 640
+    },
+    {
+      "id": "null-peak-hub",
+      "tiledId": "world-null-peak",
+      "label": "Null Peak Approach",
+      "weather": "snow",
+      "biome": "alpine",
+      "spawn": {
+        "x": 480,
+        "y": 400
+      },
+      "widthPx": 800,
+      "heightPx": 640
+    }
+  ],
+  "settlements": [
+    {
+      "id": "gopher-hamlet",
+      "name": "Gopher Hamlet",
+      "kind": "village",
+      "hubMapId": "gopher-hamlet-hub",
+      "bossMapId": "gopher-hamlet-boss",
+      "districtIds": [
+        "district-go-basics"
+      ]
+    },
+    {
+      "id": "prompt-plaza",
+      "name": "Prompt Plaza",
+      "kind": "town",
+      "hubMapId": "prompt-plaza-hub",
+      "bossMapId": "prompt-plaza-boss",
+      "districtIds": [
+        "district-agentic-vs-genai"
+      ]
+    },
+    {
+      "id": "null-peak",
+      "name": "Null Peak",
+      "kind": "dungeon",
+      "hubMapId": "null-peak-hub",
+      "districtIds": []
+    }
+  ],
+  "routes": [
+    {
+      "id": "route-hamlet-plaza",
+      "name": "Route 1",
+      "mapId": "route-1",
+      "from": {
+        "settlementId": "gopher-hamlet",
+        "arrivalSpawn": {
+          "x": 1056,
+          "y": 480
+        },
+        "exitEvent": {
+          "x": 1088,
+          "y": 480
+        }
+      },
+      "to": {
+        "settlementId": "prompt-plaza",
+        "arrivalSpawn": {
+          "x": 96,
+          "y": 480
+        },
+        "exitEvent": {
+          "x": 64,
+          "y": 480
+        }
+      }
+    },
+    {
+      "id": "route-plaza-peak",
+      "name": "Route 2",
+      "mapId": "route-2",
+      "from": {
+        "settlementId": "prompt-plaza",
+        "arrivalSpawn": {
+          "x": 592,
+          "y": 288
+        },
+        "exitEvent": {
+          "x": 592,
+          "y": 32
+        }
+      },
+      "to": {
+        "settlementId": "null-peak",
+        "arrivalSpawn": {
+          "x": 480,
+          "y": 544
+        },
+        "exitEvent": {
+          "x": 480,
+          "y": 576
+        }
+      }
+    }
+  ],
+  "districts": [
+    {
+      "id": "district-go-basics",
+      "packId": "go-basics",
+      "settlementId": "gopher-hamlet",
+      "label": "Go Basics district"
+    },
+    {
+      "id": "district-agentic-vs-genai",
+      "packId": "agentic-vs-genai",
+      "settlementId": "prompt-plaza",
+      "label": "Generative AI & Agentic AI district"
+    }
+  ]
+}

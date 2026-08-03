@@ -1,0 +1,81 @@
+{
+  "name": "codequest",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Adaptive educational RPG — learn topics by questing with reusable content packs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adi555j/codequest-rpg.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adi555j/codequest-rpg/issues"
+  },
+  "homepage": "https://github.com/adi555j/codequest-rpg#readme",
+  "keywords": [
+    "rpg",
+    "education",
+    "rpgjs",
+    "golang",
+    "generative-ai",
+    "content-packs",
+    "pixel-art"
+  ],
+  "scripts": {
+    "postinstall": "node scripts/patch-tiled-changemap.mjs",
+    "dev": "node --import ./vite-window-polyfill.mjs ./node_modules/vite/bin/vite.js",
+    "build": "node --import ./vite-window-polyfill.mjs ./node_modules/vite/bin/vite.js build",
+    "validate:pack": "npx tsx packages/content/validate-cli.ts",
+    "harness:check": "npx tsx scripts/harness-check.ts",
+    "topic:new": "node scripts/topic-new.mjs",
+    "topic:from-source": "node scripts/topic-from-source.mjs",
+    "assets:build": "node scripts/build-assets.mjs",
+    "assets:check": "node scripts/build-assets.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "visual:check": "node scripts/visual-regression.mjs",
+    "visual:update": "node scripts/visual-regression.mjs --update",
+    "quality:check": "npm run assets:check && npm run maps:audit && npm test && npm run harness:check -- go-basics && npm run harness:check -- agentic-vs-genai && npm run build",
+    "dev:agentic": "node scripts/run-with-pack.mjs agentic-vs-genai npm run dev",
+    "maps:generate": "node scripts/generate-village-maps.mjs",
+    "maps:settlement": "node scripts/generate-settlement.mjs",
+    "maps:check": "node scripts/check-maps.mjs",
+    "maps:audit": "node scripts/map-audit.mjs",
+    "world:check": "npx tsx -e \"import { getAtlas } from './packages/world/index.ts'; console.log(getAtlas().id, getAtlas().settlements.map(s=>s.id).join(','))\"",
+    "smoke:boot": "node scripts/smoke-boot.mjs",
+    "smoke:agentic": "node scripts/smoke-agentic.mjs",
+    "smoke:village": "node scripts/smoke-village.mjs",
+    "smoke:legacy-map": "node scripts/smoke-legacy-map.mjs",
+    "smoke:hud": "node scripts/smoke-hud.mjs",
+    "smoke:proximity": "node scripts/smoke-proximity.mjs",
+    "smoke:cave": "node scripts/smoke-cave.mjs",
+    "smoke:demo": "node scripts/smoke-demo-e2e.mjs --pack go-basics",
+    "smoke:demo:agentic": "node scripts/run-with-pack.mjs agentic-vs-genai node scripts/smoke-demo-e2e.mjs --pack agentic-vs-genai"
+  },
+  "dependencies": {
+    "@canvasengine/presets": "2.1.0",
+    "@rpgjs/action-battle": "5.0.0-beta.28",
+    "@rpgjs/client": "5.0.0-beta.28",
+    "@rpgjs/common": "5.0.0-beta.26",
+    "@rpgjs/server": "5.0.0-beta.28",
+    "@rpgjs/tiledmap": "5.0.0-beta.28",
+    "@rpgjs/ui-css": "5.0.0-beta.24",
+    "@rpgjs/vite": "5.0.0-beta.28",
+    "@rpgjs/vue": "^5.0.0-beta.28",
+    "@signe/di": "^3.1.0",
+    "canvasengine": "2.1.1",
+    "pixi.js": "^8.19.0",
+    "vue": "^3.5.40",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@canvasengine/compiler": "2.1.0",
+    "@types/pngjs": "^6.0.5",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "path-browserify": "^1.0.1",
+    "playwright": "^1.49.0",
+    "pngjs": "^7.0.0",
+    "tsx": "^4.23.1",
+    "vite": "^8.1.5"
+  }
+}

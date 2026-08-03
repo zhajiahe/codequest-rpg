@@ -1,0 +1,19 @@
+{
+  "packId": "agentic-vs-genai",
+  "moduleId": "agentic-vs-genai",
+  "events": [
+    { "id": "npc-ai-mentor", "kind": "mentor", "mapTiledId": "agentic-hub", "x": 544, "y": 320 },
+    { "id": "npc-ai-genai", "kind": "lesson", "mapTiledId": "agentic-hub", "storyNodeId": "node-genai", "x": 160, "y": 384 },
+    { "id": "npc-ai-agentic", "kind": "lesson", "mapTiledId": "agentic-hub", "storyNodeId": "node-agentic", "x": 832, "y": 384 },
+    { "id": "npc-ai-compare", "kind": "lesson", "mapTiledId": "agentic-hub", "storyNodeId": "node-compare", "x": 160, "y": 704 },
+    { "id": "npc-ai-usecases", "kind": "lesson", "mapTiledId": "agentic-hub", "storyNodeId": "node-usecases", "x": 960, "y": 576 },
+    { "id": "npc-ai-cave-entrance", "kind": "boss-entrance", "mapTiledId": "agentic-hub", "x": 576, "y": 704 },
+    { "id": "npc-ai-well", "kind": "ambient-npc", "mapTiledId": "agentic-hub", "x": 416, "y": 480 },
+    { "id": "npc-ai-gardener", "kind": "ambient-npc", "mapTiledId": "agentic-hub", "x": 96, "y": 672 },
+    { "id": "npc-ai-pen", "kind": "ambient-npc", "mapTiledId": "agentic-hub", "x": 864, "y": 688 },
+    { "id": "animal-ai-chicken-a", "kind": "ambient-animal", "mapTiledId": "agentic-hub", "x": 992, "y": 672 },
+    { "id": "animal-ai-cow", "kind": "ambient-animal", "mapTiledId": "agentic-hub", "x": 992, "y": 752 },
+    { "id": "npc-ai-cave-exit", "kind": "boss-exit", "mapTiledId": "agentic-boss", "x": 576, "y": 576 },
+    { "id": "npc-ai-boss", "kind": "boss-encounter", "mapTiledId": "agentic-boss", "x": 704, "y": 640 }
+  ]
+}

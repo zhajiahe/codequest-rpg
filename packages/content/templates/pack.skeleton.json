@@ -1,0 +1,165 @@
+{
+  "id": "TOPIC-ID (kebab-case, e.g. python-basics)",
+  "topic": "TOPIC NAME",
+  "version": "1.0.0",
+  "learningGoals": [
+    "Goal 1 (3 to 5 goals total)",
+    "Goal 2",
+    "Goal 3"
+  ],
+  "targetAudience": "Who is this pack for?",
+  "placementQuestions": [
+    {
+      "id": "pq-1",
+      "prompt": "Question text (exactly 5 questions, fixed order)",
+      "choices": [
+        { "id": "a", "text": "Choice A", "correct": true },
+        { "id": "b", "text": "Choice B", "correct": false }
+      ]
+    }
+  ],
+  "placementRubric": {
+    "easyMaxCorrect": 1,
+    "mediumMaxCorrect": 3
+  },
+  "difficultyTiers": {
+    "easy": { "hintsEnabled": true, "puzzleIds": ["pz-1-easy"], "bossId": "boss-easy" },
+    "medium": { "hintsEnabled": true, "puzzleIds": ["pz-1-medium"], "bossId": "boss-medium" },
+    "hard": { "hintsEnabled": false, "puzzleIds": ["pz-1-hard"], "bossId": "boss-hard" }
+  },
+  "storyNodes": [
+    {
+      "id": "node-1",
+      "order": 0,
+      "title": "Beat title (minimum 3 story nodes)",
+      "prerequisites": [],
+      "dialogue": ["NPC line 1", "NPC line 2"],
+      "puzzleIdByTier": { "easy": "pz-1-easy", "medium": "pz-1-medium", "hard": "pz-1-hard" },
+      "unlocks": ["cq_node_1_done"],
+      "npcEventId": "npc-node-1"
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "pz-1-easy",
+      "type": "choose-correct",
+      "prompt": "Puzzle question (types: choose-correct, spot-the-bug, order-concept)",
+      "code": "optional code snippet",
+      "choices": [
+        { "id": "a", "text": "Choice A" },
+        { "id": "b", "text": "Choice B" }
+      ],
+      "correctId": "a",
+      "hint": "Optional hint shown when hintsEnabled",
+      "explanation": "Why the correct answer is correct (required)"
+    }
+  ],
+  "bosses": [
+    {
+      "id": "boss-easy",
+      "persona": "Bug persona description",
+      "intro": ["Boss intro line"],
+      "maxHp": 50,
+      "playerHp": 60,
+      "moves": [
+        {
+          "id": "move-1",
+          "label": "Debugging action",
+          "description": "What this move does",
+          "damageToBoss": 20,
+          "damageToPlayer": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "move-2",
+          "label": "Bad habit",
+          "description": "Why this fails",
+          "damageToBoss": 0,
+          "damageToPlayer": 15,
+          "isCorrect": false
+        }
+      ],
+      "winText": ["Victory line"],
+      "loseText": ["Defeat line"],
+      "unlocks": ["cq_beat_boss", "cq_topic_complete"]
+    }
+  ],
+  "maps": [
+    {
+      "id": "hub",
+      "tiledId": "TOPIC-hub",
+      "role": "hub",
+      "spawn": { "x": 320, "y": 320 },
+      "widthPx": 640,
+      "heightPx": 640,
+      "weather": "clear"
+    },
+    {
+      "id": "boss",
+      "tiledId": "TOPIC-boss",
+      "role": "boss",
+      "spawn": { "x": 320, "y": 320 },
+      "widthPx": 640,
+      "heightPx": 640,
+      "weather": "fog"
+    }
+  ],
+  "variables": [
+    { "name": "cq_difficulty", "description": "Placement tier: easy, medium or hard" },
+    { "name": "cq_placement_correct", "description": "Placement score" },
+    { "name": "cq_node_1_done", "description": "Completed first lesson" },
+    { "name": "cq_beat_boss", "description": "Defeated the boss" },
+    { "name": "cq_topic_complete", "description": "Finished the pack" }
+  ],
+  "mentorNpcId": "npc-mentor",
+  "world": {
+    "homeSettlementId": "prompt-plaza",
+    "districtId": "district-TOPIC-ID",
+    "bossMapId": "prompt-plaza-boss"
+  },
+  "engineFlags": {
+    "difficulty": "cq_difficulty",
+    "placementCorrect": "cq_placement_correct",
+    "topicComplete": "cq_topic_complete",
+    "bossBeaten": "cq_beat_boss"
+  },
+  "player": {
+    "name": "Learner",
+    "graphic": "hero"
+  },
+  "save": {
+    "schemaVersion": 1,
+    "legacyMapIds": []
+  },
+  "copy": {
+    "hubName": "Hub Name",
+    "bossMapName": "Boss Map Name",
+    "mentorTitle": "the Mentor",
+    "bossName": "the Bug",
+    "placementIntro": "Learn {{topic}} in {{hubName}}. Face {{bossName}} when ready.",
+    "placementAfter": "Explore {{hubName}}. Finish every lesson, then enter {{bossMapName}}.",
+    "placementObjective": "Talk to {{mentorTitle}} (placement quiz)",
+    "bossObjective": "Enter {{bossMapName}} and defeat {{bossName}}",
+    "mentorWelcome": [
+      "Welcome to {{hubName}}! Master {{topic}} to defeat {{bossName}}.",
+      "First, let me gauge what you already know."
+    ],
+    "mentorComplete": "You saved {{hubName}}!",
+    "mentorReadyForBoss": "All lessons mastered! {{bossMapName}} awaits.",
+    "caveArrivalTitle": "{{bossMapName}}",
+    "caveArrivalBody": "{{bossName}} waits deeper in — or turn back to {{hubName}}.",
+    "caveLeaveLabel": "Leave",
+    "caveStayLabel": "Search for {{bossName}}",
+    "caveEnterPrompt": "Enter",
+    "caveEnterBlocked": "Finish every lesson before you enter.",
+    "caveEnterConfirm": "You step into {{bossMapName}}.",
+    "completeBody": "{{hubName}} is safe. Refresh to replay from your save.",
+    "completeButton": "Continue",
+    "lessonNeedMentor": "{{mentorTitle}} must assess you first.",
+    "lessonAlreadyDone": "\"{{title}}\" — already mastered. Onward!",
+    "lessonLocked": "Finish the earlier lessons first.",
+    "bossSealedNeedMentor": "A sealed path. Talk to {{mentorTitle}} first.",
+    "bossAlreadyBeaten": "The arena is quiet now.",
+    "bossSealedNeedLessons": "Master every lesson before challenging the boss."
+  }
+}

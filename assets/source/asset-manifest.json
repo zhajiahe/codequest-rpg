@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "grid": 32,
+  "palette": {
+    "ink": "#172033",
+    "gold": "#F6C945",
+    "cyan": "#63D7EF",
+    "grass": "#5E8B4A",
+    "stone": "#657084",
+    "danger": "#D95D56"
+  },
+  "assets": [
+    {
+      "id": "codequest-emblem",
+      "kind": "ui",
+      "method": "deterministic-pixel-script",
+      "output": "public/codequest-art/codequest-emblem.png",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "license": "MIT",
+      "source": "scripts/build-assets.mjs"
+    },
+    {
+      "id": "gopher-sign",
+      "kind": "topic-accent",
+      "method": "deterministic-pixel-script",
+      "output": "public/codequest-art/gopher-sign.png",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "license": "MIT",
+      "source": "scripts/build-assets.mjs"
+    },
+    {
+      "id": "nil-glyph",
+      "kind": "dungeon-accent",
+      "method": "deterministic-pixel-script",
+      "output": "public/codequest-art/nil-glyph.png",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "license": "MIT",
+      "source": "scripts/build-assets.mjs"
+    },
+    {
+      "id": "agentic-sigil",
+      "kind": "topic-accent",
+      "method": "deterministic-pixel-script",
+      "output": "public/codequest-art/agentic-sigil.png",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "license": "MIT",
+      "source": "scripts/build-assets.mjs"
+    }
+  ]
+}
