@@ -111,3 +111,5 @@ Placement answers determine tier; tier selects authored puzzles and bosses. See 
 ## Contributing
 
 Issues and PRs welcome. Keep packs deterministic (no `Math.random` in gameplay paths), document new art licenses under `docs/assets-licenses.md`, and run `npm run quality:check` before opening a PR.
+
+Optional GitHub Actions: copy [`.github/workflow-examples/quality.yml`](.github/workflow-examples/quality.yml) to `.github/workflows/quality.yml` if you want CI on push/PR.
