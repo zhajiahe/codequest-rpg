@@ -22,6 +22,24 @@ This public repo ships **Pipoya** starter maps so you can develop immediately. T
 
 ![Gopher Village](docs/screenshots/village.jpg)
 
+### How to play
+
+| Control | Action |
+|---------|--------|
+| **Arrow keys** | Move your character |
+| **Space** or **Enter** | Talk / interact (when a prompt appears at the bottom of the screen) |
+
+**What to do**
+
+1. Click **New Quest** on the title screen.
+2. Answer the Elder’s placement quiz (sets easy / medium / hard — same answers always give the same quest).
+3. Follow the **Objectives** list in the top-left corner.
+4. Walk up to villagers who have a **!** above their head — those are teachers or quest NPCs. Stand next to them until you see a bottom prompt like `Space / Enter Talk — …`, then press **Space** or **Enter**.
+5. Complete each lesson puzzle in order, then enter the cave and defeat the boss.
+6. Refresh the page and choose **Continue** to resume from your browser save.
+
+Tip: if nothing happens when you press Space, you may not be close enough — keep walking until the interaction prompt appears.
+
 Want that look (or any other art) in your own clone? See **[Use your own graphics pack](docs/custom-graphics.md)**.
 
 ## Why CodeQuest?
@@ -41,7 +59,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173).
+Open [http://localhost:5173](http://localhost:5173). Controls match the [How to play](#how-to-play) section above (arrows to move; Space/Enter to talk to **!** NPCs).
 
 1. Take the placement quiz (sets easy / medium / hard).
 2. Explore **Gopher Village**, talk to the Elder, then complete lessons in order.
