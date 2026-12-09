@@ -12,7 +12,8 @@ This fork aims to evolve CodeQuest into a Japanese adventure RPG for native Chin
 
 - [Product vision and requirements](docs/japanese-rpg-product.md)
 - [Engineering constraints and source baseline](docs/japanese-rpg-engineering.md)
-- [MVP acceptance and implementation sequence](docs/japanese-rpg-mvp.md)
+- [MVP acceptance criteria](docs/japanese-rpg-mvp.md)
+- [Development roadmap and phase gates](docs/roadmap.md)
 
 ## Play the Japanese village demo
 
