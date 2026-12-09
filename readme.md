@@ -6,6 +6,14 @@ Built on [RPGJS v5](https://v5.rpgjs.dev) (standalone).
 
 ![CodeQuest](public/codequest-art/codequest-emblem.png)
 
+## Japanese learning RPG direction (this fork)
+
+This fork aims to evolve CodeQuest into a Japanese adventure RPG for native Chinese speakers. The current Go/AI demos remain engine examples, not Japanese courses. See the Chinese-language project contract before implementing features:
+
+- [Product vision and requirements](docs/japanese-rpg-product.md)
+- [Engineering constraints and source baseline](docs/japanese-rpg-engineering.md)
+- [MVP acceptance and implementation sequence](docs/japanese-rpg-mvp.md)
+
 ## Play the Japanese village demo
 
 **[https://codequest.exams.live/](https://codequest.exams.live/)** — live Go Basics quest on a Japanese-styled Gopher Village.
