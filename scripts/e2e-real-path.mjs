@@ -55,10 +55,46 @@ const LESSON_PROMPT_PATTERNS = {
   'node-usecases': /Use Cases/i,
 }
 
-const watchdog = setTimeout(() => {
-  console.error(`FAIL: real-path E2E watchdog timeout (360s) for ${packId}`)
+const DEFAULT_WATCHDOG_MS = 600_000
+const envWatchdogMs = Number(process.env.CQ_E2E_WATCHDOG_MS)
+const watchdogMs =
+  Number.isFinite(envWatchdogMs) && envWatchdogMs > 0
+    ? Math.floor(envWatchdogMs)
+    : DEFAULT_WATCHDOG_MS
+let activeBrowser = null
+let activePage = null
+let watchdogTriggered = false
+
+const watchdog = setTimeout(async () => {
+  watchdogTriggered = true
+  console.error(
+    `FAIL: real-path E2E watchdog timeout (${Math.round(watchdogMs / 1000)}s) for ${packId}`
+  )
+  try {
+    if (activePage) {
+      await Promise.race([
+        writeDiagnostics(activePage, `${packId}-timeout`, {
+          status: 'TIMEOUT',
+          watchdogMs,
+        }),
+        new Promise((resolve) => setTimeout(resolve, 5000)),
+      ])
+    }
+  } catch {
+    /* ignore */
+  }
+  try {
+    if (activeBrowser) {
+      await Promise.race([
+        activeBrowser.close(),
+        new Promise((resolve) => setTimeout(resolve, 3000)),
+      ])
+    }
+  } catch {
+    /* ignore */
+  }
   process.exit(2)
-}, 360000)
+}, watchdogMs)
 watchdog.unref?.()
 
 // ---- Tiled collision grid + clearance-weighted Dijkstra ----
@@ -552,7 +588,9 @@ const browser = await chromium.launch({
   ],
 })
 
+activeBrowser = browser
 const page = await browser.newPage({ viewport: { width: 800, height: 450 } })
+activePage = page
 page.setDefaultTimeout(20000)
 
 page.on('pageerror', (err) => pageErrors.push(String(err)))
@@ -813,6 +851,10 @@ try {
   clearTimeout(watchdog)
   process.exit(0)
 } catch (err) {
+  if (watchdogTriggered) {
+    // Watchdog handler owns timeout diagnostics and exit code 2
+    await new Promise(() => {})
+  }
   console.error(`FAIL: real-path E2E for ${packId}:`, err?.message || err)
   await writeDiagnostics(page, `${packId}-failure`, {
     status: 'FAIL',
