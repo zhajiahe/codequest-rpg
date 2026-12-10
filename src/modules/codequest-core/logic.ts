@@ -14,6 +14,7 @@ import {
   listRegisteredPackIds,
 } from './pack'
 import { clearHud, HUD_GUI_ID, syncHud } from './hud'
+import { shouldEnableDebugHooks } from './debug'
 
 export const GUI = {
   boot: 'cq-boot',
@@ -145,23 +146,30 @@ export function wireBootProbe(player: RpgPlayer): void {
     resetSessionMemory()
   })
   // Smoke / QA: unlock all lesson seals so cave warp can be verified without
-  // grinding four puzzles. Triggered only by an explicit client guiInteraction.
-  gui.on('smoke-unlock', async () => {
-    const pack = getPack()
-    for (const node of pack.storyNodes) {
-      for (const flag of node.unlocks) {
-        player.setVariable(flag, true)
+  // grinding four puzzles. Strictly isolated from production builds and opt-in
+  // only in dev via VITE_CODEQUEST_DEBUG_HOOKS=1 (E12).
+  if (
+    import.meta.env?.DEV &&
+    import.meta.env?.VITE_CODEQUEST_DEBUG_HOOKS === '1' &&
+    shouldEnableDebugHooks(import.meta.env)
+  ) {
+    gui.on('smoke-unlock', async () => {
+      const pack = getPack()
+      for (const node of pack.storyNodes) {
+        for (const flag of node.unlocks) {
+          player.setVariable(flag, true)
+        }
       }
-    }
-    rememberProgress(player)
-    syncHud(player)
-    try {
-      player.syncChanges()
-    } catch {
-      /* sync optional */
-    }
-    await checkpoint(player)
-  })
+      rememberProgress(player)
+      syncHud(player)
+      try {
+        player.syncChanges()
+      } catch {
+        /* sync optional */
+      }
+      await checkpoint(player)
+    })
+  }
 }
 
 export function clearBootProbe(player: RpgPlayer): void {
@@ -436,7 +444,7 @@ export async function leaveBossMap(player: RpgPlayer): Promise<void> {
 export async function startPlacement(player: RpgPlayer): Promise<void> {
   const pack = getPack()
   const gui = player.gui(GUI.placement)
-  gui.on('submit', (data: any) => handlePlacementSubmit(player, data))
+  gui.on('submit', (data: any) => handlePlacementSubmit(player, gui, data))
   await gui.open({
     topic: pack.topic,
     goals: pack.learningGoals,
@@ -452,8 +460,14 @@ export async function startPlacement(player: RpgPlayer): Promise<void> {
 
 async function handlePlacementSubmit(
   player: RpgPlayer,
+  gui: any,
   data: { answers?: Record<string, string> }
 ): Promise<void> {
+  try {
+    await gui.close()
+  } catch {
+    /* already closed from client */
+  }
   const pack = getPack()
   const ef = pack.engineFlags
   const { correct, tier } = scorePlacement(pack, data?.answers ?? {})
@@ -467,6 +481,7 @@ async function handlePlacementSubmit(
       `Your quest difficulty is ${tier.toUpperCase()}.`
   )
   await player.showText(packCopy('placementAfter'))
+  unlockMovement(player)
 }
 
 // ---- lessons + puzzles ----

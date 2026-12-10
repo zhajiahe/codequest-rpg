@@ -9,20 +9,24 @@ import startServer from './src/server'
 
 /** Decode %5B/%5D so bracketed Pipoya filenames resolve when clients encode them. */
 function decodeMapAssetUrls() {
+  const middleware = (req: any, _res: any, next: any) => {
+    if (req.url?.startsWith('/map/') && req.url.includes('%')) {
+      try {
+        req.url = decodeURIComponent(req.url)
+      } catch {
+        // leave url unchanged
+      }
+    }
+    next()
+  }
   return {
     name: 'codequest:decode-map-urls',
     enforce: 'pre' as const,
     configureServer(server: any) {
-      server.middlewares.use((req: any, _res: any, next: any) => {
-        if (req.url?.startsWith('/map/') && req.url.includes('%')) {
-          try {
-            req.url = decodeURIComponent(req.url)
-          } catch {
-            // leave url unchanged
-          }
-        }
-        next()
-      })
+      server.middlewares.use(middleware)
+    },
+    configurePreviewServer(server: any) {
+      server.middlewares.use(middleware)
     },
   }
 }
@@ -37,7 +41,7 @@ export default defineConfig({
     tiledMapFolderPlugin({
       sourceFolder: './src/tiled',
       publicPath: '/map',
-      buildOutputPath: 'assets/data',
+      buildOutputPath: 'map',
     }),
     ...rpgjs({
       server: startServer,

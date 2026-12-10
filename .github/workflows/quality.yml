@@ -1,0 +1,60 @@
+name: CodeQuest quality
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run maps:generate
+      - run: git diff --exit-code -- src/tiled
+      - run: npm run quality:check
+      - name: Browser quality & real-path E2E gates
+        run: |
+          npm run dev > /tmp/codequest-vite.log 2>&1 &
+          VPID=$!
+          trap 'kill $VPID 2>/dev/null || true' EXIT
+          for i in {1..60}; do
+            curl --fail --silent http://localhost:5173 >/dev/null && break
+            sleep 1
+          done
+          curl --fail http://localhost:5173 >/dev/null
+          npm run visual:check
+          npm run smoke:boot
+          npm run smoke:hud
+          npm run smoke:legacy-map
+          npm run smoke:agentic
+          npm run e2e:go-basics
+          npm run e2e:agentic
+      - name: Production build debug-isolation gate
+        run: |
+          npm run preview -- --port 4173 --strictPort > /tmp/codequest-preview.log 2>&1 &
+          PPID_VITE=$!
+          trap 'kill $PPID_VITE 2>/dev/null || true' EXIT
+          for i in {1..60}; do
+            curl --fail --silent http://localhost:4173 >/dev/null && break
+            sleep 1
+          done
+          curl --fail http://localhost:4173 >/dev/null
+          npm run e2e:prod-isolation
+      - name: Upload E2E diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codequest-e2e-diagnostics
+          path: |
+            test-results/
+            tmp-*.png
+            /tmp/codequest-vite.log
+            /tmp/codequest-preview.log
+          if-no-files-found: ignore

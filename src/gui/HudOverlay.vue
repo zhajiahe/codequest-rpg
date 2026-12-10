@@ -10,6 +10,10 @@ defineProps({
     type: Object,
     default: () => ({ visible: false, label: '', actionKey: 'Space' }),
   },
+  telemetry: {
+    type: Object,
+    default: () => ({ packId: '', mapId: '', x: -1, y: -1, tier: '' }),
+  },
 })
 
 const muted = ref(isMuted())
@@ -21,7 +25,15 @@ function toggleMute() {
 </script>
 
 <template>
-  <div class="cq-hud" aria-live="polite">
+  <div
+    class="cq-hud"
+    aria-live="polite"
+    :data-pack="telemetry?.packId || ''"
+    :data-map="telemetry?.mapId || ''"
+    :data-x="telemetry?.x ?? -1"
+    :data-y="telemetry?.y ?? -1"
+    :data-tier="telemetry?.tier || ''"
+  >
     <button
       type="button"
       class="cq-audio"

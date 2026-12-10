@@ -50,7 +50,11 @@
     "smoke:proximity": "node scripts/smoke-proximity.mjs",
     "smoke:cave": "node scripts/smoke-cave.mjs",
     "smoke:demo": "node scripts/smoke-demo-e2e.mjs --pack go-basics",
-    "smoke:demo:agentic": "node scripts/run-with-pack.mjs agentic-vs-genai node scripts/smoke-demo-e2e.mjs --pack agentic-vs-genai"
+    "smoke:demo:agentic": "node scripts/run-with-pack.mjs agentic-vs-genai node scripts/smoke-demo-e2e.mjs --pack agentic-vs-genai",
+    "preview": "node --import ./vite-window-polyfill.mjs ./node_modules/vite/bin/vite.js preview",
+    "e2e:go-basics": "node scripts/e2e-real-path.mjs --pack go-basics",
+    "e2e:agentic": "node scripts/e2e-real-path.mjs --pack agentic-vs-genai",
+    "e2e:prod-isolation": "node scripts/e2e-prod-isolation.mjs"
   },
   "dependencies": {
     "@canvasengine/presets": "2.1.0",

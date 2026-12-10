@@ -28,11 +28,20 @@ export type HudPrompt = {
   actionKey: string
 }
 
+export type HudTelemetry = {
+  packId: string
+  mapId: string
+  x: number
+  y: number
+  tier: string
+}
+
 export type HudData = {
   title: string
   topic: string
   objectives: HudObjective[]
   prompt: HudPrompt
+  telemetry: HudTelemetry
 }
 
 type PromptSource = { eventId: string; label: string; dist: number }
@@ -46,6 +55,7 @@ const interactLabelsById = new Map<string, string>()
 const proximityTimers = new WeakMap<RpgPlayer, ReturnType<typeof setInterval>>()
 /** Last shown prompt id — used for exit hysteresis. */
 const lastPromptId = new WeakMap<RpgPlayer, string | null>()
+const lastTelemetryKey = new WeakMap<RpgPlayer, string>()
 /** Prevent the close key from immediately reopening the same interaction. */
 const interactionBusy = new WeakSet<RpgPlayer>()
 const interactionBlockedUntil = new WeakMap<RpgPlayer, number>()
@@ -201,13 +211,30 @@ export function buildObjectives(player: RpgPlayer): HudObjective[] {
   return items
 }
 
+function readTelemetry(player: RpgPlayer): HudTelemetry {
+  const pack = getPack()
+  const pos = readPos(player)
+  const mapId = String(player.getCurrentMap?.()?.id ?? '').replace(/^map-/, '')
+  const tier = String(player.getVariable(pack.engineFlags.difficulty) ?? '')
+  return {
+    packId: pack.id,
+    mapId,
+    x: pos ? Math.round(pos.x) : -1,
+    y: pos ? Math.round(pos.y) : -1,
+    tier,
+  }
+}
+
 export function buildHudData(player: RpgPlayer): HudData {
   const pack = getPack()
+  const telemetry = readTelemetry(player)
+  lastTelemetryKey.set(player, `${telemetry.mapId}:${telemetry.x}:${telemetry.y}:${telemetry.tier}`)
   return {
     title: 'Objectives',
     topic: pack.topic,
     objectives: buildObjectives(player),
     prompt: activePrompt(player),
+    telemetry,
   }
 }
 
@@ -233,6 +260,7 @@ export function clearHud(player: RpgPlayer): void {
   hudGuis.delete(player)
   promptByPlayer.delete(player)
   lastPromptId.delete(player)
+  lastTelemetryKey.delete(player)
 }
 
 /** Drop proximity prompts (e.g. after a map change) without closing the HUD. */
@@ -328,10 +356,16 @@ export function refreshProximityPrompt(player: RpgPlayer): void {
 
   const current = promptMap(player)
 
+  const t = readTelemetry(player)
+  const tKey = `${t.mapId}:${t.x}:${t.y}:${t.tier}`
+  const telemetryChanged = hudGuis.has(player) && lastTelemetryKey.get(player) !== tKey
+
   if (!bestId) {
     if (current.size > 0) {
       current.clear()
       lastPromptId.set(player, null)
+      syncHud(player)
+    } else if (telemetryChanged) {
       syncHud(player)
     }
     return
@@ -341,6 +375,7 @@ export function refreshProximityPrompt(player: RpgPlayer): void {
   if (prev && prev.eventId === bestId && prev.label === bestLabel) {
     prev.dist = bestDist
     lastPromptId.set(player, bestId)
+    if (telemetryChanged) syncHud(player)
     return
   }
 
