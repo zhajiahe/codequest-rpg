@@ -1,34 +1,38 @@
 import {
-  validateContentPack,
+  validateAnyPack,
+  isSituationalPack,
   goBasicsPackRaw,
   agenticVsGenaiPackRaw,
+  jpSakuraVillagePackRaw,
   resolveActivePackId,
   formatCopy,
+  type AnyContentPack,
   type ContentPack,
+  type SituationalPack,
   type DifficultyTier,
 } from '../../../packages/content'
 
 /**
  * Static pack registry for the runtime (browser + server).
  * CLI tools use packages/content/registry.ts (fs) instead.
- * Add new packs here when registering a second topic.
  */
 const PACK_RAW: Record<string, unknown> = {
   'go-basics': goBasicsPackRaw,
   'agentic-vs-genai': agenticVsGenaiPackRaw,
+  'jp-sakura-village': jpSakuraVillagePackRaw,
 }
 
 /** Optional per-session override (e.g. ?pack= from client boot). */
 let overridePackId: string | null = null
 
-let cached: ContentPack | null = null
+let cached: AnyContentPack | null = null
 let cachedId: string | null = null
 
 /**
- * Load and validate the active content pack.
+ * Load and validate the active pack (either classic topic pack or situational prototype).
  * Priority: setActivePackOverride → CODEQUEST_PACK / VITE_CODEQUEST_PACK / ?pack= → go-basics.
  */
-export function getPack(): ContentPack {
+export function getAnyPack(): AnyContentPack {
   const id = overridePackId ?? resolveActivePackId()
   if (!cached || cachedId !== id) {
     const raw = PACK_RAW[id]
@@ -38,10 +42,43 @@ export function getPack(): ContentPack {
           `Available: ${Object.keys(PACK_RAW).join(', ')}`
       )
     }
-    cached = validateContentPack(raw)
+    cached = validateAnyPack(raw)
     cachedId = id
   }
   return cached
+}
+
+export function isActiveSituationalPack(): boolean {
+  return isSituationalPack(getAnyPack())
+}
+
+export function getSituationalPack(): SituationalPack {
+  const pack = getAnyPack()
+  if (!isSituationalPack(pack)) {
+    throw new Error(`Active pack "${pack.id}" is not a situational-prototype pack`)
+  }
+  return pack
+}
+
+export function getPack(): ContentPack {
+  const pack = getAnyPack()
+  if (isSituationalPack(pack)) {
+    throw new Error(`Active pack "${pack.id}" is a situational-prototype pack; use getAnyPack() or getSituationalPack()`)
+  }
+  return pack
+}
+
+/** Isolated storage key: prototype packs use a dedicated prefix so they never pollute long-term saves. */
+export function getSaveStorageKey(packId?: string): string {
+  const id = packId ?? getActivePackId()
+  const raw = PACK_RAW[id]
+  if (raw && typeof raw === 'object') {
+    const parsed = validateAnyPack(raw)
+    if (isSituationalPack(parsed) && parsed.save.isPrototype) {
+      return `${parsed.save.storageKeyPrefix}${parsed.id}`
+    }
+  }
+  return `codequest-save-${id}`
 }
 
 /** Switch active pack at runtime (single-player). Returns false if unknown. */
@@ -107,31 +144,32 @@ export function getStoryNode(pack: ContentPack, nodeId: string) {
   return node
 }
 
-export function getHubMap(pack: ContentPack = getPack()) {
+export function getHubMap(pack: AnyContentPack = getAnyPack()) {
   const hub = pack.maps.find((m) => m.role === 'hub' || m.id === 'hub')
   if (!hub) throw new Error(`Pack "${pack.id}" has no hub map`)
   return hub
 }
 
-export function getBossMap(pack: ContentPack = getPack()) {
-  const boss = pack.maps.find((m) => m.role === 'boss')
+export function getOptionalBossMap(pack: AnyContentPack = getAnyPack()) {
+  return pack.maps.find((m) => m.role === 'boss')
+}
+
+export function getBossMap(pack: AnyContentPack = getAnyPack()) {
+  const boss = getOptionalBossMap(pack)
   if (!boss) throw new Error(`Pack "${pack.id}" has no boss map`)
   return boss
 }
 
 export function getMapByRole(
   role: 'hub' | 'boss' | 'interior' | 'other',
-  pack: ContentPack = getPack()
+  pack: AnyContentPack = getAnyPack()
 ) {
   return pack.maps.find((m) => m.role === role)
 }
 
-/** Pixel spawn for a pack map. Prefer this over Tiled "start" after session
- * transfer — named positions often fail to apply, leaving the previous map's
- * x/y which can be outside the destination map bounds. */
 export function spawnForTiledId(
   tiledId: string,
-  pack: ContentPack = getPack()
+  pack: AnyContentPack = getAnyPack()
 ): { x: number; y: number } {
   const id = String(tiledId ?? '').replace(/^map-/, '')
   const map = pack.maps.find((m) => m.tiledId === id)
@@ -143,7 +181,7 @@ export function spawnForTiledId(
 
 export function mapBoundsPx(
   tiledId: string,
-  pack: ContentPack = getPack()
+  pack: AnyContentPack = getAnyPack()
 ): { w: number; h: number } | null {
   const id = String(tiledId ?? '').replace(/^map-/, '')
   const map = pack.maps.find((m) => m.tiledId === id)
@@ -151,7 +189,6 @@ export function mapBoundsPx(
   return { w: map.widthPx, h: map.heightPx }
 }
 
-/** Interpolate pack.copy string templates with common topic context. */
 export function packCopy(
   key: Exclude<keyof ContentPack['copy'], 'mentorWelcome'>,
   extra: Record<string, string | number | undefined> = {},

@@ -5,6 +5,7 @@ import { provideCodequestCore } from "../modules/codequest-core";
 import { provideCodequestWorld } from "../modules/codequest-world";
 import { provideGoBasics } from "../modules/go-basics";
 import { provideAgenticVsGenai } from "../modules/agentic-vs-genai";
+import { provideJpSakuraVillage } from "../modules/jp-sakura-village";
 import PlacementQuiz from "../gui/PlacementQuiz.vue";
 import PuzzlePanel from "../gui/PuzzlePanel.vue";
 import BossBattle from "../gui/BossBattle.vue";
@@ -13,6 +14,7 @@ import HudOverlay from "../gui/HudOverlay.vue";
 import CaveArrival from "../gui/CaveArrival.vue";
 import WeatherOverlay from "../gui/WeatherOverlay.vue";
 import TitleScreen from "../gui/TitleScreen.vue";
+import QuestInteractionPanel from "../gui/QuestInteractionPanel.vue";
 
 export default {
   providers: [
@@ -29,6 +31,7 @@ export default {
     provideCodequestWorld(),
     provideGoBasics(),
     provideAgenticVsGenai(),
+    provideJpSakuraVillage(),
     provideVueGui({
       selector: "#vue-gui-overlay",
       createIfNotFound: true,
@@ -87,6 +90,7 @@ export default {
           vueGui({ id: "cq-boss", component: BossBattle }),
           vueGui({ id: "cq-complete", component: TopicComplete }),
           vueGui({ id: "cq-cave-arrival", component: CaveArrival }),
+          vueGui({ id: "cq-quest-scene", component: QuestInteractionPanel }),
         ],
       },
     ]),

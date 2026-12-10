@@ -32,10 +32,10 @@
     "topic:from-source": "node scripts/topic-from-source.mjs",
     "assets:build": "node scripts/build-assets.mjs",
     "assets:check": "node scripts/build-assets.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test": "npx tsx --test tests/*.test.mjs tests/*.test.ts",
     "visual:check": "node scripts/visual-regression.mjs",
     "visual:update": "node scripts/visual-regression.mjs --update",
-    "quality:check": "npm run assets:check && npm run maps:audit && npm test && npm run harness:check -- go-basics && npm run harness:check -- agentic-vs-genai && npm run build",
+    "quality:check": "npm run assets:check && npm run maps:audit && npm test && npm run harness:check -- go-basics && npm run harness:check -- agentic-vs-genai && npm run harness:check -- jp-sakura-village && npm run build",
     "dev:agentic": "node scripts/run-with-pack.mjs agentic-vs-genai npm run dev",
     "maps:generate": "node scripts/generate-village-maps.mjs",
     "maps:settlement": "node scripts/generate-settlement.mjs",
@@ -54,7 +54,9 @@
     "preview": "node --import ./vite-window-polyfill.mjs ./node_modules/vite/bin/vite.js preview",
     "e2e:go-basics": "node scripts/e2e-real-path.mjs --pack go-basics",
     "e2e:agentic": "node scripts/e2e-real-path.mjs --pack agentic-vs-genai",
-    "e2e:prod-isolation": "node scripts/e2e-prod-isolation.mjs"
+    "e2e:prod-isolation": "node scripts/e2e-prod-isolation.mjs",
+    "dev:sakura": "node scripts/run-with-pack.mjs jp-sakura-village npm run dev",
+    "e2e:sakura": "node scripts/e2e-sakura-prototype.mjs"
   },
   "dependencies": {
     "@canvasengine/presets": "2.1.0",

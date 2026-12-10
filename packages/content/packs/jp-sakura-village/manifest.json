@@ -1,0 +1,48 @@
+{
+  "packId": "jp-sakura-village",
+  "moduleId": "jp-sakura-village",
+  "events": [
+    {
+      "id": "obj-sakura-notice",
+      "kind": "situational-npc",
+      "mapTiledId": "sakura-village",
+      "x": 480,
+      "y": 640
+    },
+    {
+      "id": "npc-sakura-hanako",
+      "kind": "situational-npc",
+      "mapTiledId": "sakura-village",
+      "x": 576,
+      "y": 352
+    },
+    {
+      "id": "npc-sakura-shopkeeper",
+      "kind": "situational-npc",
+      "mapTiledId": "sakura-village",
+      "x": 864,
+      "y": 480
+    },
+    {
+      "id": "npc-sakura-kenji",
+      "kind": "situational-npc",
+      "mapTiledId": "sakura-village",
+      "x": 256,
+      "y": 480
+    },
+    {
+      "id": "animal-sakura-cat",
+      "kind": "ambient-animal",
+      "mapTiledId": "sakura-village",
+      "x": 384,
+      "y": 576
+    },
+    {
+      "id": "animal-sakura-dog",
+      "kind": "ambient-animal",
+      "mapTiledId": "sakura-village",
+      "x": 736,
+      "y": 576
+    }
+  ]
+}

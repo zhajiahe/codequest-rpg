@@ -8,12 +8,16 @@ import { provideCodequestCore } from "./modules/codequest-core";
 import { provideCodequestWorld } from "./modules/codequest-world";
 import { provideGoBasics } from "./modules/go-basics";
 import { provideAgenticVsGenai } from "./modules/agentic-vs-genai";
-import { getPack, getActivePackId } from "./modules/codequest-core/pack";
+import { provideJpSakuraVillage } from "./modules/jp-sakura-village";
+import {
+  getAnyPack,
+  getActivePackId,
+  getSaveStorageKey,
+} from "./modules/codequest-core/pack";
 import { CodequestSaveStorageStrategy } from "./modules/codequest-core/save";
 
-// Validate the content pack at boot: a pack with missing template
-// slots must fail loudly, never load silently.
-getPack();
+// Validate the active content pack at boot: fail loudly, never load silently.
+getAnyPack();
 
 export default createServer({
   providers: [
@@ -21,9 +25,10 @@ export default createServer({
     provideCodequestWorld(),
     provideGoBasics(),
     provideAgenticVsGenai(),
+    provideJpSakuraVillage(),
     provideSaveStorage(
       new CodequestSaveStorageStrategy({
-        key: `codequest-save-${getActivePackId()}`,
+        key: getSaveStorageKey(getActivePackId()),
       })
     ),
     provideServerModules([]),

@@ -3,7 +3,7 @@
 export const DEFAULT_PACK_ID = 'go-basics'
 
 /** Known pack ids (keep in sync with codequest-core/pack.ts PACK_RAW). */
-export const KNOWN_PACK_IDS = ['go-basics', 'agentic-vs-genai'] as const
+export const KNOWN_PACK_IDS = ['go-basics', 'agentic-vs-genai', 'jp-sakura-village'] as const
 
 export function resolveActivePackId(explicit?: string): string {
   let fromEnv: string | undefined

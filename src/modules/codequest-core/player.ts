@@ -1,5 +1,5 @@
 import { RpgPlayer, type RpgPlayerHooks } from '@rpgjs/server'
-import { getHubMap, getPack, getBossMap, spawnForTiledId, mapBoundsPx } from './pack'
+import { getHubMap, getAnyPack, getOptionalBossMap, spawnForTiledId, mapBoundsPx } from './pack'
 import { clearBootProbe, wireBootProbe } from './logic'
 import {
   clearAllInteractPrompts,
@@ -89,7 +89,7 @@ function clampPlayerToMap(player: RpgPlayer): void {
 export const player: RpgPlayerHooks = {
   async onConnected(player: RpgPlayer) {
     const hub = getHubMap()
-    const pack = getPack() // validate at connect
+    const pack = getAnyPack() // validate at connect
     player.name = pack.player.name
     player.setGraphic(pack.player.graphic)
 
@@ -107,7 +107,7 @@ export const player: RpgPlayerHooks = {
     // Named "start" / transferred hub coords routinely land out of bounds.
     // Teleport twice: once immediately, once after the transfer finishes applying
     // leftover coords (otherwise the first snap gets overwritten).
-    if (mapId === getBossMap().tiledId) {
+    if (mapId === getOptionalBossMap()?.tiledId) {
       void (async () => {
         await forceSpawnOnMap(player, mapId)
         await new Promise<void>((r) => setTimeout(r, 50))

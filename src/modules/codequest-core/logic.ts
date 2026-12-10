@@ -15,6 +15,8 @@ import {
 } from './pack'
 import { clearHud, HUD_GUI_ID, syncHud } from './hud'
 import { shouldEnableDebugHooks } from './debug'
+import { handleSituationalClientReady, resetSituationalSession } from './situational'
+import { isActiveSituationalPack } from './pack'
 
 export const GUI = {
   boot: 'cq-boot',
@@ -144,6 +146,7 @@ export function wireBootProbe(player: RpgPlayer): void {
   })
   gui.on('new-game', () => {
     resetSessionMemory()
+    resetSituationalSession()
   })
   // Smoke / QA: unlock all lesson seals so cave warp can be verified without
   // grinding four puzzles. Strictly isolated from production builds and opt-in
@@ -154,6 +157,7 @@ export function wireBootProbe(player: RpgPlayer): void {
     shouldEnableDebugHooks(import.meta.env)
   ) {
     gui.on('smoke-unlock', async () => {
+      if (isActiveSituationalPack()) return
       const pack = getPack()
       for (const node of pack.storyNodes) {
         for (const flag of node.unlocks) {
@@ -178,6 +182,10 @@ export function clearBootProbe(player: RpgPlayer): void {
 }
 
 async function handleClientReady(player: RpgPlayer): Promise<void> {
+  if (isActiveSituationalPack()) {
+    await handleSituationalClientReady(player)
+    return
+  }
   const connection = player.conn as object | undefined
   const firstBoot = !sessionBooted
   const currentMapId = player.getCurrentMap()?.id?.replace(/^map-/, '')

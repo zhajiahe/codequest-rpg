@@ -94,6 +94,19 @@
       },
       "widthPx": 800,
       "heightPx": 640
+    },
+    {
+      "id": "sakura-village-hub",
+      "tiledId": "sakura-village",
+      "label": "Sakura Village",
+      "weather": "clear",
+      "biome": "meadow",
+      "spawn": {
+        "x": 576,
+        "y": 704
+      },
+      "widthPx": 1152,
+      "heightPx": 896
     }
   ],
   "settlements": [
@@ -123,6 +136,15 @@
       "kind": "dungeon",
       "hubMapId": "null-peak-hub",
       "districtIds": []
+    },
+    {
+      "id": "sakura-village",
+      "name": "Sakura Village",
+      "kind": "village",
+      "hubMapId": "sakura-village-hub",
+      "districtIds": [
+        "district-jp-sakura-village"
+      ]
     }
   ],
   "routes": [
@@ -193,6 +215,12 @@
       "packId": "agentic-vs-genai",
       "settlementId": "prompt-plaza",
       "label": "Generative AI & Agentic AI district"
+    },
+    {
+      "id": "district-jp-sakura-village",
+      "packId": "jp-sakura-village",
+      "settlementId": "sakura-village",
+      "label": "Japanese N5 Sakura Village prototype district"
     }
   ]
 }

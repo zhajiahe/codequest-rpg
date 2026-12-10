@@ -764,5 +764,101 @@ function manifestAnchors(mapTiledId, firstId = 10) {
   )
 }
 
-console.log('Generated: gopher-village, nil-cave, agentic-hub/boss, world-route-1/2, world-null-peak')
+// ---------- Sakura Village (36×28) — Japanese N5 Phase 1 prototype ----------
+{
+  const W = 36
+  const H = 28
+  const ground = blank(W, H, gid(0))
+  const groundDetail = blank(W, H, EMPTY)
+  const belowPlayer = blank(W, H, EMPTY)
+  const collision = blank(W, H, EMPTY)
+  const abovePlayer = blank(W, H, EMPTY)
+
+  // Three landmark buildings matching the village compass clues:
+  // North: Hanako's cottage, East: Sato's market shop, West: Kenji's tea house
+  const buildings = [
+    { name: 'hanako-house', x: 15, y: 4, w: 5, h: 5 },
+    { name: 'sato-shop', x: 25, y: 8, w: 5, h: 5 },
+    { name: 'kenji-teahouse', x: 6, y: 8, w: 5, h: 5 },
+  ]
+
+  // Main cobblestone crossroad + entrance plaza
+  fillRect(ground, 16, 9, 4, 16, 4)
+  fillRect(ground, 17, 9, 2, 15, 7)
+  fillRect(ground, 7, 14, 23, 3, 4)
+  fillRect(ground, 8, 15, 21, 1, 7)
+  fillRect(ground, 14, 19, 8, 5, 4)
+  fillRect(ground, 15, 20, 6, 3, 7)
+
+  // Door aprons for each building
+  fillRect(ground, 16, 9, 4, 2, 7) // Hanako north apron
+  fillRect(ground, 25, 13, 5, 3, 7) // Sato east shop apron
+  fillRect(ground, 6, 13, 5, 3, 7) // Kenji west tea apron
+
+  // Place cottages on collision layer
+  for (const b of buildings) {
+    house(collision, b.x, b.y, 2)
+  }
+
+  // Entrance wooden signpost next to obj-sakura-notice at (15, 20)
+  stamp(collision, 14, 20, [[224]])
+
+  // Walkable flower patches framing the cottages and plaza
+  for (const [fx, fy] of [
+    [13, 10],
+    [14, 11],
+    [21, 10],
+    [22, 11],
+    [10, 18],
+    [11, 19],
+    [24, 18],
+    [25, 19],
+    [13, 23],
+    [22, 23],
+  ]) {
+    stamp(groundDetail, fx, fy, [[40]])
+  }
+
+  // Keepouts for trees: buildings + roads + plaza + NPC/animal clear zones
+  const keepouts = [
+    ...buildings.map((b) => expandRect(b, 2)),
+    { x: 14, y: 8, w: 8, h: 18 }, // north-south road & plaza
+    { x: 5, y: 12, w: 27, h: 6 }, // east-west road & aprons
+    { x: 11, y: 17, w: 4, h: 3 }, // cat clearing
+    { x: 22, y: 17, w: 4, h: 3 }, // dog clearing
+  ]
+
+  // Sakura / warm autumn + bright trees around village perimeter
+  const treeCandidates = [
+    [2, 2, 'a'], [5, 2, 'b'], [8, 2, 'a'], [11, 2, 'a'],
+    [22, 2, 'a'], [25, 2, 'b'], [28, 2, 'a'], [31, 2, 'a'],
+    [2, 6, 'a'], [2, 10, 'b'], [2, 18, 'a'], [2, 22, 'a'], [5, 23, 'b'],
+    [9, 22, 'a'], [31, 6, 'b'], [31, 10, 'a'], [31, 18, 'a'],
+    [31, 22, 'b'], [27, 22, 'a'], [24, 23, 'a'],
+  ]
+  for (const [tx, ty, kind] of treeCandidates) {
+    if (inBounds({ x: tx, y: ty, w: 2, h: 2 }, W, H)) {
+      tryTree(collision, tx, ty, kind, keepouts)
+    }
+  }
+
+  writeTmx(
+    'sakura-village.tmx',
+    W,
+    H,
+    [
+      { name: 'Ground', data: ground },
+      { name: 'GroundDetail', data: groundDetail },
+      { name: 'BelowPlayer', data: belowPlayer },
+      { name: 'Collision', data: collision },
+      { name: 'AbovePlayer', data: abovePlayer },
+    ],
+    [
+      { id: 1, name: 'start', class: 'start', x: 18 * 32, y: 22 * 32 },
+      ...manifestAnchors('sakura-village'),
+    ]
+  )
+}
+
+console.log('Generated: gopher-village, nil-cave, agentic-hub/boss, world-route-1/2, world-null-peak, sakura-village')
 

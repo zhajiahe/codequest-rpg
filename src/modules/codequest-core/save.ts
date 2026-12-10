@@ -3,7 +3,8 @@ import {
   LocalStorageSaveStorageStrategy,
   type RpgPlayer,
 } from '@rpgjs/server'
-import { getHubMap, getPack } from './pack'
+import { isSituationalPack } from '../../../packages/content'
+import { getAnyPack, getHubMap } from './pack'
 
 function mapId(value: unknown): string {
   return String(value ?? '').replace(/^map-/, '')
@@ -22,12 +23,13 @@ export class CodequestSaveStorageStrategy extends LocalStorageSaveStorageStrateg
     snapshot: string,
     meta: SaveSlotMeta
   ): Promise<void> {
-    const pack = getPack()
+    const pack = getAnyPack()
     try {
       const parsed = JSON.parse(snapshot)
       if (parsed && typeof parsed === 'object') {
         parsed.cqPackId = pack.id
         parsed.cqSaveSchema = pack.save.schemaVersion
+        parsed.cqSaveScope = isSituationalPack(pack) && pack.save.isPrototype ? 'prototype' : 'standard'
         snapshot = JSON.stringify(parsed)
       }
     } catch {
@@ -44,7 +46,7 @@ export class CodequestSaveStorageStrategy extends LocalStorageSaveStorageStrateg
     if (!slot?.snapshot) return slot
 
     try {
-      const pack = getPack()
+      const pack = getAnyPack()
       const legacyIds = new Set(pack.save.legacyMapIds)
       const snapshot = JSON.parse(slot.snapshot)
 
