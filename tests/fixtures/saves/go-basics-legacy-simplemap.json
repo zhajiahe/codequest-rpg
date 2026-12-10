@@ -1,0 +1,10 @@
+[
+  {
+    "level": 1,
+    "exp": 0,
+    "map": "simplemap",
+    "date": "2026-01-01T00:00:00.000Z",
+    "label": "Legacy island checkpoint",
+    "snapshot": "{\"_name\":\"Gopher\",\"type\":\"\",\"x\":400,\"y\":240,\"z\":0,\"tint\":\"white\",\"direction\":\"left\",\"_speed\":4,\"graphics\":[\"hero\"],\"_graphicScale\":null,\"hitbox\":{\"w\":32,\"h\":32},\"_gold\":0,\"animationName\":\"stand\",\"hpSignal\":0,\"spSignal\":0,\"_exp\":0,\"_level\":1,\"_class\":{},\"items\":[],\"equipments\":[],\"states\":[],\"skills\":[],\"_effects\":[],\"_through\":false,\"_throughOtherPlayer\":true,\"_throughEvent\":false,\"_pushable\":false,\"_frequency\":0,\"_frames\":[{\"x\":153,\"y\":388,\"ts\":1767225600000}],\"componentsTop\":null,\"componentsBottom\":null,\"componentsCenter\":null,\"componentsLeft\":null,\"componentsRight\":null,\"_mass\":1,\"_paramsModifierSignal\":{},\"_parametersSignal\":{},\"_param\":{},\"_expCurveSignal\":\"{\\\"basis\\\":30,\\\"extra\\\":20,\\\"accelerationA\\\":30,\\\"accelerationB\\\":30}\",\"variables\":{\"cq_placement_correct\":1,\"cq_difficulty\":\"easy\",\"cq_pack_id\":\"go-basics\",\"cq_node_vars_done\":true},\"events\":[],\"name\":\"Gopher\",\"speed\":4,\"canMove\":true,\"expCurve\":{\"basis\":30,\"extra\":20,\"accelerationA\":30,\"accelerationB\":30},\"locale\":\"en\",\"cqPackId\":\"go-basics\",\"cqSaveSchema\":1,\"map\":\"simplemap\"}"
+  }
+]

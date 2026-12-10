@@ -1,6 +1,7 @@
 import { defineModule } from '@rpgjs/common'
 import { inject, RpgGui, type RpgClient } from '@rpgjs/client'
 import { resolveActivePackId } from '../../../packages/content/pack-id'
+import { shouldEnableDebugHooks } from './debug'
 
 /**
  * Client side of codequest-core.
@@ -37,15 +38,22 @@ export default defineModule<RpgClient>({
       const packId = resolveActivePackId()
       gui.guiInteraction('cq-boot', 'ready', { packId })
 
-      // Expose a one-shot unlock for Playwright / QA (?unlockCave=1 or hook).
-      const unlock = () => gui.guiInteraction('cq-boot', 'smoke-unlock', {})
-      ;(window as any).__cqUnlockLessons = unlock
-      try {
-        if (new URLSearchParams(location.search).has('unlockCave')) {
-          unlock()
+      // QA-only lesson unlock hook: dead-code eliminated in production builds
+      // and opt-in only in dev via VITE_CODEQUEST_DEBUG_HOOKS=1 (E12).
+      if (
+        import.meta.env.DEV &&
+        import.meta.env.VITE_CODEQUEST_DEBUG_HOOKS === '1' &&
+        shouldEnableDebugHooks(import.meta.env)
+      ) {
+        const unlock = () => gui.guiInteraction('cq-boot', 'smoke-unlock', {})
+        ;(window as any).__cqUnlockLessons = unlock
+        try {
+          if (new URLSearchParams(location.search).has('unlockCave')) {
+            unlock()
+          }
+        } catch {
+          /* non-browser */
         }
-      } catch {
-        /* non-browser */
       }
     },
   },

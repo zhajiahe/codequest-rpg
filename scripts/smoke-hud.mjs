@@ -6,16 +6,53 @@ import { chromium } from 'playwright'
 
 const BASE = process.env.CQ_URL || 'http://localhost:5173/'
 
-async function dismissDialogs(page, rounds = 12) {
-  await page.locator('canvas').first().click({ position: { x: 640, y: 400 } }).catch(() => {})
+const watchdog = setTimeout(() => {
+  console.error('FAIL: watchdog timeout (120s)')
+  process.exit(2)
+}, 120000)
+watchdog.unref?.()
+
+async function focusCanvas(page) {
+  await page
+    .locator('canvas')
+    .first()
+    .click({ position: { x: 400, y: 225 }, force: true, timeout: 3000 })
+    .catch(() => {})
+}
+
+async function waitFrames(page, frames) {
+  await page.evaluate(
+    (count) =>
+      new Promise((resolve) => {
+        let i = 0
+        function step() {
+          if (++i >= count) resolve()
+          else requestAnimationFrame(step)
+        }
+        requestAnimationFrame(step)
+      }),
+    frames
+  )
+}
+
+async function holdKeyFrames(page, key, frames) {
+  await focusCanvas(page)
+  await page.keyboard.down(key)
+  await waitFrames(page, frames)
+  await page.keyboard.up(key)
+  await waitFrames(page, 2)
+}
+
+async function dismissDialogs(page, rounds = 20) {
+  await focusCanvas(page)
   for (let i = 0; i < rounds; i++) {
     const open = await page.evaluate(() => !!document.querySelector('.rpg-ui-dialog'))
     if (!open) break
     const key = i % 2 === 0 ? 'Space' : 'Enter'
     await page.keyboard.down(key)
-    await page.waitForTimeout(180)
+    await waitFrames(page, 2)
     await page.keyboard.up(key)
-    await page.waitForTimeout(350)
+    await waitFrames(page, 3)
   }
 }
 
@@ -26,9 +63,11 @@ const browser = await chromium.launch({
     '--disable-background-timer-throttling',
     '--disable-backgrounding-occluded-windows',
     '--disable-renderer-backgrounding',
+    '--enable-unsafe-swiftshader',
+    '--disable-dev-shm-usage',
   ],
 })
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+const page = await browser.newPage({ viewport: { width: 800, height: 450 } })
 const errors = []
 page.on('pageerror', (e) => errors.push(String(e)))
 page.on('console', (msg) => {
@@ -36,7 +75,10 @@ page.on('console', (msg) => {
 })
 
 await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 })
-await page.evaluate(() => localStorage.clear())
+await page.evaluate(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+})
 await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 })
 await page.waitForSelector('.cq-title, .cq-choice', { timeout: 45000 })
 const newQuest = page.getByRole('button', { name: /new quest/i })
@@ -50,10 +92,9 @@ const questions = page.locator('.cq-question')
 const qCount = await questions.count()
 for (let i = 0; i < qCount; i++) {
   await questions.nth(i).locator('.cq-choice').first().click()
-  await page.waitForTimeout(80)
 }
 await page.locator('.cq-submit').click()
-await page.waitForTimeout(700)
+await page.waitForSelector('.rpg-ui-dialog', { timeout: 15000 }).catch(() => {})
 await dismissDialogs(page)
 
 const afterPlacement = await page.evaluate(() => {
@@ -67,41 +108,24 @@ const afterPlacement = await page.evaluate(() => {
 
 await page.screenshot({ path: 'tmp-hud-objectives.png' })
 
-async function walk(dir, steps) {
-  await page.locator('canvas').first().click({ position: { x: 640, y: 360 } }).catch(() => {})
-  for (let i = 0; i < steps; i++) {
-    await page.keyboard.down(dir)
-    await page.waitForTimeout(80)
-    await page.keyboard.up(dir)
-    await page.waitForTimeout(30)
-  }
-}
-
-// Walk north along the spine to the Elder (544,320).
-if (afterPlacement.dialogOpen) await dismissDialogs(page, 12)
-
-async function moveHeld(dir, ms) {
-  await page.locator('canvas').first().click({ position: { x: 640, y: 360 } }).catch(() => {})
-  await page.keyboard.down(dir)
-  await page.waitForTimeout(ms)
-  await page.keyboard.up(dir)
-  await page.waitForTimeout(250)
-}
+// Walk north along the clear spine (x=592) toward the Elder (544,320), then nudge west.
+if (afterPlacement.dialogOpen) await dismissDialogs(page, 16)
 
 const promptSeen = () =>
   page.evaluate(() => !!document.querySelector('.cq-prompt-hint'))
 
 let promptVisible = false
-for (const [dir, ms] of [
-  ['ArrowUp', 450],
-  ['ArrowUp', 450],
-  ['ArrowUp', 400],
-  ['ArrowUp', 350],
-  ['ArrowLeft', 150],
-  ['ArrowRight', 200],
-  ['ArrowUp', 250],
-]) {
-  await moveHeld(dir, ms)
+const plan = [
+  ['ArrowUp', 16],
+  ['ArrowUp', 16],
+  ['ArrowUp', 16],
+  ['ArrowUp', 16],
+  ['ArrowLeft', 12],
+  ['ArrowLeft', 10],
+  ['ArrowUp', 10],
+]
+for (const [dir, frames] of plan) {
+  await holdKeyFrames(page, dir, frames)
   promptVisible = await promptSeen()
   if (promptVisible) break
 }
@@ -131,6 +155,7 @@ const summary = {
 
 console.log(JSON.stringify(summary, null, 2))
 await browser.close()
+clearTimeout(watchdog)
 
 if (summary.badTilesets.length) process.exit(1)
 if (!afterPlacement.items.length) {
