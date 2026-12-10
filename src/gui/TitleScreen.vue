@@ -64,6 +64,8 @@ function choose(action) {
 }
 .cq-title {
   width: min(560px, 90vw);
+  max-height: 92vh;
+  overflow-y: auto;
   text-align: center;
   border-color: var(--cq-gold);
   box-shadow: 0 0 0 2px #58471b, 0 20px 70px #000;

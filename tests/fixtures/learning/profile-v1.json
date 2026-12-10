@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-01-15T08:15:00.000Z",
+  "migratedSources": [],
+  "knowledgePoints": {
+    "jp.n5.vocab.ringo": {
+      "id": "jp.n5.vocab.ringo",
+      "packId": "jp-sakura-village",
+      "ability": "vocab",
+      "exposureCount": 2,
+      "assistedCorrectCount": 0,
+      "independentCorrectCount": 1,
+      "spacedRecallCount": 0,
+      "transferCount": 0,
+      "incorrectCount": 0,
+      "lastActivityRevision": 1,
+      "lastEvidenceAt": "2026-01-15T08:10:00.000Z",
+      "needsReevaluation": false,
+      "masteryBand": "practicing"
+    },
+    "jp.n5.vocab.directions": {
+      "id": "jp.n5.vocab.directions",
+      "packId": "jp-sakura-village",
+      "ability": "vocab",
+      "exposureCount": 2,
+      "assistedCorrectCount": 0,
+      "independentCorrectCount": 1,
+      "spacedRecallCount": 0,
+      "transferCount": 0,
+      "incorrectCount": 0,
+      "lastActivityRevision": 1,
+      "lastEvidenceAt": "2026-01-15T08:12:00.000Z",
+      "needsReevaluation": false,
+      "masteryBand": "practicing"
+    }
+  },
+  "byAbility": {
+    "vocab": {
+      "exposureCount": 4,
+      "assistedCorrectCount": 0,
+      "independentCorrectCount": 2,
+      "spacedRecallCount": 0,
+      "transferCount": 0,
+      "incorrectCount": 0
+    }
+  },
+  "helpOpenedByPack": {
+    "jp-sakura-village": {
+      "scene.notice": ["kana"]
+    }
+  },
+  "evidenceLog": [
+    {
+      "evidenceId": "ev-fixture-1",
+      "dedupeKey": "jp-sakura-village::act.sakura.change-check::fixture-1::correct::change-200",
+      "packId": "jp-sakura-village",
+      "packVersion": "2.0.0",
+      "activityId": "act.sakura.change-check",
+      "activityInstanceId": "fixture-1",
+      "activityRevision": 1,
+      "knowledgePointIds": ["jp.n5.vocab.ringo"],
+      "ability": "vocab",
+      "evidenceKind": "independent_correct",
+      "helpUsed": [],
+      "outcome": "correct",
+      "timestamp": "2026-01-15T08:10:00.000Z",
+      "detail": "change-200"
+    }
+  ],
+  "refundCountsByPack": {
+    "jp-sakura-village": 0
+  }
+}
