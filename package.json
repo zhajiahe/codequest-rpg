@@ -56,7 +56,8 @@
     "e2e:agentic": "node scripts/e2e-real-path.mjs --pack agentic-vs-genai",
     "e2e:prod-isolation": "node scripts/e2e-prod-isolation.mjs",
     "dev:sakura": "node scripts/run-with-pack.mjs jp-sakura-village npm run dev",
-    "e2e:sakura": "node scripts/e2e-sakura-prototype.mjs"
+    "e2e:sakura": "node scripts/e2e-sakura-prototype.mjs",
+    "e2e:phase2": "node scripts/e2e-phase2-domain-save.mjs"
   },
   "dependencies": {
     "@canvasengine/presets": "2.1.0",

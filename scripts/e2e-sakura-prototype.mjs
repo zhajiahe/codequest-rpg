@@ -23,7 +23,8 @@ const root = path.resolve(__dirname, '..')
 const tiledDir = path.join(root, 'src', 'tiled')
 const baseOrigin = (process.env.CQ_ORIGIN || 'http://localhost:5173').replace(/\/$/, '')
 const packId = 'jp-sakura-village'
-const prototypeSaveKey = `codequest-prototype-save-${packId}`
+const primarySaveKey = `codequest-save-${packId}`
+const learningProfileKey = 'codequest-learning-profile'
 const resultsDir = path.join(root, 'test-results', 'e2e')
 fs.mkdirSync(resultsDir, { recursive: true })
 
@@ -606,13 +607,16 @@ try {
   }
   logStep('bought-correct-apples', { badges: ui.badges })
 
-  // 8. Verify isolated prototype save key & mid-quest reload restore
+  // 8. Verify isolated save key + independent learning profile & mid-quest reload restore
   const storageKeys = await page.evaluate(() => Object.keys(localStorage))
-  if (!storageKeys.includes(prototypeSaveKey)) {
-    throw new Error(`Missing isolated prototype save key ${prototypeSaveKey}; keys=${storageKeys}`)
+  if (!storageKeys.includes(primarySaveKey)) {
+    throw new Error(`Missing primary save key ${primarySaveKey}; keys=${storageKeys}`)
+  }
+  if (!storageKeys.includes(learningProfileKey)) {
+    throw new Error(`Missing independent learning profile key ${learningProfileKey}; keys=${storageKeys}`)
   }
   if (storageKeys.includes('codequest-save-go-basics')) {
-    throw new Error(`Prototype polluted standard save key: ${storageKeys}`)
+    throw new Error(`Sakura Village polluted go-basics save key: ${storageKeys}`)
   }
   await page.goto(`${baseOrigin}/?pack=${packId}`, {
     waitUntil: 'domcontentloaded',

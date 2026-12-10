@@ -56,6 +56,11 @@ let pack: AnyContentPack
 try {
   pack = validateAnyPack(JSON.parse(fs.readFileSync(packPath, 'utf8')))
   ok(`schema: ${pack.id}@${pack.version} (${pack.topic})`)
+  if (isSituationalPack(pack)) {
+    ok(
+      `domain: ${pack.knowledgePoints.length} KPs, ${pack.activities.length} activities, ${pack.quests.length} quests`
+    )
+  }
 } catch (err: any) {
   fail(`schema validation failed: ${err?.message ?? err}`)
   process.exit(1)
@@ -81,6 +86,16 @@ if (!fs.existsSync(manPath)) {
         const ev = manifest.events.find((e) => e.id === npc.id)
         if (ev && ev.kind !== 'situational-npc') {
           fail(`manifest event "${ev.id}" expected kind "situational-npc", got "${ev.kind}"`)
+        }
+      }
+      for (const q of pack.quests) {
+        for (const npcId of q.npcIds) {
+          if (!eventIds.has(npcId)) {
+            fail(`quest "${q.id}" npcId "${npcId}" missing from manifest.events`)
+          }
+        }
+        if (q.triggerNpcId && !eventIds.has(q.triggerNpcId)) {
+          fail(`quest "${q.id}" triggerNpcId "${q.triggerNpcId}" missing from manifest.events`)
         }
       }
     } else {

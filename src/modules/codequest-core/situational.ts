@@ -1,35 +1,81 @@
 import type { EventDefinition, RpgPlayer } from '@rpgjs/server'
-import type { ProgressiveLine, SituationalPack } from '../../../packages/content'
-import { getHubMap, getSituationalPack } from './pack'
-import { clearAllInteractPrompts, startProximityWatcher, syncHud, withInteractPrompt } from './hud'
+import {
+  formatCopy,
+  resolveActivityById,
+  resolveQuestChangeActivity,
+  resolveQuestEpilogueActivity,
+  type ProgressiveLine,
+  type SituationalPack,
+} from '../../../packages/content'
+import {
+  getHubMap,
+  getSaveStorageKey,
+  getSituationalPack,
+} from './pack'
+import {
+  clearAllInteractPrompts,
+  startProximityWatcher,
+  syncHud,
+  withInteractPrompt,
+} from './hud'
 import { showQuestMarker } from './events'
+import {
+  gradeChoiceActivity,
+  gradeShopActivity,
+  type HelpLevel,
+} from './pedagogy'
+import {
+  LearningProfileStore,
+  applyEvidenceToProfile,
+  applyExposureToProfile,
+  applyHelpUsageToProfile,
+  createInitialLearningProfile,
+  getBrowserStorage,
+  reconcileProfileWithPackCompatibility,
+  recordRefundInProfile,
+  summarizeLearningProfileForPack,
+  type LearningProfileState,
+} from './learning-profile'
+import { getLastSaveLoadDiagnostic } from './save'
 import {
   SITUATIONAL_STATE_VAR,
   applyAcceptErrand,
-  applyChangeAnswer,
-  applyEpilogueAnswer,
+  applyGradedActivityResult,
   applyNoticeRead,
   applyShopPurchase,
   applyShopRefund,
-  createInitialSituationalState,
-  deserializeSituationalState,
+  clearPendingActivity,
+  createInitialGameState,
+  deserializeGameState,
   evaluateDelivery,
+  getAvailableQuestsForNpc,
+  getNextActivityForQuest,
   isSituationalNpcActive,
-  recordHelpToggle,
-  recordSeenLines,
-  serializeSituationalState,
-  summarizePrototypeLearning,
-  type SituationalState,
+  issueActivityInstance,
+  serializeGameState,
+  type GameProgressState,
 } from './situational-rules'
 
 export const SITUATIONAL_GUI_ID = 'cq-quest-scene'
 
-let sessionSituationalState: SituationalState | null = null
+const learningStore = new LearningProfileStore()
+
+let sessionGameState: GameProgressState | null = null
+let sessionLearningProfile: LearningProfileState | null = null
 let sessionSituationalBooted = false
 const titlePending = new WeakSet<RpgPlayer>()
 const activePanelByPlayer = new Map<
   string,
-  { gui: any; npcId: string; sceneKey: string; mode: string }
+  {
+    gui: any
+    npcId: string
+    sceneKey: string
+    mode: string
+    questId?: string
+    activityId?: string
+    activityInstanceId?: string
+    openedHelp: Set<HelpLevel>
+  }
 >()
 
 function unlockMovement(player: RpgPlayer): void {
@@ -41,33 +87,72 @@ function unlockMovement(player: RpgPlayer): void {
 }
 
 export function resetSituationalSession(): void {
-  sessionSituationalState = null
+  sessionGameState = null
   sessionSituationalBooted = false
 }
 
-export function getSituationalState(player: RpgPlayer): SituationalState {
+function getOrLoadLearningProfile(pack: SituationalPack): LearningProfileState {
+  const storage = getBrowserStorage()
+  if (storage) {
+    const res = learningStore.load(storage)
+    if (res.ok) {
+      const reconciled = reconcileProfileWithPackCompatibility(res.profile, pack)
+      sessionLearningProfile = reconciled
+      return reconciled
+    }
+  }
+  if (!sessionLearningProfile) {
+    sessionLearningProfile = createInitialLearningProfile()
+  }
+  sessionLearningProfile = reconcileProfileWithPackCompatibility(
+    sessionLearningProfile,
+    pack
+  )
+  return sessionLearningProfile
+}
+
+function saveLearningProfile(profile: LearningProfileState): void {
+  sessionLearningProfile = profile
+  const storage = getBrowserStorage()
+  if (storage) {
+    const res = learningStore.save(storage, profile)
+    if (!res.ok) {
+      console.warn('[codequest] failed to persist learning profile:', res.error)
+    }
+  }
+}
+
+function recordLinesExposure(
+  pack: SituationalPack,
+  sceneKey: string,
+  lines: ProgressiveLine[]
+): LearningProfileState {
+  const current = getOrLoadLearningProfile(pack)
+  const next = applyExposureToProfile(current, pack, sceneKey, lines)
+  saveLearningProfile(next)
+  return next
+}
+
+export function getSituationalState(player: RpgPlayer): GameProgressState {
   const pack = getSituationalPack()
   const raw = player.getVariable(SITUATIONAL_STATE_VAR)
-  const parsed = deserializeSituationalState(pack, raw)
+  const parsed = deserializeGameState(pack, raw)
   if (parsed) {
-    sessionSituationalState = parsed
+    sessionGameState = parsed
     return parsed
   }
-  if (sessionSituationalState && sessionSituationalState.packId === pack.id) {
-    player.setVariable(
-      SITUATIONAL_STATE_VAR,
-      serializeSituationalState(sessionSituationalState)
-    )
-    return sessionSituationalState
+  if (sessionGameState && sessionGameState.packId === pack.id) {
+    player.setVariable(SITUATIONAL_STATE_VAR, serializeGameState(sessionGameState))
+    return sessionGameState
   }
-  const fresh = createInitialSituationalState(pack)
+  const fresh = createInitialGameState(pack)
   setSituationalState(player, fresh)
   return fresh
 }
 
-function setSituationalState(player: RpgPlayer, state: SituationalState): void {
-  sessionSituationalState = state
-  player.setVariable(SITUATIONAL_STATE_VAR, serializeSituationalState(state))
+function setSituationalState(player: RpgPlayer, state: GameProgressState): void {
+  sessionGameState = state
+  player.setVariable(SITUATIONAL_STATE_VAR, serializeGameState(state))
   try {
     player.syncChanges()
   } catch {
@@ -83,7 +168,7 @@ async function saveSituationalCheckpoint(
   try {
     await player.save(0, { label: label ?? pack.topic })
     if (label) {
-      await player.showNotification(`原型存档已保存 · ${label}`, {
+      await player.showNotification(`存档已保存 · ${label}`, {
         type: 'info',
         time: 1800,
       })
@@ -111,11 +196,15 @@ export async function handleSituationalClientReady(
     } catch {
       saved = null
     }
-    const restored = deserializeSituationalState(
+    const diag = getLastSaveLoadDiagnostic(pack.id)
+    const restored = deserializeGameState(
       pack,
       player.getVariable(SITUATIONAL_STATE_VAR)
     )
-    const hasSave = Boolean(saved?.ok && restored)
+    const hasSave = Boolean(saved?.ok && restored && !diag)
+    const learningProfile = getOrLoadLearningProfile(pack)
+    const learnSummary = summarizeLearningProfileForPack(pack, learningProfile)
+
     const title = player.gui('cq-title')
     title.on('new', async () => {
       titlePending.delete(player)
@@ -129,25 +218,43 @@ export async function handleSituationalClientReady(
       setSituationalState(player, restored)
       sessionSituationalBooted = true
       unlockMovement(player)
+      startProximityWatcher(player)
       syncHud(player)
     })
 
     const stageHint = restored
-      ? `${pack.copy.hubName} · ${restored.game.stage}`
+      ? `${pack.copy.hubName} · ${restored.errand.stage}`
       : ''
+
+    let saveMessage = ''
+    if (diag?.reason === 'unsupported_future_version') {
+      saveMessage = pack.copy.futureSaveMessage
+    } else if (diag?.reason === 'corrupted') {
+      saveMessage = pack.copy.corruptedSaveMessage
+    } else if (!hasSave) {
+      saveMessage = pack.copy.noSaveMessage
+    }
+
+    const profileSummaryLine =
+      learnSummary.totalEvidenceCount > 0 || learnSummary.knowledgePointsSeenCount > 0
+        ? ` ${formatCopy(pack.copy.learningProfilePreserved, {
+            kps: learnSummary.knowledgePointsSeenCount,
+            evidences: learnSummary.totalEvidenceCount,
+          })}`
+        : ''
 
     await title.open(
       {
         topic: pack.topic,
         hasSave,
         saveLabel: hasSave ? stageHint : '',
-        saveMessage: hasSave ? '' : pack.copy.noSaveMessage,
+        saveMessage,
         kicker: pack.copy.titleKicker,
         heading: pack.copy.titleHeading,
         description: pack.copy.titleDescription,
         primaryLabel: pack.copy.startButton,
         secondaryLabel: pack.copy.continueButton,
-        prototypeNote: pack.copy.titlePrototypeNote,
+        prototypeNote: `${pack.copy.titlePrototypeNote}${profileSummaryLine}`,
       },
       { waitingAction: false, blockPlayerInput: true }
     )
@@ -156,11 +263,17 @@ export async function handleSituationalClientReady(
 
   // Already booted (e.g. reconnect)
   getSituationalState(player)
+  getOrLoadLearningProfile(pack)
   sessionSituationalBooted = true
   unlockMovement(player)
   syncHud(player)
 }
 
+/**
+ * Starts a fresh adventure run (New Game / Replay).
+ * IMPORTANT (E2, M2): resets ONLY GameProgressState and game save slot;
+ * NEVER clears or overwrites the independent LearningProfileState!
+ */
 export async function startFreshSituationalRun(
   player: RpgPlayer,
   opts: { teleportToSpawn?: boolean } = {}
@@ -169,13 +282,20 @@ export async function startFreshSituationalRun(
   const hub = getHubMap(pack)
   resetSituationalSession()
   clearAllInteractPrompts(player)
-  const fresh = createInitialSituationalState(pack)
+  // Ensure existing learning profile stays loaded in memory & storage
+  getOrLoadLearningProfile(pack)
+
+  const fresh = createInitialGameState(pack)
   setSituationalState(player, fresh)
   sessionSituationalBooted = true
+
   const currentMapId = player.getCurrentMap()?.id?.replace(/^map-/, '')
   if (currentMapId !== hub.tiledId) {
     await player.changeMap(hub.tiledId, hub.spawn)
-  } else if (opts.teleportToSpawn && typeof (player as any).teleport === 'function') {
+  } else if (
+    opts.teleportToSpawn &&
+    typeof (player as any).teleport === 'function'
+  ) {
     try {
       await (player as any).teleport(hub.spawn)
     } catch {
@@ -190,42 +310,52 @@ export async function startFreshSituationalRun(
 
 function makeBasePayload(
   pack: SituationalPack,
-  state: SituationalState,
+  state: GameProgressState,
+  profile: LearningProfileState,
   opts: {
     mode: 'dialogue' | 'shop' | 'choice' | 'complete'
     sceneKey: string
+    questId?: string
+    activityId?: string
+    activityInstanceId?: string
     title: string
     lines: ProgressiveLine[]
-    actionType?: 'close' | 'accept-errand' | 'complete-open'
+    actionType?: 'close' | 'accept-errand' | 'start-review'
     feedbackLine?: ProgressiveLine | null
     feedbackStatus?: 'wrong' | 'correct' | ''
     choices?: Array<{ id: string; labelJp: string; reading: string }>
     canRefund?: boolean
     canBuy?: boolean
+    completeTitle?: string
+    completeBody?: string
   }
 ) {
-  const bagItemInfo = state.game.bagItem
-    ? pack.items.find((i) => i.id === state.game.bagItem?.itemId)
+  const bagItemInfo = state.errand.bagItem
+    ? pack.items.find((i) => i.id === state.errand.bagItem?.itemId)
     : null
-  const rewardItemInfo = state.game.rewardItemId
-    ? pack.items.find((i) => i.id === state.game.rewardItemId)
+  const rewardItemInfo = state.errand.rewardItemId
+    ? pack.items.find((i) => i.id === state.errand.rewardItemId)
     : null
+  const stats = summarizeLearningProfileForPack(pack, profile)
 
   return {
     mode: opts.mode,
     sceneKey: opts.sceneKey,
+    questId: opts.questId ?? '',
+    activityId: opts.activityId ?? '',
+    activityInstanceId: opts.activityInstanceId ?? '',
     title: opts.title,
     lines: opts.lines,
     actionType: opts.actionType ?? 'close',
     feedbackLine: opts.feedbackLine ?? null,
     feedbackStatus: opts.feedbackStatus ?? '',
     choices: opts.choices ?? [],
-    walletYen: state.game.walletYen,
+    walletYen: state.errand.walletYen,
     currencyUnit: pack.copy.currencyUnit,
     walletLabel: pack.copy.walletLabel,
     bagLabel: pack.copy.bagLabel,
     bagSummary: bagItemInfo
-      ? `${bagItemInfo.nameJp} ×${state.game.bagItem!.quantity}`
+      ? `${bagItemInfo.nameJp} ×${state.errand.bagItem!.quantity}`
       : rewardItemInfo
         ? `${rewardItemInfo.nameJp} ×1`
         : pack.copy.emptyBagLabel,
@@ -243,15 +373,15 @@ function makeBasePayload(
     canRefund: Boolean(opts.canRefund),
     helpLabels: pack.copy.helpLabels,
     actionLabels: pack.copy.actionLabels,
-    openedHelp: state.learning.helpOpened[opts.sceneKey] ?? [],
+    openedHelp: profile.helpOpenedByPack[pack.id]?.[opts.sceneKey] ?? [],
     completeSummary:
       opts.mode === 'complete'
         ? {
-            title: pack.copy.completeTitle,
-            body: pack.copy.completeSummary,
+            title: opts.completeTitle ?? pack.copy.completeTitle,
+            body: opts.completeBody ?? pack.copy.completeSummary,
             exploreButton: pack.copy.exploreButton,
             replayButton: pack.copy.replayButton,
-            stats: summarizePrototypeLearning(pack, state),
+            stats,
           }
         : null,
   }
@@ -266,10 +396,14 @@ export async function openSituationalNpc(
   if (!npc) return
 
   let state = getSituationalState(player)
+  let profile = getOrLoadLearningProfile(pack)
+  const changeAct = resolveQuestChangeActivity(pack)
+  const epilogueAct = resolveQuestEpilogueActivity(pack)
 
   const gui = player.gui(SITUATIONAL_GUI_ID)
   const closeAndUnlock = async () => {
     activePanelByPlayer.delete(player.id)
+    setSituationalState(player, clearPendingActivity(getSituationalState(player)))
     try {
       await gui.close()
     } catch {
@@ -280,11 +414,20 @@ export async function openSituationalNpc(
   }
 
   const openPayload = (payload: ReturnType<typeof makeBasePayload>) => {
+    const prev = activePanelByPlayer.get(player.id)
+    const sameInstance =
+      prev &&
+      prev.sceneKey === payload.sceneKey &&
+      prev.activityInstanceId === payload.activityInstanceId
     activePanelByPlayer.set(player.id, {
       gui,
       npcId,
       sceneKey: payload.sceneKey,
       mode: payload.mode,
+      questId: payload.questId,
+      activityId: payload.activityId,
+      activityInstanceId: payload.activityInstanceId,
+      openedHelp: sameInstance ? prev.openedHelp : new Set<HelpLevel>(),
     })
     gui.open(payload, { waitingAction: false, blockPlayerInput: true })
   }
@@ -292,13 +435,23 @@ export async function openSituationalNpc(
   gui.on('help', async (data: { sceneKey?: string; level?: string }) => {
     const active = activePanelByPlayer.get(player.id)
     if (!active) return
-    const next = recordHelpToggle(
-      getSituationalState(player),
+    const lvl = String(data?.level || '')
+    if (
+      lvl !== 'kana' &&
+      lvl !== 'vocab' &&
+      lvl !== 'grammar' &&
+      lvl !== 'translation'
+    ) {
+      return
+    }
+    active.openedHelp.add(lvl)
+    const nextProfile = applyHelpUsageToProfile(
+      getOrLoadLearningProfile(pack),
+      pack.id,
       String(data?.sceneKey || active.sceneKey),
-      String(data?.level || '')
+      lvl
     )
-    setSituationalState(player, next)
-    await saveSituationalCheckpoint(player)
+    saveLearningProfile(nextProfile)
   })
 
   gui.on('close', async () => {
@@ -312,36 +465,107 @@ export async function openSituationalNpc(
     await closeAndUnlock()
   })
 
-  gui.on('buy', async (data: { itemId?: string; quantity?: number }) => {
-    const res = applyShopPurchase(
-      pack,
-      getSituationalState(player),
-      String(data?.itemId || ''),
-      Number(data?.quantity || 0)
-    )
-    if (!res.ok) return
-    setSituationalState(player, res.state)
-    await saveSituationalCheckpoint(player, pack.scenes.shopOpen.title)
-    openPayload(
-      makeBasePayload(pack, res.state, {
-        mode: 'dialogue',
-        sceneKey: 'shop.bought',
-        title: pack.scenes.shopOpen.title,
-        lines: [pack.scenes.shopOpen.purchaseConfirmLine],
-        actionType: 'close',
-      })
-    )
-  })
+  gui.on(
+    'buy',
+    async (data: {
+      activityInstanceId?: string
+      itemId?: string
+      quantity?: number
+      helpUsed?: string[]
+    }) => {
+      const active = activePanelByPlayer.get(player.id)
+      const current = getSituationalState(player)
+      if (!active || !current.pendingActivity) return
+      if (
+        data?.activityInstanceId &&
+        data.activityInstanceId !== current.pendingActivity.activityInstanceId
+      ) {
+        return
+      }
+      const itemId = String(data?.itemId || '')
+      const quantity = Number(data?.quantity || 0)
+      const res = applyShopPurchase(pack, current, itemId, quantity)
+      if (!res.ok) return
+
+      const shopAct = resolveActivityById(pack, current.pendingActivity.activityId)
+      let currentProfile = getOrLoadLearningProfile(pack)
+      if (shopAct && shopAct.kind === 'shop-transaction') {
+        const mergedHelp = [...new Set([...(data?.helpUsed ?? []), ...active.openedHelp])]
+        const grading = gradeShopActivity(
+          pack,
+          shopAct,
+          {
+            questId: current.pendingActivity.questId,
+            activityInstanceId: current.pendingActivity.activityInstanceId,
+            itemId,
+            quantity,
+            helpUsed: mergedHelp,
+          },
+          {
+            targetItemId: pack.quest.targetItemId,
+            targetQuantity: pack.quest.targetQuantity,
+          }
+        )
+        for (const draft of grading.evidenceDrafts) {
+          currentProfile = applyEvidenceToProfile(currentProfile, draft).profile
+        }
+      }
+
+      const nextState = clearPendingActivity(res.state)
+      currentProfile = applyExposureToProfile(
+        currentProfile,
+        pack,
+        'shop.bought',
+        [pack.scenes.shopOpen.purchaseConfirmLine]
+      )
+      saveLearningProfile(currentProfile)
+      setSituationalState(player, nextState)
+      await saveSituationalCheckpoint(player, pack.scenes.shopOpen.title)
+
+      openPayload(
+        makeBasePayload(pack, nextState, currentProfile, {
+          mode: 'dialogue',
+          sceneKey: 'shop.bought',
+          title: pack.scenes.shopOpen.title,
+          lines: [pack.scenes.shopOpen.purchaseConfirmLine],
+          actionType: 'close',
+        })
+      )
+    }
+  )
 
   gui.on('refund', async () => {
     const res = applyShopRefund(pack, getSituationalState(player))
     if (!res.ok) return
-    setSituationalState(player, res.state)
+
+    let currentProfile = recordRefundInProfile(
+      getOrLoadLearningProfile(pack),
+      pack.id
+    )
+    currentProfile = applyExposureToProfile(currentProfile, pack, 'shop.refund', [
+      pack.scenes.shopOpen.refundLine,
+      ...pack.scenes.shopOpen.lines,
+    ])
+    saveLearningProfile(currentProfile)
+
+    const shopAct = pack.activities.find((a) => a.kind === 'shop-transaction')
+    const issued = shopAct
+      ? issueActivityInstance(res.state, {
+          questId: pack.quest.id,
+          activityId: shopAct.id,
+          npcId,
+        })
+      : { state: res.state, activityInstanceId: '' }
+
+    setSituationalState(player, issued.state)
     await saveSituationalCheckpoint(player, pack.scenes.shopOpen.title)
     openPayload(
-      makeBasePayload(pack, res.state, {
+      makeBasePayload(pack, issued.state, currentProfile, {
         mode: 'shop',
         sceneKey: 'shop.open',
+        questId: pack.quest.id,
+        activityId: shopAct?.id,
+        activityInstanceId: issued.activityInstanceId,
         title: pack.scenes.shopOpen.title,
         lines: [pack.scenes.shopOpen.refundLine, ...pack.scenes.shopOpen.lines],
         canBuy: true,
@@ -350,74 +574,235 @@ export async function openSituationalNpc(
     )
   })
 
-  gui.on('choice', async (data: { choiceId?: string }) => {
-    const active = activePanelByPlayer.get(player.id)
-    if (!active) return
-    const choiceId = String(data?.choiceId || '')
+  gui.on('start-review', async () => {
     const current = getSituationalState(player)
+    const available = getAvailableQuestsForNpc(pack, current, npcId)
+    const reviewQuest = available[0]
+    if (!reviewQuest) return
+    const nextActId = getNextActivityForQuest(pack, current, reviewQuest.id)
+    if (!nextActId) return
+    const act = resolveActivityById(pack, nextActId)
+    if (!act || act.kind !== 'contextual-choice') return
 
-    if (active.sceneKey === 'quest.change') {
-      const res = applyChangeAnswer(pack, current, choiceId)
-      if (res.invalid) return
-      setSituationalState(player, res.state)
-      if (res.ok) {
-        await saveSituationalCheckpoint(player, pack.scenes.requesterAfterDelivery.title)
-        openPayload(
-          makeBasePayload(pack, res.state, {
-            mode: 'dialogue',
-            sceneKey: 'quest.change.done',
-            title: pack.scenes.requesterAfterDelivery.title,
-            lines: pack.quest.changeCheck.correctFeedback,
-            actionType: 'close',
-          })
-        )
-      } else {
-        await saveSituationalCheckpoint(player)
-        openPayload(
-          makeBasePayload(pack, res.state, {
-            mode: 'choice',
-            sceneKey: 'quest.change',
-            title: pack.scenes.requesterIntro.title,
-            lines: pack.quest.changeCheck.lines,
-            choices: pack.quest.changeCheck.choices,
-            feedbackLine: pack.quest.changeCheck.wrongFeedback,
-            feedbackStatus: 'wrong',
-          })
-        )
-      }
-      return
-    }
+    const issued = issueActivityInstance(current, {
+      questId: reviewQuest.id,
+      activityId: act.id,
+      npcId,
+    })
+    setSituationalState(player, issued.state)
 
-    if (active.sceneKey === 'quest.epilogue') {
-      const res = applyEpilogueAnswer(pack, current, choiceId)
-      if (res.invalid) return
-      setSituationalState(player, res.state)
-      if (res.ok) {
-        await saveSituationalCheckpoint(player, pack.copy.completeTitle)
-        openPayload(
-          makeBasePayload(pack, res.state, {
-            mode: 'complete',
-            sceneKey: 'quest.complete',
-            title: pack.copy.completeTitle,
-            lines: pack.quest.epilogueCheck.correctFeedback,
-          })
-        )
-      } else {
-        await saveSituationalCheckpoint(player)
-        openPayload(
-          makeBasePayload(pack, res.state, {
-            mode: 'choice',
-            sceneKey: 'quest.epilogue',
-            title: pack.scenes.epilogueBeforeDelivery.title,
-            lines: pack.quest.epilogueCheck.lines,
-            choices: pack.quest.epilogueCheck.choices,
-            feedbackLine: pack.quest.epilogueCheck.wrongFeedback,
-            feedbackStatus: 'wrong',
-          })
-        )
-      }
-    }
+    const introLines = [...(reviewQuest.introLines ?? []), ...act.lines]
+    const currentProfile = recordLinesExposure(
+      pack,
+      `review.${reviewQuest.id}.${act.id}`,
+      introLines
+    )
+    openPayload(
+      makeBasePayload(pack, issued.state, currentProfile, {
+        mode: 'choice',
+        sceneKey: `quest.review.${act.id}`,
+        questId: reviewQuest.id,
+        activityId: act.id,
+        activityInstanceId: issued.activityInstanceId,
+        title: reviewQuest.title,
+        lines: introLines,
+        choices: act.choices,
+      })
+    )
   })
+
+  gui.on(
+    'choice',
+    async (data: {
+      activityInstanceId?: string
+      choiceId?: string
+      helpUsed?: string[]
+    }) => {
+      const active = activePanelByPlayer.get(player.id)
+      if (!active) return
+      const current = getSituationalState(player)
+      const pending = current.pendingActivity
+      if (!pending || pending.activityInstanceId !== active.activityInstanceId) {
+        return
+      }
+      if (
+        data?.activityInstanceId &&
+        data.activityInstanceId !== pending.activityInstanceId
+      ) {
+        return
+      }
+
+      const quest = pack.quests.find((q) => q.id === pending.questId)
+      const activity = resolveActivityById(pack, pending.activityId)
+      if (!quest || !activity || activity.kind !== 'contextual-choice') {
+        return
+      }
+
+      let currentProfile = getOrLoadLearningProfile(pack)
+      const hasPriorEvidence = currentProfile.evidenceLog.some(
+        (e) => e.activityId === activity.id && e.outcome === 'correct'
+      )
+      const mergedHelp = [
+        ...new Set([...(data?.helpUsed ?? []), ...active.openedHelp]),
+      ]
+      const grading = gradeChoiceActivity(pack, activity, {
+        questId: quest.id,
+        activityInstanceId: pending.activityInstanceId,
+        choiceId: String(data?.choiceId || ''),
+        helpUsed: mergedHelp,
+        context: quest.kind,
+        hasPriorEvidence,
+      })
+
+      if (grading.invalid) return
+
+      for (const draft of grading.evidenceDrafts) {
+        currentProfile = applyEvidenceToProfile(currentProfile, draft).profile
+      }
+
+      const ruleRes = applyGradedActivityResult(pack, current, grading)
+      if (ruleRes.rejected) {
+        saveLearningProfile(currentProfile)
+        return
+      }
+
+      setSituationalState(player, ruleRes.state)
+
+      if (!grading.ok) {
+        if (grading.feedbackLine) {
+          currentProfile = applyExposureToProfile(
+            currentProfile,
+            pack,
+            `${active.sceneKey}.wrong`,
+            [grading.feedbackLine]
+          )
+        }
+        saveLearningProfile(currentProfile)
+        openPayload(
+          makeBasePayload(pack, ruleRes.state, currentProfile, {
+            mode: 'choice',
+            sceneKey: active.sceneKey,
+            questId: quest.id,
+            activityId: activity.id,
+            activityInstanceId: pending.activityInstanceId,
+            title:
+              quest.kind === 'main' && activity.id === changeAct.id
+                ? pack.scenes.requesterIntro.title
+                : quest.kind === 'main' && activity.id === epilogueAct.id
+                  ? pack.scenes.epilogueBeforeDelivery.title
+                  : quest.title,
+            lines: activity.lines,
+            choices: activity.choices,
+            feedbackLine: grading.feedbackLine ?? activity.wrongFeedback,
+            feedbackStatus: 'wrong',
+          })
+        )
+        return
+      }
+
+      // Correct choice!
+      if (grading.feedbackLines?.length) {
+        currentProfile = applyExposureToProfile(
+          currentProfile,
+          pack,
+          `${active.sceneKey}.ok`,
+          grading.feedbackLines
+        )
+      }
+
+      if (quest.kind === 'main') {
+        saveLearningProfile(currentProfile)
+        if (activity.id === changeAct.id) {
+          await saveSituationalCheckpoint(
+            player,
+            pack.scenes.requesterAfterDelivery.title
+          )
+          openPayload(
+            makeBasePayload(pack, ruleRes.state, currentProfile, {
+              mode: 'dialogue',
+              sceneKey: 'quest.change.done',
+              title: pack.scenes.requesterAfterDelivery.title,
+              lines: grading.feedbackLines ?? activity.correctFeedback,
+              actionType: 'close',
+            })
+          )
+          return
+        }
+        if (activity.id === epilogueAct.id) {
+          await saveSituationalCheckpoint(player, pack.copy.completeTitle)
+          openPayload(
+            makeBasePayload(pack, ruleRes.state, currentProfile, {
+              mode: 'complete',
+              sceneKey: 'quest.complete',
+              title: pack.copy.completeTitle,
+              lines: grading.feedbackLines ?? activity.correctFeedback,
+              completeTitle: pack.copy.completeTitle,
+              completeBody: pack.copy.completeSummary,
+            })
+          )
+          return
+        }
+      }
+
+      // Review or side quest progression
+      if (!ruleRes.questCompleted) {
+        const nextActId = getNextActivityForQuest(pack, ruleRes.state, quest.id)
+        const nextAct = nextActId ? resolveActivityById(pack, nextActId) : undefined
+        if (nextAct && nextAct.kind === 'contextual-choice') {
+          const nextIssued = issueActivityInstance(ruleRes.state, {
+            questId: quest.id,
+            activityId: nextAct.id,
+            npcId,
+          })
+          setSituationalState(player, nextIssued.state)
+          currentProfile = applyExposureToProfile(
+            currentProfile,
+            pack,
+            `quest.review.${nextAct.id}`,
+            nextAct.lines
+          )
+          saveLearningProfile(currentProfile)
+          openPayload(
+            makeBasePayload(pack, nextIssued.state, currentProfile, {
+              mode: 'choice',
+              sceneKey: `quest.review.${nextAct.id}`,
+              questId: quest.id,
+              activityId: nextAct.id,
+              activityInstanceId: nextIssued.activityInstanceId,
+              title: quest.title,
+              lines: [...(grading.feedbackLines ?? []), ...nextAct.lines],
+              choices: nextAct.choices,
+            })
+          )
+          return
+        }
+      }
+
+      if (quest.completionLines?.length) {
+        currentProfile = applyExposureToProfile(
+          currentProfile,
+          pack,
+          `quest.${quest.id}.done`,
+          quest.completionLines
+        )
+      }
+      saveLearningProfile(currentProfile)
+      await saveSituationalCheckpoint(player, quest.title)
+      openPayload(
+        makeBasePayload(pack, ruleRes.state, currentProfile, {
+          mode: 'complete',
+          sceneKey: 'quest.review.complete',
+          title: pack.copy.reviewTitle,
+          lines: [
+            ...(grading.feedbackLines ?? []),
+            ...(quest.completionLines ?? []),
+          ],
+          completeTitle: pack.copy.reviewTitle,
+          completeBody: pack.copy.reviewCompleteSummary,
+        })
+      )
+    }
+  )
 
   gui.on('replay', async () => {
     await closeAndUnlock()
@@ -428,10 +813,11 @@ export async function openSituationalNpc(
   if (npc.role === 'notice') {
     state = applyNoticeRead(pack, state)
     setSituationalState(player, state)
+    profile = recordLinesExposure(pack, 'scene.notice', pack.scenes.noticeBoard.lines)
     await saveSituationalCheckpoint(player, pack.scenes.noticeBoard.title)
     syncHud(player)
     openPayload(
-      makeBasePayload(pack, state, {
+      makeBasePayload(pack, state, profile, {
         mode: 'dialogue',
         sceneKey: 'scene.notice',
         title: pack.scenes.noticeBoard.title,
@@ -443,11 +829,14 @@ export async function openSituationalNpc(
   }
 
   if (npc.role === 'requester') {
-    if (state.game.stage === 'arrived' || state.game.stage === 'notice_read') {
-      state = recordSeenLines(state, pack.scenes.requesterIntro.lines)
-      setSituationalState(player, state)
+    if (state.errand.stage === 'arrived' || state.errand.stage === 'notice_read') {
+      profile = recordLinesExposure(
+        pack,
+        'scene.hanako.intro',
+        pack.scenes.requesterIntro.lines
+      )
       openPayload(
-        makeBasePayload(pack, state, {
+        makeBasePayload(pack, state, profile, {
           mode: 'dialogue',
           sceneKey: 'scene.hanako.intro',
           title: pack.scenes.requesterIntro.title,
@@ -457,11 +846,14 @@ export async function openSituationalNpc(
       )
       return
     }
-    if (state.game.stage === 'errand_accepted') {
-      state = recordSeenLines(state, pack.scenes.requesterReminder.lines)
-      setSituationalState(player, state)
+    if (state.errand.stage === 'errand_accepted') {
+      profile = recordLinesExposure(
+        pack,
+        'scene.hanako.reminder',
+        pack.scenes.requesterReminder.lines
+      )
       openPayload(
-        makeBasePayload(pack, state, {
+        makeBasePayload(pack, state, profile, {
           mode: 'dialogue',
           sceneKey: 'scene.hanako.reminder',
           title: pack.scenes.requesterReminder.title,
@@ -471,14 +863,22 @@ export async function openSituationalNpc(
       )
       return
     }
-    if (state.game.stage === 'item_bought') {
+    if (state.errand.stage === 'item_bought') {
       const delivery = evaluateDelivery(pack, state)
       setSituationalState(player, delivery.state)
       if (delivery.outcome === 'wrong_item') {
-        await saveSituationalCheckpoint(player, pack.scenes.requesterWrongItem.title)
+        profile = recordLinesExposure(
+          pack,
+          'scene.hanako.wrong_item',
+          pack.scenes.requesterWrongItem.lines
+        )
+        await saveSituationalCheckpoint(
+          player,
+          pack.scenes.requesterWrongItem.title
+        )
         syncHud(player)
         openPayload(
-          makeBasePayload(pack, delivery.state, {
+          makeBasePayload(pack, delivery.state, profile, {
             mode: 'dialogue',
             sceneKey: 'scene.hanako.wrong_item',
             title: pack.scenes.requesterWrongItem.title,
@@ -489,10 +889,18 @@ export async function openSituationalNpc(
         return
       }
       if (delivery.outcome === 'wrong_quantity') {
-        await saveSituationalCheckpoint(player, pack.scenes.requesterWrongQuantity.title)
+        profile = recordLinesExposure(
+          pack,
+          'scene.hanako.wrong_qty',
+          pack.scenes.requesterWrongQuantity.lines
+        )
+        await saveSituationalCheckpoint(
+          player,
+          pack.scenes.requesterWrongQuantity.title
+        )
         syncHud(player)
         openPayload(
-          makeBasePayload(pack, delivery.state, {
+          makeBasePayload(pack, delivery.state, profile, {
             mode: 'dialogue',
             sceneKey: 'scene.hanako.wrong_qty',
             title: pack.scenes.requesterWrongQuantity.title,
@@ -503,22 +911,35 @@ export async function openSituationalNpc(
         return
       }
       if (delivery.outcome === 'ready_for_change') {
+        const issued = issueActivityInstance(delivery.state, {
+          questId: pack.quest.id,
+          activityId: changeAct.id,
+          npcId,
+        })
+        setSituationalState(player, issued.state)
+        profile = recordLinesExposure(pack, 'quest.change', changeAct.lines)
         openPayload(
-          makeBasePayload(pack, delivery.state, {
+          makeBasePayload(pack, issued.state, profile, {
             mode: 'choice',
             sceneKey: 'quest.change',
+            questId: pack.quest.id,
+            activityId: changeAct.id,
+            activityInstanceId: issued.activityInstanceId,
             title: pack.scenes.requesterIntro.title,
-            lines: pack.quest.changeCheck.lines,
-            choices: pack.quest.changeCheck.choices,
+            lines: changeAct.lines,
+            choices: changeAct.choices,
           })
         )
         return
       }
     }
-    state = recordSeenLines(state, pack.scenes.requesterAfterDelivery.lines)
-    setSituationalState(player, state)
+    profile = recordLinesExposure(
+      pack,
+      'scene.hanako.done',
+      pack.scenes.requesterAfterDelivery.lines
+    )
     openPayload(
-      makeBasePayload(pack, state, {
+      makeBasePayload(pack, state, profile, {
         mode: 'dialogue',
         sceneKey: 'scene.hanako.done',
         title: pack.scenes.requesterAfterDelivery.title,
@@ -530,11 +951,14 @@ export async function openSituationalNpc(
   }
 
   if (npc.role === 'shopkeeper') {
-    if (state.game.stage === 'arrived' || state.game.stage === 'notice_read') {
-      state = recordSeenLines(state, pack.scenes.shopBeforeErrand.lines)
-      setSituationalState(player, state)
+    if (state.errand.stage === 'arrived' || state.errand.stage === 'notice_read') {
+      profile = recordLinesExposure(
+        pack,
+        'scene.shop.before',
+        pack.scenes.shopBeforeErrand.lines
+      )
       openPayload(
-        makeBasePayload(pack, state, {
+        makeBasePayload(pack, state, profile, {
           mode: 'dialogue',
           sceneKey: 'scene.shop.before',
           title: pack.scenes.shopBeforeErrand.title,
@@ -544,13 +968,24 @@ export async function openSituationalNpc(
       )
       return
     }
-    if (state.game.stage === 'errand_accepted') {
-      state = recordSeenLines(state, pack.scenes.shopOpen.lines)
-      setSituationalState(player, state)
+    if (state.errand.stage === 'errand_accepted') {
+      const shopAct = pack.activities.find((a) => a.kind === 'shop-transaction')
+      const issued = shopAct
+        ? issueActivityInstance(state, {
+            questId: pack.quest.id,
+            activityId: shopAct.id,
+            npcId,
+          })
+        : { state, activityInstanceId: '' }
+      setSituationalState(player, issued.state)
+      profile = recordLinesExposure(pack, 'shop.open', pack.scenes.shopOpen.lines)
       openPayload(
-        makeBasePayload(pack, state, {
+        makeBasePayload(pack, issued.state, profile, {
           mode: 'shop',
           sceneKey: 'shop.open',
+          questId: pack.quest.id,
+          activityId: shopAct?.id,
+          activityInstanceId: issued.activityInstanceId,
           title: pack.scenes.shopOpen.title,
           lines: pack.scenes.shopOpen.lines,
           canBuy: true,
@@ -559,11 +994,12 @@ export async function openSituationalNpc(
       )
       return
     }
-    if (state.game.stage === 'item_bought') {
-      state = recordSeenLines(state, [pack.scenes.shopOpen.alreadyHoldingLine])
-      setSituationalState(player, state)
+    if (state.errand.stage === 'item_bought') {
+      profile = recordLinesExposure(pack, 'shop.holding', [
+        pack.scenes.shopOpen.alreadyHoldingLine,
+      ])
       openPayload(
-        makeBasePayload(pack, state, {
+        makeBasePayload(pack, state, profile, {
           mode: 'shop',
           sceneKey: 'shop.holding',
           title: pack.scenes.shopOpen.title,
@@ -574,10 +1010,13 @@ export async function openSituationalNpc(
       )
       return
     }
-    state = recordSeenLines(state, pack.scenes.shopOpen.afterCompleteLines)
-    setSituationalState(player, state)
+    profile = recordLinesExposure(
+      pack,
+      'scene.shop.done',
+      pack.scenes.shopOpen.afterCompleteLines
+    )
     openPayload(
-      makeBasePayload(pack, state, {
+      makeBasePayload(pack, state, profile, {
         mode: 'dialogue',
         sceneKey: 'scene.shop.done',
         title: pack.scenes.shopOpen.title,
@@ -589,38 +1028,54 @@ export async function openSituationalNpc(
   }
 
   if (npc.role === 'epilogue') {
-    if (state.game.stage === 'delivered') {
-      state = recordSeenLines(state, pack.quest.epilogueCheck.lines)
-      setSituationalState(player, state)
+    if (state.errand.stage === 'delivered') {
+      const issued = issueActivityInstance(state, {
+        questId: pack.quest.id,
+        activityId: epilogueAct.id,
+        npcId,
+      })
+      setSituationalState(player, issued.state)
+      profile = recordLinesExposure(pack, 'quest.epilogue', epilogueAct.lines)
       openPayload(
-        makeBasePayload(pack, state, {
+        makeBasePayload(pack, issued.state, profile, {
           mode: 'choice',
           sceneKey: 'quest.epilogue',
+          questId: pack.quest.id,
+          activityId: epilogueAct.id,
+          activityInstanceId: issued.activityInstanceId,
           title: pack.scenes.epilogueBeforeDelivery.title,
-          lines: pack.quest.epilogueCheck.lines,
-          choices: pack.quest.epilogueCheck.choices,
+          lines: epilogueAct.lines,
+          choices: epilogueAct.choices,
         })
       )
       return
     }
-    if (state.game.stage === 'completed') {
-      state = recordSeenLines(state, pack.scenes.epilogueAfterComplete.lines)
-      setSituationalState(player, state)
+    if (state.errand.stage === 'completed') {
+      const available = getAvailableQuestsForNpc(pack, state, npcId)
+      const hasReview = available.length > 0
+      profile = recordLinesExposure(
+        pack,
+        'scene.epilogue.revisit',
+        pack.scenes.epilogueAfterComplete.lines
+      )
       openPayload(
-        makeBasePayload(pack, state, {
+        makeBasePayload(pack, state, profile, {
           mode: 'dialogue',
           sceneKey: 'scene.epilogue.revisit',
           title: pack.scenes.epilogueAfterComplete.title,
           lines: pack.scenes.epilogueAfterComplete.lines,
-          actionType: 'close',
+          actionType: hasReview ? 'start-review' : 'close',
         })
       )
       return
     }
-    state = recordSeenLines(state, pack.scenes.epilogueBeforeDelivery.lines)
-    setSituationalState(player, state)
+    profile = recordLinesExposure(
+      pack,
+      'scene.epilogue.before',
+      pack.scenes.epilogueBeforeDelivery.lines
+    )
     openPayload(
-      makeBasePayload(pack, state, {
+      makeBasePayload(pack, state, profile, {
         mode: 'dialogue',
         sceneKey: 'scene.epilogue.before',
         title: pack.scenes.epilogueBeforeDelivery.title,
@@ -631,7 +1086,11 @@ export async function openSituationalNpc(
   }
 }
 
-/** Generic thin event factory for situational prototype NPCs/objects (E1, E4). */
+export function getActiveStorageKeyForSituational(): string {
+  return getSaveStorageKey(getSituationalPack().id)
+}
+
+/** Generic thin event factory for situational/Japanese RPG NPCs/objects (E1, E4). */
 export function createSituationalNpcEvent(
   npcId: string,
   options?: { graphic?: string; promptLabel?: string }

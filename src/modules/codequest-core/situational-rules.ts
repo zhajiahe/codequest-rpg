@@ -1,9 +1,11 @@
 import type {
-  ProgressiveLine,
+  QuestDefinition,
   SituationalPack,
 } from '../../../packages/content'
+import type { ActivityGradingResult } from './pedagogy'
 
-export type HelpLevel = 'kana' | 'vocab' | 'grammar' | 'translation'
+export const CURRENT_GAME_STATE_SCHEMA_VERSION = 2
+export const SITUATIONAL_STATE_VAR = 'cq_situational_state'
 
 export type SituationalStage =
   | 'arrived'
@@ -13,18 +15,20 @@ export type SituationalStage =
   | 'delivered'
   | 'completed'
 
-export type MisunderstandingRecord = {
-  kind: 'wrong_item' | 'wrong_quantity' | 'wrong_change' | 'wrong_epilogue'
-  detail: string
+export type QuestProgressEntry = {
+  status: 'not_started' | 'in_progress' | 'completed'
+  completedActivities: string[]
+  completedCount: number
 }
 
-export type PurchaseRecord = {
-  itemId: string
-  quantity: number
-  totalYen: number
+export type PendingActivityInstance = {
+  activityInstanceId: string
+  questId: string
+  activityId: string
+  npcId: string
 }
 
-export type SituationalGameState = {
+export type ErrandGameState = {
   stage: SituationalStage
   noticeRead: boolean
   walletYen: number
@@ -34,58 +38,21 @@ export type SituationalGameState = {
   completed: boolean
 }
 
-export type SituationalLearningObservation = {
-  knowledgePointsSeen: string[]
-  helpOpened: Record<string, HelpLevel[]>
-  misunderstandings: MisunderstandingRecord[]
-  purchaseHistory: PurchaseRecord[]
-  refundCount: number
-}
-
-export type SituationalState = {
-  schemaVersion: 1
-  scope: 'prototype'
+/**
+ * Pure Game Progress State (E1, E2):
+ * Owns map/quest/inventory/reward progress ONLY. Contains NO learning evidence.
+ */
+export type GameProgressState = {
+  schemaVersion: 2
   packId: string
-  questId: string
-  game: SituationalGameState
-  learning: SituationalLearningObservation
-}
-
-export const SITUATIONAL_STATE_VAR = 'cq_situational_state'
-
-export function createInitialSituationalState(
-  pack: SituationalPack
-): SituationalState {
-  return {
-    schemaVersion: 1,
-    scope: 'prototype',
-    packId: pack.id,
-    questId: pack.quest.id,
-    game: {
-      stage: 'arrived',
-      noticeRead: false,
-      walletYen: 0,
-      bagItem: null,
-      exchangeUnlocked: false,
-      rewardItemId: null,
-      completed: false,
-    },
-    learning: {
-      knowledgePointsSeen: [],
-      helpOpened: {},
-      misunderstandings: [],
-      purchaseHistory: [],
-      refundCount: 0,
-    },
-  }
-}
-
-export function cloneState(state: SituationalState): SituationalState {
-  return JSON.parse(JSON.stringify(state)) as SituationalState
-}
-
-export function serializeSituationalState(state: SituationalState): string {
-  return JSON.stringify(state)
+  packVersion: string
+  activeQuestId: string
+  activitySeq: number
+  pendingActivity: PendingActivityInstance | null
+  consumedActivityInstanceIds: string[]
+  claimedRewardIds: string[]
+  quests: Record<string, QuestProgressEntry>
+  errand: ErrandGameState
 }
 
 const VALID_STAGES = new Set<SituationalStage>([
@@ -97,60 +64,127 @@ const VALID_STAGES = new Set<SituationalStage>([
   'completed',
 ])
 
-export function deserializeSituationalState(
+export function cloneGameState(state: GameProgressState): GameProgressState {
+  return JSON.parse(JSON.stringify(state)) as GameProgressState
+}
+
+export function createInitialGameState(pack: SituationalPack): GameProgressState {
+  const quests: Record<string, QuestProgressEntry> = {}
+  for (const q of pack.quests) {
+    quests[q.id] = {
+      status: 'not_started',
+      completedActivities: [],
+      completedCount: 0,
+    }
+  }
+  return {
+    schemaVersion: CURRENT_GAME_STATE_SCHEMA_VERSION,
+    packId: pack.id,
+    packVersion: pack.version,
+    activeQuestId: pack.quest.id,
+    activitySeq: 0,
+    pendingActivity: null,
+    consumedActivityInstanceIds: [],
+    claimedRewardIds: [],
+    quests,
+    errand: {
+      stage: 'arrived',
+      noticeRead: false,
+      walletYen: 0,
+      bagItem: null,
+      exchangeUnlocked: false,
+      rewardItemId: null,
+      completed: false,
+    },
+  }
+}
+
+export function serializeGameState(state: GameProgressState): string {
+  return JSON.stringify(state)
+}
+
+export function deserializeGameState(
   pack: SituationalPack,
   raw: unknown
-): SituationalState | null {
+): GameProgressState | null {
   if (!raw) return null
   try {
     const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw
     if (!parsed || typeof parsed !== 'object') return null
-    if (parsed.packId !== pack.id || parsed.schemaVersion !== 1) return null
-    if (!parsed.game || !VALID_STAGES.has(parsed.game.stage)) return null
+    if (
+      parsed.packId !== pack.id ||
+      parsed.schemaVersion !== CURRENT_GAME_STATE_SCHEMA_VERSION
+    ) {
+      return null
+    }
+    const errand = parsed.errand
+    if (!errand || !VALID_STAGES.has(errand.stage)) return null
+
+    const quests: Record<string, QuestProgressEntry> = {}
+    for (const q of pack.quests) {
+      const existing = parsed.quests?.[q.id]
+      quests[q.id] = {
+        status:
+          existing?.status === 'in_progress' || existing?.status === 'completed'
+            ? existing.status
+            : 'not_started',
+        completedActivities: Array.isArray(existing?.completedActivities)
+          ? existing.completedActivities.map(String)
+          : [],
+        completedCount: Number.isFinite(Number(existing?.completedCount))
+          ? Math.max(0, Math.floor(Number(existing.completedCount)))
+          : 0,
+      }
+    }
+
+    const pending =
+      parsed.pendingActivity &&
+      typeof parsed.pendingActivity.activityInstanceId === 'string' &&
+      typeof parsed.pendingActivity.questId === 'string' &&
+      typeof parsed.pendingActivity.activityId === 'string'
+        ? {
+            activityInstanceId: parsed.pendingActivity.activityInstanceId,
+            questId: parsed.pendingActivity.questId,
+            activityId: parsed.pendingActivity.activityId,
+            npcId: String(parsed.pendingActivity.npcId || ''),
+          }
+        : null
+
     return {
-      schemaVersion: 1,
-      scope: 'prototype',
+      schemaVersion: CURRENT_GAME_STATE_SCHEMA_VERSION,
       packId: pack.id,
-      questId: String(parsed.questId || pack.quest.id),
-      game: {
-        stage: parsed.game.stage,
-        noticeRead: Boolean(parsed.game.noticeRead),
-        walletYen: Number.isFinite(Number(parsed.game.walletYen))
-          ? Math.max(0, Math.floor(Number(parsed.game.walletYen)))
+      packVersion: String(parsed.packVersion || pack.version),
+      activeQuestId: String(parsed.activeQuestId || pack.quest.id),
+      activitySeq: Number.isFinite(Number(parsed.activitySeq))
+        ? Math.max(0, Math.floor(Number(parsed.activitySeq)))
+        : 0,
+      pendingActivity: pending,
+      consumedActivityInstanceIds: Array.isArray(parsed.consumedActivityInstanceIds)
+        ? parsed.consumedActivityInstanceIds.map(String)
+        : [],
+      claimedRewardIds: Array.isArray(parsed.claimedRewardIds)
+        ? [...new Set(parsed.claimedRewardIds.map(String))]
+        : [],
+      quests,
+      errand: {
+        stage: errand.stage,
+        noticeRead: Boolean(errand.noticeRead),
+        walletYen: Number.isFinite(Number(errand.walletYen))
+          ? Math.max(0, Math.floor(Number(errand.walletYen)))
           : 0,
         bagItem:
-          parsed.game.bagItem &&
-          typeof parsed.game.bagItem.itemId === 'string' &&
-          Number.isFinite(Number(parsed.game.bagItem.quantity))
+          errand.bagItem &&
+          typeof errand.bagItem.itemId === 'string' &&
+          Number.isFinite(Number(errand.bagItem.quantity))
             ? {
-                itemId: parsed.game.bagItem.itemId,
-                quantity: Math.max(1, Math.floor(Number(parsed.game.bagItem.quantity))),
+                itemId: errand.bagItem.itemId,
+                quantity: Math.max(1, Math.floor(Number(errand.bagItem.quantity))),
               }
             : null,
-        exchangeUnlocked: Boolean(parsed.game.exchangeUnlocked),
+        exchangeUnlocked: Boolean(errand.exchangeUnlocked),
         rewardItemId:
-          typeof parsed.game.rewardItemId === 'string'
-            ? parsed.game.rewardItemId
-            : null,
-        completed: Boolean(parsed.game.completed),
-      },
-      learning: {
-        knowledgePointsSeen: Array.isArray(parsed.learning?.knowledgePointsSeen)
-          ? [...new Set(parsed.learning.knowledgePointsSeen.map(String))].sort()
-          : [],
-        helpOpened:
-          parsed.learning?.helpOpened && typeof parsed.learning.helpOpened === 'object'
-            ? parsed.learning.helpOpened
-            : {},
-        misunderstandings: Array.isArray(parsed.learning?.misunderstandings)
-          ? parsed.learning.misunderstandings
-          : [],
-        purchaseHistory: Array.isArray(parsed.learning?.purchaseHistory)
-          ? parsed.learning.purchaseHistory
-          : [],
-        refundCount: Number.isFinite(Number(parsed.learning?.refundCount))
-          ? Math.max(0, Math.floor(Number(parsed.learning.refundCount)))
-          : 0,
+          typeof errand.rewardItemId === 'string' ? errand.rewardItemId : null,
+        completed: Boolean(errand.completed),
       },
     }
   } catch {
@@ -158,74 +192,71 @@ export function deserializeSituationalState(
   }
 }
 
-export function recordSeenLines(
-  state: SituationalState,
-  lines: ProgressiveLine[]
-): SituationalState {
-  const next = cloneState(state)
-  const seen = new Set(next.learning.knowledgePointsSeen)
-  for (const line of lines) {
-    for (const kpid of line.knowledgePointIds) {
-      seen.add(kpid)
-    }
+export function issueActivityInstance(
+  state: GameProgressState,
+  opts: { questId: string; activityId: string; npcId: string }
+): { state: GameProgressState; activityInstanceId: string } {
+  const next = cloneGameState(state)
+  next.activitySeq += 1
+  const activityInstanceId = `${opts.questId}:${opts.activityId}:${next.activitySeq}`
+  next.pendingActivity = {
+    activityInstanceId,
+    questId: opts.questId,
+    activityId: opts.activityId,
+    npcId: opts.npcId,
   }
-  next.learning.knowledgePointsSeen = [...seen].sort()
-  return next
+  return { state: next, activityInstanceId }
 }
 
-const VALID_HELP_LEVELS = new Set<HelpLevel>([
-  'kana',
-  'vocab',
-  'grammar',
-  'translation',
-])
-
-export function recordHelpToggle(
-  state: SituationalState,
-  sceneKey: string,
-  level: string
-): SituationalState {
-  if (!sceneKey || !VALID_HELP_LEVELS.has(level as HelpLevel)) return state
-  const next = cloneState(state)
-  const existing = new Set<HelpLevel>(next.learning.helpOpened[sceneKey] ?? [])
-  existing.add(level as HelpLevel)
-  next.learning.helpOpened[sceneKey] = [...existing]
+export function clearPendingActivity(state: GameProgressState): GameProgressState {
+  if (!state.pendingActivity) return state
+  const next = cloneGameState(state)
+  next.pendingActivity = null
   return next
 }
 
 export function applyNoticeRead(
-  pack: SituationalPack,
-  state: SituationalState
-): SituationalState {
-  const next = recordSeenLines(state, pack.scenes.noticeBoard.lines)
-  next.game.noticeRead = true
-  if (next.game.stage === 'arrived') {
-    next.game.stage = 'notice_read'
+  _pack: SituationalPack,
+  state: GameProgressState
+): GameProgressState {
+  const next = cloneGameState(state)
+  next.errand.noticeRead = true
+  if (next.errand.stage === 'arrived') {
+    next.errand.stage = 'notice_read'
+  }
+  const mainEntry = next.quests[next.activeQuestId]
+  if (mainEntry && mainEntry.status === 'not_started') {
+    mainEntry.status = 'in_progress'
   }
   return next
 }
 
 export function applyAcceptErrand(
   pack: SituationalPack,
-  state: SituationalState
-): SituationalState {
-  const next = recordSeenLines(state, pack.scenes.requesterIntro.lines)
-  if (next.game.stage === 'arrived' || next.game.stage === 'notice_read') {
-    next.game.stage = 'errand_accepted'
-    next.game.walletYen = pack.quest.budgetYen
-    next.game.bagItem = null
-    next.game.exchangeUnlocked = false
+  state: GameProgressState
+): GameProgressState {
+  if (state.errand.stage !== 'arrived' && state.errand.stage !== 'notice_read') {
+    return state
+  }
+  const next = cloneGameState(state)
+  next.errand.stage = 'errand_accepted'
+  next.errand.walletYen = pack.quest.budgetYen
+  next.errand.bagItem = null
+  next.errand.exchangeUnlocked = false
+  const mainEntry = next.quests[pack.quest.id]
+  if (mainEntry) {
+    mainEntry.status = 'in_progress'
   }
   return next
 }
 
 export function applyShopPurchase(
   pack: SituationalPack,
-  state: SituationalState,
+  state: GameProgressState,
   itemId: string,
   quantity: number
-): { ok: boolean; error?: string; totalYen?: number; state: SituationalState } {
-  if (state.game.stage !== 'errand_accepted' || state.game.bagItem !== null) {
+): { ok: boolean; error?: string; totalYen?: number; state: GameProgressState } {
+  if (state.errand.stage !== 'errand_accepted' || state.errand.bagItem !== null) {
     return { ok: false, error: 'not_ready_to_buy', state }
   }
   const item = pack.items.find((i) => i.id === itemId && i.forSale)
@@ -237,35 +268,29 @@ export function applyShopPurchase(
     return { ok: false, error: 'invalid_quantity', state }
   }
   const totalYen = item.unitPriceYen * quantity
-  if (state.game.walletYen < totalYen) {
+  if (state.errand.walletYen < totalYen) {
     return { ok: false, error: 'insufficient_funds', state }
   }
-  const next = recordSeenLines(state, [pack.scenes.shopOpen.purchaseConfirmLine])
-  next.game.walletYen = state.game.walletYen - totalYen
-  next.game.bagItem = { itemId: item.id, quantity }
-  next.game.stage = 'item_bought'
-  next.game.exchangeUnlocked = false
-  next.learning.purchaseHistory.push({
-    itemId: item.id,
-    quantity,
-    totalYen,
-  })
+  const next = cloneGameState(state)
+  next.errand.walletYen = state.errand.walletYen - totalYen
+  next.errand.bagItem = { itemId: item.id, quantity }
+  next.errand.stage = 'item_bought'
+  next.errand.exchangeUnlocked = false
   return { ok: true, totalYen, state: next }
 }
 
 export function applyShopRefund(
   pack: SituationalPack,
-  state: SituationalState
-): { ok: boolean; state: SituationalState } {
-  if (state.game.stage !== 'item_bought' || state.game.bagItem === null) {
+  state: GameProgressState
+): { ok: boolean; state: GameProgressState } {
+  if (state.errand.stage !== 'item_bought' || state.errand.bagItem === null) {
     return { ok: false, state }
   }
-  const next = recordSeenLines(state, [pack.scenes.shopOpen.refundLine])
-  next.game.walletYen = pack.quest.budgetYen
-  next.game.bagItem = null
-  next.game.stage = 'errand_accepted'
-  next.game.exchangeUnlocked = false
-  next.learning.refundCount += 1
+  const next = cloneGameState(state)
+  next.errand.walletYen = pack.quest.budgetYen
+  next.errand.bagItem = null
+  next.errand.stage = 'errand_accepted'
+  next.errand.exchangeUnlocked = false
   return { ok: true, state: next }
 }
 
@@ -277,107 +302,207 @@ export type DeliveryOutcome =
 
 export function evaluateDelivery(
   pack: SituationalPack,
-  state: SituationalState
-): { outcome: DeliveryOutcome; state: SituationalState } {
-  if (state.game.stage !== 'item_bought' || !state.game.bagItem) {
+  state: GameProgressState
+): { outcome: DeliveryOutcome; state: GameProgressState } {
+  if (state.errand.stage !== 'item_bought' || !state.errand.bagItem) {
     return { outcome: 'need_item', state }
   }
-  if (state.game.bagItem.itemId !== pack.quest.targetItemId) {
-    const next = recordSeenLines(state, pack.scenes.requesterWrongItem.lines)
-    next.game.exchangeUnlocked = true
-    next.learning.misunderstandings.push({
-      kind: 'wrong_item',
-      detail: `${state.game.bagItem.itemId}x${state.game.bagItem.quantity}`,
-    })
+  if (state.errand.bagItem.itemId !== pack.quest.targetItemId) {
+    const next = cloneGameState(state)
+    next.errand.exchangeUnlocked = true
     return { outcome: 'wrong_item', state: next }
   }
-  if (state.game.bagItem.quantity !== pack.quest.targetQuantity) {
-    const next = recordSeenLines(state, pack.scenes.requesterWrongQuantity.lines)
-    next.game.exchangeUnlocked = true
-    next.learning.misunderstandings.push({
-      kind: 'wrong_quantity',
-      detail: `${state.game.bagItem.itemId}x${state.game.bagItem.quantity}`,
-    })
+  if (state.errand.bagItem.quantity !== pack.quest.targetQuantity) {
+    const next = cloneGameState(state)
+    next.errand.exchangeUnlocked = true
     return { outcome: 'wrong_quantity', state: next }
   }
-  const next = recordSeenLines(state, pack.quest.changeCheck.lines)
-  return { outcome: 'ready_for_change', state: next }
+  return { outcome: 'ready_for_change', state }
 }
 
-export function applyChangeAnswer(
+/**
+ * Authoritative Game Rule transition consuming a Pedagogy grading result (E1, E7):
+ * - Rejects stale, duplicate, or invalid activityInstanceId submissions with zero state mutation.
+ * - Grants one-time rewards idempotently via claimedRewardIds.
+ * - Review quests never roll back main quest progress or grant duplicate rewards.
+ */
+export function applyGradedActivityResult(
   pack: SituationalPack,
-  state: SituationalState,
-  choiceId: string
-): { ok: boolean; invalid?: boolean; state: SituationalState } {
+  state: GameProgressState,
+  grading: ActivityGradingResult
+): {
+  ok: boolean
+  rejected?: string
+  questCompleted?: boolean
+  state: GameProgressState
+} {
+  if (!grading || grading.invalid) {
+    return { ok: false, rejected: grading?.reason || 'invalid_grading', state }
+  }
+  const pending = state.pendingActivity
   if (
-    state.game.stage !== 'item_bought' ||
-    !state.game.bagItem ||
-    state.game.bagItem.itemId !== pack.quest.targetItemId ||
-    state.game.bagItem.quantity !== pack.quest.targetQuantity
+    !pending ||
+    pending.activityInstanceId !== grading.activityInstanceId ||
+    pending.activityId !== grading.activityId ||
+    state.consumedActivityInstanceIds.includes(grading.activityInstanceId)
   ) {
-    return { ok: false, invalid: true, state }
+    return { ok: false, rejected: 'stale_or_duplicate_instance', state }
   }
-  const validChoice = pack.quest.changeCheck.choices.some((c) => c.id === choiceId)
-  if (!validChoice) {
-    return { ok: false, invalid: true, state }
+
+  // Wrong answer keeps the pending activity instance open for retry with zero game mutation.
+  if (!grading.ok) {
+    return { ok: false, state }
   }
-  if (choiceId === pack.quest.changeCheck.correctChoiceId) {
-    const next = recordSeenLines(state, pack.quest.changeCheck.correctFeedback)
-    next.game.bagItem = null
-    next.game.walletYen = 0
-    next.game.rewardItemId = pack.quest.rewardItemId
-    next.game.exchangeUnlocked = false
-    next.game.stage = 'delivered'
-    return { ok: true, state: next }
+
+  const quest = pack.quests.find((q) => q.id === pending.questId)
+  if (!quest || quest.status === 'retired') {
+    return { ok: false, rejected: 'unknown_or_retired_quest', state }
   }
-  const next = recordSeenLines(state, [pack.quest.changeCheck.wrongFeedback])
-  next.learning.misunderstandings.push({
-    kind: 'wrong_change',
-    detail: choiceId,
-  })
-  return { ok: false, state: next }
+
+  // Precondition checks before mutating state
+  const changeActId = pack.quest.changeActivityId ?? pack.quest.changeCheck?.id
+  const epilogueActId = pack.quest.epilogueActivityId ?? pack.quest.epilogueCheck?.id
+
+  if (quest.kind === 'main') {
+    if (grading.activityId === changeActId) {
+      if (
+        state.errand.stage !== 'item_bought' ||
+        !state.errand.bagItem ||
+        state.errand.bagItem.itemId !== pack.quest.targetItemId ||
+        state.errand.bagItem.quantity !== pack.quest.targetQuantity
+      ) {
+        return { ok: false, rejected: 'precondition_failed', state }
+      }
+    } else if (grading.activityId === epilogueActId) {
+      if (state.errand.stage !== 'delivered') {
+        return { ok: false, rejected: 'precondition_failed', state }
+      }
+    }
+  } else {
+    const prereqsMet = quest.prerequisites.every(
+      (preId) => state.quests[preId]?.status === 'completed'
+    )
+    if (!prereqsMet) {
+      return { ok: false, rejected: 'prerequisites_not_met', state }
+    }
+  }
+
+  const next = cloneGameState(state)
+  next.pendingActivity = null
+  next.consumedActivityInstanceIds = [
+    ...next.consumedActivityInstanceIds.slice(-199),
+    grading.activityInstanceId,
+  ]
+
+  const entry = next.quests[quest.id] ?? {
+    status: 'not_started',
+    completedActivities: [],
+    completedCount: 0,
+  }
+  if (!entry.completedActivities.includes(grading.activityId)) {
+    entry.completedActivities.push(grading.activityId)
+  }
+
+  if (quest.kind === 'main') {
+    if (grading.activityId === changeActId) {
+      next.errand.bagItem = null
+      next.errand.walletYen = 0
+      next.errand.exchangeUnlocked = false
+      next.errand.stage = 'delivered'
+      if (!next.claimedRewardIds.includes(pack.quest.rewardItemId)) {
+        next.claimedRewardIds.push(pack.quest.rewardItemId)
+        next.errand.rewardItemId = pack.quest.rewardItemId
+      } else {
+        next.errand.rewardItemId = next.errand.rewardItemId ?? pack.quest.rewardItemId
+      }
+      entry.status = 'in_progress'
+    } else if (grading.activityId === epilogueActId) {
+      next.errand.stage = 'completed'
+      next.errand.completed = true
+      entry.status = 'completed'
+      entry.completedCount += 1
+    } else if (quest.activityIds.every((id) => entry.completedActivities.includes(id))) {
+      entry.status = 'completed'
+      entry.completedCount += 1
+    } else {
+      entry.status = 'in_progress'
+    }
+    next.quests[quest.id] = entry
+    return {
+      ok: true,
+      questCompleted: entry.status === 'completed',
+      state: next,
+    }
+  }
+
+  // Review or side quest: NEVER rolls back errand / main quest
+  const allDone = quest.activityIds.every((id) => entry.completedActivities.includes(id))
+  if (allDone) {
+    entry.status = 'completed'
+    entry.completedCount += 1
+    if (
+      quest.kind === 'side' &&
+      quest.oneTimeRewardId &&
+      !next.claimedRewardIds.includes(quest.oneTimeRewardId)
+    ) {
+      next.claimedRewardIds.push(quest.oneTimeRewardId)
+    }
+    if (quest.repeatable) {
+      entry.completedActivities = []
+    }
+  } else {
+    if (entry.status === 'not_started') entry.status = 'in_progress'
+  }
+  next.quests[quest.id] = entry
+  return {
+    ok: true,
+    questCompleted: allDone,
+    state: next,
+  }
 }
 
-export function applyEpilogueAnswer(
+export function getAvailableQuestsForNpc(
   pack: SituationalPack,
-  state: SituationalState,
-  choiceId: string
-): { ok: boolean; invalid?: boolean; state: SituationalState } {
-  if (state.game.stage !== 'delivered') {
-    return { ok: false, invalid: true, state }
-  }
-  const validChoice = pack.quest.epilogueCheck.choices.some((c) => c.id === choiceId)
-  if (!validChoice) {
-    return { ok: false, invalid: true, state }
-  }
-  if (choiceId === pack.quest.epilogueCheck.correctChoiceId) {
-    const next = recordSeenLines(state, pack.quest.epilogueCheck.correctFeedback)
-    next.game.stage = 'completed'
-    next.game.completed = true
-    return { ok: true, state: next }
-  }
-  const next = recordSeenLines(state, [pack.quest.epilogueCheck.wrongFeedback])
-  next.learning.misunderstandings.push({
-    kind: 'wrong_epilogue',
-    detail: choiceId,
-  })
-  return { ok: false, state: next }
+  state: GameProgressState,
+  npcId: string
+): QuestDefinition[] {
+  return [...pack.quests]
+    .filter((q) => q.status !== 'retired')
+    .filter((q) => q.kind !== 'main')
+    .filter((q) => (q.triggerNpcId ? q.triggerNpcId === npcId : q.npcIds.includes(npcId)))
+    .filter((q) =>
+      q.prerequisites.every((preId) => state.quests[preId]?.status === 'completed')
+    )
+    .filter((q) => q.repeatable || state.quests[q.id]?.status !== 'completed')
+    .sort((a, b) => a.order - b.order)
+}
+
+export function getNextActivityForQuest(
+  pack: SituationalPack,
+  state: GameProgressState,
+  questId: string
+): string | null {
+  const quest = pack.quests.find((q) => q.id === questId && q.status !== 'retired')
+  if (!quest) return null
+  const completed = state.quests[quest.id]?.completedActivities ?? []
+  const nextActId = quest.activityIds.find((id) => !completed.includes(id))
+  return nextActId ?? quest.activityIds[0] ?? null
 }
 
 export function buildSituationalObjectives(
   pack: SituationalPack,
-  state: SituationalState
+  state: GameProgressState
 ): Array<{ id: string; text: string; done: boolean }> {
-  const stage = state.game.stage
+  const stage = state.errand.stage
   const boughtCorrectly =
     (stage === 'item_bought' &&
-      state.game.bagItem?.itemId === pack.quest.targetItemId &&
-      state.game.bagItem?.quantity === pack.quest.targetQuantity) ||
+      state.errand.bagItem?.itemId === pack.quest.targetItemId &&
+      state.errand.bagItem?.quantity === pack.quest.targetQuantity) ||
     stage === 'delivered' ||
     stage === 'completed'
 
   const doneByStepId: Record<string, boolean> = {
-    'step.read_notice': state.game.noticeRead,
+    'step.read_notice': state.errand.noticeRead,
     'step.talk_hanako':
       stage === 'errand_accepted' ||
       stage === 'item_bought' ||
@@ -388,7 +513,10 @@ export function buildSituationalObjectives(
     'step.greet_kenji': stage === 'completed',
   }
 
-  return [...pack.quest.steps]
+  const mainQuest = pack.quests.find((q) => q.id === pack.quest.id)
+  const steps = mainQuest?.steps ?? pack.quest.steps
+
+  return [...steps]
     .sort((a, b) => a.order - b.order)
     .map((step) => ({
       id: step.id,
@@ -399,17 +527,17 @@ export function buildSituationalObjectives(
 
 export function buildSituationalStatusBadges(
   pack: SituationalPack,
-  state: SituationalState
+  state: GameProgressState
 ): Array<{ id: string; label: string; value: string }> {
   const bagLabel = (() => {
-    if (state.game.bagItem) {
-      const item = pack.items.find((i) => i.id === state.game.bagItem?.itemId)
-      const name = item ? item.nameJp : state.game.bagItem.itemId
-      return `${name} ×${state.game.bagItem.quantity}`
+    if (state.errand.bagItem) {
+      const item = pack.items.find((i) => i.id === state.errand.bagItem?.itemId)
+      const name = item ? item.nameJp : state.errand.bagItem.itemId
+      return `${name} ×${state.errand.bagItem.quantity}`
     }
-    if (state.game.rewardItemId) {
-      const reward = pack.items.find((i) => i.id === state.game.rewardItemId)
-      return reward ? `${reward.nameJp} ×1` : state.game.rewardItemId
+    if (state.errand.rewardItemId) {
+      const reward = pack.items.find((i) => i.id === state.errand.rewardItemId)
+      return reward ? `${reward.nameJp} ×1` : state.errand.rewardItemId
     }
     return pack.copy.emptyBagLabel
   })()
@@ -418,7 +546,7 @@ export function buildSituationalStatusBadges(
     {
       id: 'wallet',
       label: pack.copy.walletLabel,
-      value: `${state.game.walletYen}${pack.copy.currencyUnit}`,
+      value: `${state.errand.walletYen}${pack.copy.currencyUnit}`,
     },
     {
       id: 'bag',
@@ -430,38 +558,23 @@ export function buildSituationalStatusBadges(
 
 export function isSituationalNpcActive(
   pack: SituationalPack,
-  state: SituationalState,
+  state: GameProgressState,
   npcId: string
 ): boolean {
   const npc = pack.npcs.find((n) => n.id === npcId)
   if (!npc) return false
-  const stage = state.game.stage
+  const stage = state.errand.stage
   if (stage === 'arrived') return npc.role === 'notice'
   if (stage === 'notice_read') return npc.role === 'requester'
   if (stage === 'errand_accepted') return npc.role === 'shopkeeper'
   if (stage === 'item_bought') {
-    return state.game.exchangeUnlocked
+    return state.errand.exchangeUnlocked
       ? npc.role === 'shopkeeper'
       : npc.role === 'requester'
   }
   if (stage === 'delivered') return npc.role === 'epilogue'
-  return false
-}
-
-export function summarizePrototypeLearning(
-  pack: SituationalPack,
-  state: SituationalState
-) {
-  const helpToggleCount = Object.values(state.learning.helpOpened).reduce(
-    (sum, levels) => sum + levels.length,
-    0
-  )
-  return {
-    knowledgePointsSeenCount: state.learning.knowledgePointsSeen.length,
-    knowledgePointsTotal: pack.knowledgePoints.length,
-    helpToggleCount,
-    misunderstandingsCount: state.learning.misunderstandings.length,
-    refundCount: state.learning.refundCount,
-    purchaseCount: state.learning.purchaseHistory.length,
+  if (stage === 'completed') {
+    return getAvailableQuestsForNpc(pack, state, npcId).some((q) => q.kind === 'side')
   }
+  return false
 }

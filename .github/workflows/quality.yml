@@ -37,6 +37,7 @@ jobs:
           npm run e2e:go-basics
           npm run e2e:agentic
           npm run e2e:sakura
+          npm run e2e:phase2
       - name: Production build debug-isolation gate
         run: |
           npm run preview -- --port 4173 --strictPort > /tmp/codequest-preview.log 2>&1 &
