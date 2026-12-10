@@ -7,6 +7,12 @@ const props = defineProps({
   hasSave: { type: Boolean, default: false },
   saveLabel: { type: String, default: '' },
   saveMessage: { type: String, default: '' },
+  kicker: { type: String, default: '' },
+  heading: { type: String, default: '' },
+  description: { type: String, default: '' },
+  primaryLabel: { type: String, default: '' },
+  secondaryLabel: { type: String, default: '' },
+  prototypeNote: { type: String, default: '' },
 })
 
 const rpgGuiInteraction = inject('rpgGuiInteraction')
@@ -30,16 +36,20 @@ function choose(action) {
       aria-describedby="cq-title-description"
     >
       <img class="cq-emblem" src="/codequest-art/codequest-emblem.png" alt="" width="64" height="64" />
-      <p class="cq-kicker">An adaptive learning adventure</p>
-      <h1 id="cq-title-heading">Code<span>Quest</span></h1>
-      <p id="cq-title-description">Learn {{ topic }}. Help the village. Defeat the bug.</p>
+      <p class="cq-kicker">{{ kicker || 'An adaptive learning adventure' }}</p>
+      <h1 id="cq-title-heading" v-if="heading">{{ heading }}</h1>
+      <h1 id="cq-title-heading" v-else>Code<span>Quest</span></h1>
+      <p id="cq-title-description">
+        {{ description || `Learn ${topic}. Help the village. Defeat the bug.` }}
+      </p>
+      <p v-if="prototypeNote" class="cq-prototype-note">{{ prototypeNote }}</p>
       <p v-if="saveMessage" class="cq-save-message" role="status">{{ saveMessage }}</p>
       <div class="cq-actions">
         <button ref="firstControl" type="button" class="cq-primary" @click="choose('new')">
-          New Quest
+          {{ primaryLabel || 'New Quest' }}
         </button>
         <button type="button" :disabled="!hasSave" @click="choose('continue')">
-          Continue<span v-if="saveLabel" class="cq-button-detail">{{ saveLabel }}</span>
+          {{ secondaryLabel || 'Continue' }}<span v-if="saveLabel" class="cq-button-detail">{{ saveLabel }}</span>
         </button>
       </div>
     </main>
@@ -82,6 +92,16 @@ h1 span {
 }
 #cq-title-description {
   color: var(--cq-blue);
+}
+.cq-prototype-note {
+  margin: 0.4rem 0 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--cq-radius);
+  background: rgba(242, 167, 184, 0.12);
+  border: 1px solid rgba(242, 167, 184, 0.4);
+  color: #ffd1dc;
+  font-size: 0.78rem;
+  line-height: 1.45;
 }
 .cq-actions {
   display: grid;

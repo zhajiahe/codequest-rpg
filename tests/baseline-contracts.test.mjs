@@ -88,6 +88,7 @@ test('CI workflow is enabled and includes required quality and real-path gates',
     'npm run smoke:agentic',
     'npm run e2e:go-basics',
     'npm run e2e:agentic',
+    'npm run e2e:sakura',
     'npm run e2e:prod-isolation',
   ]) {
     assert.ok(yml.includes(required), `CI workflow missing required gate: ${required}`)

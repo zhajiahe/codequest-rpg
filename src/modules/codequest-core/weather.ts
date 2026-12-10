@@ -1,7 +1,7 @@
 import type { RpgPlayer } from '@rpgjs/server'
 import type { WeatherKind } from '../../../packages/content'
 import { weatherForTiledId, getAtlasMapByTiledId } from '../../../packages/world'
-import { getPack } from './pack'
+import { getAnyPack } from './pack'
 
 export const GUI_WEATHER = 'cq-weather' as const
 
@@ -17,7 +17,7 @@ const WEATHER_LABEL: Record<WeatherKind, string> = {
 
 /** Resolve authored weather for the player's current map (pack maps, else atlas). */
 export function resolveMapWeather(tiledId: string): WeatherKind {
-  const packMap = getPack().maps.find((m) => m.tiledId === tiledId)
+  const packMap = getAnyPack().maps.find((m) => m.tiledId === tiledId)
   if (packMap?.weather) return packMap.weather
   return weatherForTiledId(tiledId)
 }

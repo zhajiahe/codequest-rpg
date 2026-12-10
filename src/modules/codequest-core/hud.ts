@@ -1,5 +1,13 @@
 import type { RpgPlayer, EventDefinition } from '@rpgjs/server'
-import { getPack, getStoryNode, packCopy } from './pack'
+import { isSituationalPack } from '../../../packages/content'
+import { getAnyPack, getPack, getStoryNode, packCopy } from './pack'
+import {
+  SITUATIONAL_STATE_VAR,
+  buildSituationalObjectives,
+  buildSituationalStatusBadges,
+  createInitialSituationalState,
+  deserializeSituationalState,
+} from './situational-rules'
 
 /** Matches provideClientGlobalConfig keyboardControls.action (Space + Enter). */
 export const ACTION_KEY_LABEL = 'Space / Enter'
@@ -36,10 +44,17 @@ export type HudTelemetry = {
   tier: string
 }
 
+export type HudStatusBadge = {
+  id: string
+  label: string
+  value: string
+}
+
 export type HudData = {
   title: string
   topic: string
   objectives: HudObjective[]
+  statusBadges: HudStatusBadge[]
   prompt: HudPrompt
   telemetry: HudTelemetry
 }
@@ -183,6 +198,13 @@ function eventKey(ev: any, label: string): string {
 
 /** Derive live objectives from the active pack + player flag variables. */
 export function buildObjectives(player: RpgPlayer): HudObjective[] {
+  const anyPack = getAnyPack()
+  if (isSituationalPack(anyPack)) {
+    const state =
+      deserializeSituationalState(anyPack, player.getVariable(SITUATIONAL_STATE_VAR)) ??
+      createInitialSituationalState(anyPack)
+    return buildSituationalObjectives(anyPack, state)
+  }
   const pack = getPack()
   const ef = pack.engineFlags
   const items: HudObjective[] = [
@@ -212,10 +234,16 @@ export function buildObjectives(player: RpgPlayer): HudObjective[] {
 }
 
 function readTelemetry(player: RpgPlayer): HudTelemetry {
-  const pack = getPack()
+  const pack = getAnyPack()
   const pos = readPos(player)
   const mapId = String(player.getCurrentMap?.()?.id ?? '').replace(/^map-/, '')
-  const tier = String(player.getVariable(pack.engineFlags.difficulty) ?? '')
+  let tier = ''
+  if (isSituationalPack(pack)) {
+    const state = deserializeSituationalState(pack, player.getVariable(SITUATIONAL_STATE_VAR))
+    tier = state?.game.stage ?? 'arrived'
+  } else {
+    tier = String(player.getVariable(pack.engineFlags.difficulty) ?? '')
+  }
   return {
     packId: pack.id,
     mapId,
@@ -226,13 +254,21 @@ function readTelemetry(player: RpgPlayer): HudTelemetry {
 }
 
 export function buildHudData(player: RpgPlayer): HudData {
-  const pack = getPack()
+  const pack = getAnyPack()
   const telemetry = readTelemetry(player)
   lastTelemetryKey.set(player, `${telemetry.mapId}:${telemetry.x}:${telemetry.y}:${telemetry.tier}`)
+  const statusBadges = isSituationalPack(pack)
+    ? buildSituationalStatusBadges(
+        pack,
+        deserializeSituationalState(pack, player.getVariable(SITUATIONAL_STATE_VAR)) ??
+          createInitialSituationalState(pack)
+      )
+    : []
   return {
-    title: 'Objectives',
+    title: isSituationalPack(pack) ? pack.copy.hudTitle : 'Objectives',
     topic: pack.topic,
     objectives: buildObjectives(player),
+    statusBadges,
     prompt: activePrompt(player),
     telemetry,
   }

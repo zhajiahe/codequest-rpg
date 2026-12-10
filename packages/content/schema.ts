@@ -332,6 +332,7 @@ export const TopicEventKindSchema = z.enum([
   'ambient-npc',
   'ambient-animal',
   'route-warp',
+  'situational-npc',
   'other',
 ])
 

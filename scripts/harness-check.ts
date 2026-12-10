@@ -8,10 +8,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TiledParser } from '@canvasengine/tiled'
 import {
-  validateContentPack,
+  validateAnyPack,
+  isSituationalPack,
   validateTopicManifest,
-  type ContentPack,
-} from '../packages/content/schema'
+  type AnyContentPack,
+} from '../packages/content'
 import { resolveActivePackId } from '../packages/content/pack-id'
 import {
   packJsonPath,
@@ -51,9 +52,9 @@ if (!fs.existsSync(packPath)) {
   process.exit(1)
 }
 
-let pack: ContentPack
+let pack: AnyContentPack
 try {
-  pack = validateContentPack(JSON.parse(fs.readFileSync(packPath, 'utf8')))
+  pack = validateAnyPack(JSON.parse(fs.readFileSync(packPath, 'utf8')))
   ok(`schema: ${pack.id}@${pack.version} (${pack.topic})`)
 } catch (err: any) {
   fail(`schema validation failed: ${err?.message ?? err}`)
@@ -72,19 +73,31 @@ if (!fs.existsSync(manPath)) {
     }
 
     const eventIds = new Set(manifest.events.map((e) => e.id))
-    if (!eventIds.has(pack.mentorNpcId)) {
-      fail(`mentorNpcId "${pack.mentorNpcId}" not in manifest.events`)
-    }
-
-    for (const node of pack.storyNodes) {
-      if (!eventIds.has(node.npcEventId)) {
-        fail(`story node ${node.id} npcEventId "${node.npcEventId}" missing from manifest`)
+    if (isSituationalPack(pack)) {
+      for (const npc of pack.npcs) {
+        if (!eventIds.has(npc.id)) {
+          fail(`situational npc "${npc.id}" missing from manifest.events`)
+        }
+        const ev = manifest.events.find((e) => e.id === npc.id)
+        if (ev && ev.kind !== 'situational-npc') {
+          fail(`manifest event "${ev.id}" expected kind "situational-npc", got "${ev.kind}"`)
+        }
       }
-      const ev = manifest.events.find((e) => e.id === node.npcEventId)
-      if (ev && ev.kind === 'lesson' && ev.storyNodeId !== node.id) {
-        fail(
-          `manifest lesson ${ev.id} storyNodeId "${ev.storyNodeId}" != node "${node.id}"`
-        )
+    } else {
+      if (!eventIds.has(pack.mentorNpcId)) {
+        fail(`mentorNpcId "${pack.mentorNpcId}" not in manifest.events`)
+      }
+
+      for (const node of pack.storyNodes) {
+        if (!eventIds.has(node.npcEventId)) {
+          fail(`story node ${node.id} npcEventId "${node.npcEventId}" missing from manifest`)
+        }
+        const ev = manifest.events.find((e) => e.id === node.npcEventId)
+        if (ev && ev.kind === 'lesson' && ev.storyNodeId !== node.id) {
+          fail(
+            `manifest lesson ${ev.id} storyNodeId "${ev.storyNodeId}" != node "${node.id}"`
+          )
+        }
       }
     }
 
@@ -106,7 +119,10 @@ if (!fs.existsSync(manPath)) {
     }
 
     const kinds = new Set(manifest.events.map((e) => e.kind))
-    for (const required of ['mentor', 'lesson', 'boss-entrance', 'boss-encounter']) {
+    const requiredKinds = isSituationalPack(pack)
+      ? ['situational-npc']
+      : ['mentor', 'lesson', 'boss-entrance', 'boss-encounter']
+    for (const required of requiredKinds) {
       if (!kinds.has(required)) {
         fail(`manifest missing required event kind "${required}"`)
       }

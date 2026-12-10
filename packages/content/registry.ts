@@ -5,6 +5,7 @@ import {
   validateContentPack,
   type ContentPack,
 } from './schema'
+import { validateAnyPack, type AnyContentPack } from './index'
 import { DEFAULT_PACK_ID, resolveActivePackId } from './pack-id'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -42,4 +43,9 @@ export function loadPackRaw(packId: string): unknown {
 export function loadAndValidatePack(packId?: string): ContentPack {
   const id = resolveActivePackId(packId)
   return validateContentPack(loadPackRaw(id))
+}
+
+export function loadAndValidateAnyPack(packId?: string): AnyContentPack {
+  const id = resolveActivePackId(packId)
+  return validateAnyPack(loadPackRaw(id))
 }

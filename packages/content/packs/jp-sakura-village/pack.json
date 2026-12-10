@@ -1,0 +1,804 @@
+{
+  "packKind": "situational-prototype",
+  "id": "jp-sakura-village",
+  "topic": "日语 N5 原型 · 初到樱花村",
+  "version": "1.0.0",
+  "targetAudience": "已掌握五十音、正在学习 N5 基础表达的中文母语玩家",
+  "learningGoals": [
+    "结合村口告示与村民对话中的方位、物品和单价信息完成跑腿任务",
+    "区分常见物品词（りんご・みかん・おにぎり）与通用量词（ひとつ〜よっつ）",
+    "理解日语基础请求表达（〜を 〜つ かってきて ください）与价格找零（〜えん・おつり）",
+    "在买错物品或数量时根据村民的日语提示完成退换与恢复"
+  ],
+  "maps": [
+    {
+      "id": "hub",
+      "tiledId": "sakura-village",
+      "role": "hub",
+      "spawn": { "x": 576, "y": 704 },
+      "widthPx": 1152,
+      "heightPx": 896,
+      "weather": "clear"
+    }
+  ],
+  "player": {
+    "name": "旅人",
+    "graphic": "hero"
+  },
+  "save": {
+    "schemaVersion": 1,
+    "legacyMapIds": [],
+    "isPrototype": true,
+    "storageKeyPrefix": "codequest-prototype-save-"
+  },
+  "world": {
+    "homeSettlementId": "sakura-village",
+    "districtId": "district-jp-sakura-village"
+  },
+  "knowledgePoints": [
+    {
+      "id": "jp.n5.vocab.ringo",
+      "category": "vocab",
+      "level": "N5",
+      "label": "りんご（苹果）",
+      "summaryZh": "表示“苹果”，日常购物高频名词。"
+    },
+    {
+      "id": "jp.n5.vocab.mikan",
+      "category": "vocab",
+      "level": "N5",
+      "label": "みかん（橘子）",
+      "summaryZh": "表示“橘子”，用于与りんご做物品区分。"
+    },
+    {
+      "id": "jp.n5.vocab.onigiri",
+      "category": "vocab",
+      "level": "N5",
+      "label": "おにぎり（饭团）",
+      "summaryZh": "表示“饭团”，与苹果/橘子同样使用「〜つ」计数。"
+    },
+    {
+      "id": "jp.n5.counter.tsu",
+      "category": "grammar",
+      "level": "N5",
+      "label": "量词 〜つ（ひとつ〜よっつ）",
+      "summaryZh": "和语通用物品数量词：ひとつ(1)、ふたつ(2)、みっつ(3)、よっつ(4)。"
+    },
+    {
+      "id": "jp.n5.vocab.price-change",
+      "category": "vocab",
+      "level": "N5",
+      "label": "〜えん・いくら・おつり",
+      "summaryZh": "货币与找零表达：えん（日元）、いくら（多少钱）、おつり（找零）。"
+    },
+    {
+      "id": "jp.n5.vocab.directions",
+      "category": "vocab",
+      "level": "N5",
+      "label": "方位词（きた・ひがし・にし）",
+      "summaryZh": "地图探索必需方位词：きた（北）、ひがし（东）、にし（西）。"
+    },
+    {
+      "id": "jp.n5.grammar.wo-kudasai",
+      "category": "grammar",
+      "level": "N5",
+      "label": "N を 数量 + てください",
+      "summaryZh": "表示礼貌请求对方做某事，如「りんごを みっつ かってきて ください」。"
+    },
+    {
+      "id": "jp.n5.grammar.wa-ni-arimasu",
+      "category": "grammar",
+      "level": "N5",
+      "label": "A は 场所 に あります / います",
+      "summaryZh": "描述地点或人物位置：无生命用あります，人/动物用います。"
+    },
+    {
+      "id": "jp.n5.pragmatics.greeting",
+      "category": "pragmatics",
+      "level": "N5",
+      "label": "日常寒暄（こんにちは・いらっしゃいませ・すみません）",
+      "summaryZh": "进入商店、向村民搭话和引起注意时的礼貌开场。"
+    },
+    {
+      "id": "jp.n5.pragmatics.thanks-recovery",
+      "category": "pragmatics",
+      "level": "N5",
+      "label": "感谢与回应（ありがとうございます・だいじょうぶです）",
+      "summaryZh": "表达感谢、安抚对方以及礼貌回应问候。"
+    }
+  ],
+  "items": [
+    {
+      "id": "item.ringo",
+      "nameJp": "りんご",
+      "reading": "りんご",
+      "meaningZh": "苹果",
+      "unitPriceYen": 100,
+      "counterJp": "ひとつ",
+      "forSale": true
+    },
+    {
+      "id": "item.mikan",
+      "nameJp": "みかん",
+      "reading": "みかん",
+      "meaningZh": "橘子",
+      "unitPriceYen": 80,
+      "counterJp": "ひとつ",
+      "forSale": true
+    },
+    {
+      "id": "item.onigiri",
+      "nameJp": "おにぎり",
+      "reading": "おにぎり",
+      "meaningZh": "饭团",
+      "unitPriceYen": 120,
+      "counterJp": "ひとつ",
+      "forSale": true
+    },
+    {
+      "id": "item.sakura_mochi",
+      "nameJp": "さくらもち",
+      "reading": "さくらもち",
+      "meaningZh": "樱饼（谢礼）",
+      "unitPriceYen": 0,
+      "counterJp": "ひとつ",
+      "forSale": false
+    }
+  ],
+  "quantityOptions": [
+    { "value": 1, "labelJp": "ひとつ", "reading": "ひとつ (1)" },
+    { "value": 2, "labelJp": "ふたつ", "reading": "ふたつ (2)" },
+    { "value": 3, "labelJp": "みっつ", "reading": "みっつ (3)" },
+    { "value": 4, "labelJp": "よっつ", "reading": "よっつ (4)" }
+  ],
+  "npcs": [
+    {
+      "id": "obj-sakura-notice",
+      "role": "notice",
+      "name": "村口告示牌（かんばん）",
+      "promptLabel": "查看村口告示牌",
+      "graphic": "hero"
+    },
+    {
+      "id": "npc-sakura-hanako",
+      "role": "requester",
+      "name": "はなこ（花子）",
+      "promptLabel": "与花子对话",
+      "graphic": "female"
+    },
+    {
+      "id": "npc-sakura-shopkeeper",
+      "role": "shopkeeper",
+      "name": "さとう（店主）",
+      "promptLabel": "与店主佐藤对话",
+      "graphic": "hero"
+    },
+    {
+      "id": "npc-sakura-kenji",
+      "role": "epilogue",
+      "name": "けんじ（茶亭老人）",
+      "promptLabel": "与健司爷爷对话",
+      "graphic": "female"
+    }
+  ],
+  "quest": {
+    "id": "quest.sakura.first-errand",
+    "title": "初到樱花村 · 帮花子跑腿",
+    "budgetYen": 500,
+    "targetItemId": "item.ringo",
+    "targetQuantity": 3,
+    "expectedChangeYen": 200,
+    "rewardItemId": "item.sakura_mochi",
+    "steps": [
+      {
+        "id": "step.read_notice",
+        "order": 0,
+        "objectiveText": "阅读村口的日语告示牌，了解村子方位与价格"
+      },
+      {
+        "id": "step.talk_hanako",
+        "order": 1,
+        "objectiveText": "前往北侧房屋前拜访はなこ，听取委托"
+      },
+      {
+        "id": "step.buy_at_shop",
+        "order": 2,
+        "objectiveText": "前往东侧商店，按委托购买正确的物品与数量"
+      },
+      {
+        "id": "step.deliver_hanako",
+        "order": 3,
+        "objectiveText": "将买好的物品与找零带回给北侧的はなこ"
+      },
+      {
+        "id": "step.greet_kenji",
+        "order": 4,
+        "objectiveText": "带着谢礼去西侧茶亭向けんじ打招呼"
+      }
+    ],
+    "changeCheck": {
+      "id": "prompt.sakura.change",
+      "lines": [
+        {
+          "id": "line.change.01",
+          "speaker": "はなこ",
+          "jp": "わあ、りんご が みっつ！ちょうど 300えん ですね。",
+          "kana": "わあ、りんご が みっつ！ちょうど さんびゃくえん ですね。",
+          "vocab": [
+            { "term": "りんご", "reading": "りんご", "meaning": "苹果" },
+            { "term": "みっつ", "reading": "みっつ", "meaning": "三个" },
+            { "term": "ちょうど", "reading": "ちょうど", "meaning": "正好、刚好" },
+            { "term": "300えん", "reading": "さんびゃくえん", "meaning": "300 日元" }
+          ],
+          "grammar": "「〜ですね」用于确认双方已知或刚看到的事实，300 读作 さんびゃく（促音/半浊音变）。",
+          "translation": "哇，三个苹果！正好是 300 日元呢。",
+          "knowledgePointIds": ["jp.n5.vocab.ringo", "jp.n5.counter.tsu", "jp.n5.vocab.price-change"],
+          "auditNote": "N5 standard vocabulary and counter pronunciation verified (300 = さんびゃく)."
+        },
+        {
+          "id": "line.change.02",
+          "speaker": "はなこ",
+          "jp": "500えん わたしましたね。おつり は いくら ですか？",
+          "kana": "ごひゃくえん わたしましたね。おつり は いくら ですか？",
+          "vocab": [
+            { "term": "500えん", "reading": "ごひゃくえん", "meaning": "500 日元" },
+            { "term": "わたしました", "reading": "わたしました", "meaning": "递给了、交给了（わたす的过去礼貌形）" },
+            { "term": "おつり", "reading": "おつり", "meaning": "找零" },
+            { "term": "いくら", "reading": "いくら", "meaning": "多少钱" }
+          ],
+          "grammar": "「おつり は いくら ですか」是购物与结账时最常用的询问金额句型。",
+          "translation": "我给了您 500 日元呢。请问找零是多少钱？",
+          "knowledgePointIds": ["jp.n5.vocab.price-change"],
+          "auditNote": "N5 shopping price inquiry pattern verified."
+        }
+      ],
+      "choices": [
+        { "id": "change-100", "labelJp": "100えん です。", "reading": "ひゃくえん です。" },
+        { "id": "change-200", "labelJp": "200えん です。", "reading": "にひゃくえん です。" },
+        { "id": "change-300", "labelJp": "300えん です。", "reading": "さんびゃくえん です。" }
+      ],
+      "correctChoiceId": "change-200",
+      "wrongFeedback": {
+        "id": "line.change.wrong",
+        "speaker": "はなこ",
+        "jp": "あれ？500えん から 300えん を はらいましたよ。もういちど かぞえて みましょう。",
+        "kana": "あれ？ごひゃくえん から さんびゃくえん を はらいましたよ。もういちど かぞえて みましょう。",
+        "vocab": [
+          { "term": "はらいました", "reading": "はらいました", "meaning": "支付了（はらう的过去礼貌形）" },
+          { "term": "もういちど", "reading": "もういちど", "meaning": "再一次" },
+          { "term": "かぞえて みましょう", "reading": "かぞえて みましょう", "meaning": "试着数一数吧" }
+        ],
+        "grammar": "「〜て みましょう」表示“试着做……吧”，语气温和鼓励。",
+        "translation": "咦？从 500 日元里付了 300 日元哦。我们再算一次吧。",
+        "knowledgePointIds": ["jp.n5.vocab.price-change", "jp.n5.pragmatics.thanks-recovery"],
+        "auditNote": "Natural encouraging recovery line verified."
+      },
+      "correctFeedback": [
+        {
+          "id": "line.change.ok.01",
+          "speaker": "はなこ",
+          "jp": "はい、200えん です！ありがとうございます！とても たすかりました。",
+          "kana": "はい、にひゃくえん です！ありがとうございます！とても たすかりました。",
+          "vocab": [
+            { "term": "ありがとうございます", "reading": "ありがとうございます", "meaning": "非常感谢" },
+            { "term": "とても", "reading": "とても", "meaning": "非常" },
+            { "term": "たすかりました", "reading": "たすかりました", "meaning": "帮大忙了" }
+          ],
+          "grammar": "「たすかりました」是日语中受到帮助时非常地道的感谢表达。",
+          "translation": "对，是 200 日元！非常感谢！帮了我大忙。",
+          "knowledgePointIds": ["jp.n5.vocab.price-change", "jp.n5.pragmatics.thanks-recovery"],
+          "auditNote": "Natural polite gratitude expression verified."
+        },
+        {
+          "id": "line.change.ok.02",
+          "speaker": "はなこ",
+          "jp": "おれい に さくらもち を ひとつ どうぞ。にし の けんじさん も まっていますよ。",
+          "kana": "おれい に さくらもち を ひとつ どうぞ。にし の けんじさん も まっていますよ。",
+          "vocab": [
+            { "term": "おれい", "reading": "おれい", "meaning": "谢礼、答谢" },
+            { "term": "さくらもち", "reading": "さくらもち", "meaning": "樱饼" },
+            { "term": "どうぞ", "reading": "どうぞ", "meaning": "请收下" },
+            { "term": "にし", "reading": "にし", "meaning": "西边" }
+          ],
+          "grammar": "「おれい に 〜を どうぞ」表示“作为答谢请收下……”；「にし の けんじさん」指向西侧新世界反馈。",
+          "translation": "请收下一个樱饼作为谢礼。西边的健司爷爷也在等您哦。",
+          "knowledgePointIds": ["jp.n5.counter.tsu", "jp.n5.vocab.directions", "jp.n5.pragmatics.thanks-recovery"],
+          "auditNote": "Natural gift & world direction cue verified."
+        }
+      ]
+    },
+    "epilogueCheck": {
+      "id": "prompt.sakura.epilogue",
+      "lines": [
+        {
+          "id": "line.epi.01",
+          "speaker": "けんじ",
+          "jp": "おお、はなこさん の おつかい が おわったんですね！さくらもち は おいしいですよ。",
+          "kana": "おお、はなこさん の おつかい が おわったんですね！さくらもち は おいしいですよ。",
+          "vocab": [
+            { "term": "おつかい", "reading": "おつかい", "meaning": "跑腿、代买东西" },
+            { "term": "おわった", "reading": "おわった", "meaning": "结束了、完成了" },
+            { "term": "おいしい", "reading": "おいしい", "meaning": "好吃" }
+          ],
+          "grammar": "「〜んですね」用于对刚得知的事情表示理解或感叹。",
+          "translation": "哦，帮花子跑腿完成啦！樱饼很好吃哦。",
+          "knowledgePointIds": ["jp.n5.pragmatics.greeting", "jp.n5.pragmatics.thanks-recovery"],
+          "auditNote": "Warm elder world-reaction line verified."
+        },
+        {
+          "id": "line.epi.02",
+          "speaker": "けんじ",
+          "jp": "さくらむら へ ようこそ！これから よろしく おねがいします。",
+          "kana": "さくらむら へ ようこそ！これから よろしく おねがいします。",
+          "vocab": [
+            { "term": "ようこそ", "reading": "ようこそ", "meaning": "欢迎" },
+            { "term": "これから", "reading": "これから", "meaning": "今后" },
+            { "term": "よろしく おねがいします", "reading": "よろしく おねがいします", "meaning": "请多关照" }
+          ],
+          "grammar": "面对长辈的欢迎与「よろしく おねがいします」，礼貌地表示感谢和回礼最自然。",
+          "translation": "欢迎来到樱花村！今后请多关照。",
+          "knowledgePointIds": ["jp.n5.pragmatics.greeting", "jp.n5.pragmatics.thanks-recovery"],
+          "auditNote": "Standard Japanese welcome etiquette verified."
+        }
+      ],
+      "choices": [
+        { "id": "epi-thanks", "labelJp": "ありがとうございます！よろしく おねがいします。", "reading": "ありがとうございます！よろしく おねがいします。" },
+        { "id": "epi-price", "labelJp": "りんご は いくら ですか？", "reading": "りんご は いくら ですか？" },
+        { "id": "epi-wrong", "labelJp": "いいえ、みかん を ふたつ ください。", "reading": "いいえ、みかん を ふたつ ください。" }
+      ],
+      "correctChoiceId": "epi-thanks",
+      "wrongFeedback": {
+        "id": "line.epi.wrong",
+        "speaker": "けんじ",
+        "jp": "ははは、ここ は おみせ じゃないですよ。あいさつ を かえして くださいね。",
+        "kana": "ははは、ここ は おみせ じゃないですよ。あいさつ を かえして くださいね。",
+        "vocab": [
+          { "term": "ここ", "reading": "ここ", "meaning": "这里" },
+          { "term": "じゃないです", "reading": "じゃないです", "meaning": "不是" },
+          { "term": "あいさつ", "reading": "あいさつ", "meaning": "打招呼、寒暄" }
+        ],
+        "grammar": "「N じゃないです」表示“不是 N”；这里适合用感谢和请多关照来回应欢迎。",
+        "translation": "哈哈哈，这里可不是商店哦。请礼貌地回个招呼吧。",
+        "knowledgePointIds": ["jp.n5.pragmatics.greeting"],
+        "auditNote": "Playful recoverable pragmatics hint verified."
+      },
+      "correctFeedback": [
+        {
+          "id": "line.epi.ok",
+          "speaker": "けんじ",
+          "jp": "いい あいさつ ですね！また いつでも さくらむら を さんぽ して ください。",
+          "kana": "いい あいさつ ですね！また いつでも さくらむら を さんぽ して ください。",
+          "vocab": [
+            { "term": "いい", "reading": "いい", "meaning": "好的" },
+            { "term": "いつでも", "reading": "いつでも", "meaning": "随时" },
+            { "term": "さんぽ", "reading": "さんぽ", "meaning": "散步" }
+          ],
+          "grammar": "「また いつでも 〜て ください」表示“以后随时欢迎……”。",
+          "translation": "真是好问候！以后随时欢迎在樱花村散步哦。",
+          "knowledgePointIds": ["jp.n5.pragmatics.greeting", "jp.n5.grammar.wo-kudasai"],
+          "auditNote": "Natural closing dialogue verified."
+        }
+      ]
+    }
+  },
+  "scenes": {
+    "noticeBoard": {
+      "title": "さくらむら の おしらせ（村口告示牌）",
+      "lines": [
+        {
+          "id": "line.notice.01",
+          "speaker": "かんばん",
+          "jp": "【さくらむら いちば】りんご は ひとつ 100えん、みかん は ひとつ 80えん、おにぎり は ひとつ 120えん です。",
+          "kana": "【さくらむら いちば】りんご は ひとつ ひゃくえん、みかん は ひとつ はちじゅうえん、おにぎり は ひとつ ひゃくにじゅうえん です。",
+          "vocab": [
+            { "term": "いちば", "reading": "いちば", "meaning": "集市、市场" },
+            { "term": "りんご", "reading": "りんご", "meaning": "苹果" },
+            { "term": "みかん", "reading": "みかん", "meaning": "橘子" },
+            { "term": "おにぎり", "reading": "おにぎり", "meaning": "饭团" },
+            { "term": "ひとつ", "reading": "ひとつ", "meaning": "一个" }
+          ],
+          "grammar": "「A は ひとつ 价格 です」用于说明商品单价。",
+          "translation": "【樱花村集市】苹果一个 100 日元，橘子一个 80 日元，饭团一个 120 日元。",
+          "knowledgePointIds": ["jp.n5.vocab.ringo", "jp.n5.vocab.mikan", "jp.n5.vocab.onigiri", "jp.n5.counter.tsu", "jp.n5.vocab.price-change"],
+          "auditNote": "N5 market price notice verified."
+        },
+        {
+          "id": "line.notice.02",
+          "speaker": "かんばん",
+          "jp": "おみせ は ひがし に あります。はなこさん は きた の いえ の まえ に います。",
+          "kana": "おみせ は ひがし に あります。はなこさん は きた の いえ の まえ に います。",
+          "vocab": [
+            { "term": "おみせ", "reading": "おみせ", "meaning": "商店" },
+            { "term": "ひがし", "reading": "ひがし", "meaning": "东边" },
+            { "term": "きた", "reading": "きた", "meaning": "北边" },
+            { "term": "いえ の まえ", "reading": "いえ の まえ", "meaning": "房子前面" }
+          ],
+          "grammar": "地点（おみせ）用「あります」，人物（はなこさん）用「います」。",
+          "translation": "商店在东边。花子在北边的房子前面。",
+          "knowledgePointIds": ["jp.n5.vocab.directions", "jp.n5.grammar.wa-ni-arimasu"],
+          "auditNote": "Classic N5 あります vs います distinction verified."
+        }
+      ]
+    },
+    "requesterIntro": {
+      "title": "はなこ の おねがい（花子的委托）",
+      "lines": [
+        {
+          "id": "line.hanako.intro.01",
+          "speaker": "はなこ",
+          "jp": "こんにちは！わたし は はなこ です。すみません、ひとつ おねがい が あります。",
+          "kana": "こんにちは！わたし は はなこ です。すみません、ひとつ おねがい が あります。",
+          "vocab": [
+            { "term": "こんにちは", "reading": "こんにちは", "meaning": "你好（白天）" },
+            { "term": "すみません", "reading": "すみません", "meaning": "不好意思、请问" },
+            { "term": "おねがい", "reading": "おねがい", "meaning": "请求、拜托的事" }
+          ],
+          "grammar": "「すみません、おねがい が あります」是向别人求助时的礼貌开场。",
+          "translation": "你好！我是花子。不好意思，有一件事想拜托你。",
+          "knowledgePointIds": ["jp.n5.pragmatics.greeting", "jp.n5.counter.tsu"],
+          "auditNote": "Standard N5 self-intro & polite request opener verified."
+        },
+        {
+          "id": "line.hanako.intro.02",
+          "speaker": "はなこ",
+          "jp": "ひがし の おみせ で りんご を みっつ かってきて ください。",
+          "kana": "ひがし の おみせ で りんご を みっつ かってきて ください。",
+          "vocab": [
+            { "term": "ひがし の おみせ", "reading": "ひがし の おみせ", "meaning": "东边的商店" },
+            { "term": "りんご", "reading": "りんご", "meaning": "苹果" },
+            { "term": "みっつ", "reading": "みっつ", "meaning": "三个" },
+            { "term": "かってきて ください", "reading": "かってきて ください", "meaning": "请买回来" }
+          ],
+          "grammar": "「场所 で + N を 数量 + かってきて ください」表示“请在某处买来若干个某物”。",
+          "translation": "请去东边的商店买三个苹果回来。",
+          "knowledgePointIds": ["jp.n5.vocab.directions", "jp.n5.vocab.ringo", "jp.n5.counter.tsu", "jp.n5.grammar.wo-kudasai"],
+          "auditNote": "Core Phase 1 quest sentence verified (matches roadmap intent)."
+        },
+        {
+          "id": "line.hanako.intro.03",
+          "speaker": "はなこ",
+          "jp": "はい、500えん です。おつり も よろしく おねがいします。",
+          "kana": "はい、ごひゃくえん です。おつり も よろしく おねがいします。",
+          "vocab": [
+            { "term": "500えん", "reading": "ごひゃくえん", "meaning": "500 日元" },
+            { "term": "おつり", "reading": "おつり", "meaning": "找零" },
+            { "term": "よろしく おねがいします", "reading": "よろしく おねがいします", "meaning": "拜托了" }
+          ],
+          "grammar": "「も」表示“也”，提示不仅要带回苹果，也要把找零带回。",
+          "translation": "给，这是 500 日元。找零也拜托你了。",
+          "knowledgePointIds": ["jp.n5.vocab.price-change", "jp.n5.pragmatics.greeting"],
+          "auditNote": "Natural money handoff expression verified."
+        }
+      ]
+    },
+    "requesterReminder": {
+      "title": "はなこ（等待中）",
+      "lines": [
+        {
+          "id": "line.hanako.rem.01",
+          "speaker": "はなこ",
+          "jp": "ひがし の おみせ で、りんご を みっつ かってきて くださいね。",
+          "kana": "ひがし の おみせ で、りんご を みっつ かってきて くださいね。",
+          "vocab": [
+            { "term": "ひがし", "reading": "ひがし", "meaning": "东边" },
+            { "term": "りんご", "reading": "りんご", "meaning": "苹果" },
+            { "term": "みっつ", "reading": "みっつ", "meaning": "三个" }
+          ],
+          "grammar": "句尾加「ね」让叮嘱语气更柔和亲切。",
+          "translation": "请去东边的商店买三个苹果回来哦。",
+          "knowledgePointIds": ["jp.n5.vocab.directions", "jp.n5.vocab.ringo", "jp.n5.counter.tsu", "jp.n5.grammar.wo-kudasai"],
+          "auditNote": "Natural reminder line verified."
+        }
+      ]
+    },
+    "requesterWrongItem": {
+      "title": "はなこ（买错物品了！）",
+      "lines": [
+        {
+          "id": "line.hanako.witem.01",
+          "speaker": "はなこ",
+          "jp": "あっ、これは ちがいますよ…… わたし が たのんだ のは『りんご』です。",
+          "kana": "あっ、これは ちがいますよ…… わたし が たのんだ のは『りんご』です。",
+          "vocab": [
+            { "term": "ちがいます", "reading": "ちがいます", "meaning": "不对、不是这个" },
+            { "term": "たのんだ", "reading": "たのんだ", "meaning": "拜托的（たのむ的过去简体）" },
+            { "term": "りんご", "reading": "りんご", "meaning": "苹果" }
+          ],
+          "grammar": "「わたし が たのんだ のは A です」表示“我拜托的是 A”。",
+          "translation": "啊，这个不对哦……我拜托买的是“苹果（りんご）”。",
+          "knowledgePointIds": ["jp.n5.vocab.ringo", "jp.n5.vocab.mikan", "jp.n5.vocab.onigiri"],
+          "auditNote": "Recoverable wrong-item feedback verified."
+        },
+        {
+          "id": "line.hanako.witem.02",
+          "speaker": "はなこ",
+          "jp": "だいじょうぶ ですよ！ひがし の おみせ で はらいもどし できますから、もういちど いってきて ください。",
+          "kana": "だいじょうぶ ですよ！ひがし の おみせ で はらいもどし できますから、もういちど いってきて ください。",
+          "vocab": [
+            { "term": "だいじょうぶ", "reading": "だいじょうぶ", "meaning": "没关系" },
+            { "term": "はらいもどし", "reading": "はらいもどし", "meaning": "退款" },
+            { "term": "もういちど", "reading": "もういちど", "meaning": "再一次" }
+          ],
+          "grammar": "「〜できますから」表示原因“因为可以……”，引导玩家去商店全额退换，不会卡关。",
+          "translation": "没关系的！东边的商店可以退款，请再去一次吧。",
+          "knowledgePointIds": ["jp.n5.pragmatics.thanks-recovery", "jp.n5.vocab.directions"],
+          "auditNote": "Clear non-punitive recovery guidance verified."
+        }
+      ]
+    },
+    "requesterWrongQuantity": {
+      "title": "はなこ（数量不对！）",
+      "lines": [
+        {
+          "id": "line.hanako.wqty.01",
+          "speaker": "はなこ",
+          "jp": "りんご は あっています！でも、『みっつ（3つ）』おねがい しましたよ。",
+          "kana": "りんご は あっています！でも、『みっつ』おねがい しましたよ。",
+          "vocab": [
+            { "term": "あっています", "reading": "あっています", "meaning": "是对的、符合" },
+            { "term": "でも", "reading": "でも", "meaning": "但是" },
+            { "term": "みっつ", "reading": "みっつ", "meaning": "三个" }
+          ],
+          "grammar": "先肯定物品正确（りんご は あっています），再用「でも」指出数量差异（みっつ）。",
+          "translation": "苹果是对的！不过我拜托的是“三个（みっつ）”哦。",
+          "knowledgePointIds": ["jp.n5.vocab.ringo", "jp.n5.counter.tsu"],
+          "auditNote": "Recoverable wrong-quantity feedback verified."
+        },
+        {
+          "id": "line.hanako.wqty.02",
+          "speaker": "はなこ",
+          "jp": "だいじょうぶ です。さとうさん の おみせ で 500えん を もどして、もういちど かってきて ください。",
+          "kana": "だいじょうぶ です。さとうさん の おみせ で ごひゃくえん を もどして、もういちど かってきて ください。",
+          "vocab": [
+            { "term": "だいじょうぶ", "reading": "だいじょうぶ", "meaning": "没关系" },
+            { "term": "もどして", "reading": "もどして", "meaning": "退回、还原" },
+            { "term": "かってきて ください", "reading": "かってきて ください", "meaning": "请买回来" }
+          ],
+          "grammar": "「〜て、〜て ください」连接先后两个动作（先退回 500 日元，再买一次）。",
+          "translation": "没关系。请在佐藤的店里退回 500 日元，再买一次回来吧。",
+          "knowledgePointIds": ["jp.n5.pragmatics.thanks-recovery", "jp.n5.grammar.wo-kudasai"],
+          "auditNote": "Clear non-punitive recovery guidance verified."
+        }
+      ]
+    },
+    "requesterAfterDelivery": {
+      "title": "はなこ（感谢）",
+      "lines": [
+        {
+          "id": "line.hanako.done.01",
+          "speaker": "はなこ",
+          "jp": "りんご を ありがとうございました！にし の けんじさん に さくらもち を みせて あげて くださいね。",
+          "kana": "りんご を ありがとうございました！にし の けんじさん に さくらもち を みせて あげて くださいね。",
+          "vocab": [
+            { "term": "ありがとうございました", "reading": "ありがとうございました", "meaning": "非常感谢（对已完成的事）" },
+            { "term": "にし", "reading": "にし", "meaning": "西边" },
+            { "term": "みせて", "reading": "みせて", "meaning": "给……看" }
+          ],
+          "grammar": "对已经完成的事情道谢常用过去形「ありがとうございました」。",
+          "translation": "非常感谢你买来苹果！去西边把樱饼给健司爷爷看看吧。",
+          "knowledgePointIds": ["jp.n5.pragmatics.thanks-recovery", "jp.n5.vocab.directions"],
+          "auditNote": "Natural post-delivery revisit line verified."
+        }
+      ]
+    },
+    "shopBeforeErrand": {
+      "title": "さとう の おみせ（水果摊）",
+      "lines": [
+        {
+          "id": "line.shop.pre.01",
+          "speaker": "さとう",
+          "jp": "いらっしゃいませ！りんご・みかん・おにぎり が ありますよ。",
+          "kana": "いらっしゃいませ！りんご・みかん・おにぎり が ありますよ。",
+          "vocab": [
+            { "term": "いらっしゃいませ", "reading": "いらっしゃいませ", "meaning": "欢迎光临" },
+            { "term": "あります", "reading": "あります", "meaning": "有（物品）" }
+          ],
+          "grammar": "「N が あります」表示商店里“有某种商品”。",
+          "translation": "欢迎光临！店里有苹果、橘子和饭团哦。",
+          "knowledgePointIds": ["jp.n5.pragmatics.greeting", "jp.n5.vocab.ringo", "jp.n5.vocab.mikan", "jp.n5.vocab.onigiri"],
+          "auditNote": "Natural shop greeting verified."
+        },
+        {
+          "id": "line.shop.pre.02",
+          "speaker": "さとう",
+          "jp": "きた の いえ の はなこさん が おつかい を たのみたい そうですよ。さき に はなして きて ください。",
+          "kana": "きた の いえ の はなこさん が おつかい を たのみたい そうですよ。さき に はなして きて ください。",
+          "vocab": [
+            { "term": "きた の いえ", "reading": "きた の いえ", "meaning": "北边的房子" },
+            { "term": "さき に", "reading": "さき に", "meaning": "先、首先" },
+            { "term": "はなして きて", "reading": "はなして きて", "meaning": "去聊一聊" }
+          ],
+          "grammar": "自然引导玩家先去找北侧的花子领取委托与 500 日元。",
+          "translation": "听说北边房子的花子想找人帮忙跑腿呢。您先去和她聊聊吧。",
+          "knowledgePointIds": ["jp.n5.vocab.directions", "jp.n5.grammar.wo-kudasai"],
+          "auditNote": "World-coherent redirection verified."
+        }
+      ]
+    },
+    "shopOpen": {
+      "title": "さとう の おみせ（购物）",
+      "lines": [
+        {
+          "id": "line.shop.open.01",
+          "speaker": "さとう",
+          "jp": "いらっしゃいませ！なに を いくつ かいますか？",
+          "kana": "いらっしゃいませ！なに を いくつ かいますか？",
+          "vocab": [
+            { "term": "なに", "reading": "なに", "meaning": "什么" },
+            { "term": "いくつ", "reading": "いくつ", "meaning": "几个" },
+            { "term": "かいますか", "reading": "かいますか", "meaning": "要买吗" }
+          ],
+          "grammar": "「いくつ」是对应「ひとつ・ふたつ・みっつ」的疑问词（几个）。",
+          "translation": "欢迎光临！请问要买什么、买几个呢？",
+          "knowledgePointIds": ["jp.n5.pragmatics.greeting", "jp.n5.counter.tsu"],
+          "auditNote": "Standard N5 shopping question verified."
+        },
+        {
+          "id": "line.shop.open.02",
+          "speaker": "さとう",
+          "jp": "りんご は ひとつ 100えん、みかん は ひとつ 80えん、おにぎり は ひとつ 120えん です。",
+          "kana": "りんご は ひとつ ひゃくえん、みかん は ひとつ はちじゅうえん、おにぎり は ひとつ ひゃくにじゅうえん です。",
+          "vocab": [
+            { "term": "りんご", "reading": "りんご", "meaning": "苹果" },
+            { "term": "みかん", "reading": "みかん", "meaning": "橘子" },
+            { "term": "おにぎり", "reading": "おにぎり", "meaning": "饭团" },
+            { "term": "ひとつ", "reading": "ひとつ", "meaning": "一个" }
+          ],
+          "grammar": "重申单价，方便玩家直接在店里核对单价和总价。",
+          "translation": "苹果一个 100 日元，橘子一个 80 日元，饭团一个 120 日元。",
+          "knowledgePointIds": ["jp.n5.vocab.ringo", "jp.n5.vocab.mikan", "jp.n5.vocab.onigiri", "jp.n5.vocab.price-change"],
+          "auditNote": "Consistent with notice board prices verified."
+        }
+      ],
+      "alreadyHoldingLine": {
+        "id": "line.shop.holding",
+        "speaker": "さとう",
+        "jp": "もう もちもの が ありますね。かえますか？ぜんぶ 500えん に はらいもどし できますよ。",
+        "kana": "もう もちもの が ありますね。かえますか？ぜんぶ ごひゃくえん に はらいもどし できますよ。",
+        "vocab": [
+          { "term": "もちもの", "reading": "もちもの", "meaning": "随身物品" },
+          { "term": "かえますか", "reading": "かえますか", "meaning": "要更换吗" },
+          { "term": "はらいもどし", "reading": "はらいもどし", "meaning": "退款" }
+        ],
+        "grammar": "如果发现买错了，可以随时退还全部 500 日元并重新挑选。",
+        "translation": "您已经买好东西了呢。需要退换吗？可以全额退回 500 日元哦。",
+        "knowledgePointIds": ["jp.n5.vocab.price-change", "jp.n5.pragmatics.thanks-recovery"],
+        "auditNote": "Supports zero-dead-end refund/retry flow."
+      },
+      "refundLine": {
+        "id": "line.shop.refund",
+        "speaker": "さとう",
+        "jp": "はい、500えん を おかえし します！もういちど えらんで ください。",
+        "kana": "はい、ごひゃくえん を おかえし します！もういちど えらんで ください。",
+        "vocab": [
+          { "term": "おかえし します", "reading": "おかえし します", "meaning": "退还给您" },
+          { "term": "えらんで ください", "reading": "えらんで ください", "meaning": "请挑选" }
+        ],
+        "grammar": "「えらんで ください」是「えらぶ（选择）」的礼貌请求形。",
+        "translation": "好的，500 日元退还给您！请再挑选一次吧。",
+        "knowledgePointIds": ["jp.n5.vocab.price-change", "jp.n5.grammar.wo-kudasai"],
+        "auditNote": "Polite refund confirmation verified."
+      },
+      "purchaseConfirmLine": {
+        "id": "line.shop.bought",
+        "speaker": "さとう",
+        "jp": "まいど ありがとうございます！おつり も わすれずに、きた の はなこさん へ もっていって くださいね。",
+        "kana": "まいど ありがとうございます！おつり も わすれずに、きた の はなこさん へ もっていって くださいね。",
+        "vocab": [
+          { "term": "まいど ありがとうございます", "reading": "まいど ありがとうございます", "meaning": "谢谢惠顾" },
+          { "term": "わすれずに", "reading": "わすれずに", "meaning": "别忘了" },
+          { "term": "もっていって", "reading": "もっていって", "meaning": "带过去" }
+        ],
+        "grammar": "「きた の はなこさん へ」提示带回北侧的花子处交付。",
+        "translation": "谢谢惠顾！也别忘了带好找零，送去给北边的花子哦。",
+        "knowledgePointIds": ["jp.n5.pragmatics.thanks-recovery", "jp.n5.vocab.directions", "jp.n5.vocab.price-change"],
+        "auditNote": "Natural Japanese merchant closing phrase verified."
+      },
+      "afterCompleteLines": [
+        {
+          "id": "line.shop.done.01",
+          "speaker": "さとう",
+          "jp": "はなこさん、よろこんで いましたか？また おかいもの に きて くださいね！",
+          "kana": "はなこさん、よろこんで いましたか？また おかいもの に きて くださいね！",
+          "vocab": [
+            { "term": "よろこんで", "reading": "よろこんで", "meaning": "开心、高兴" },
+            { "term": "おかいもの", "reading": "おかいもの", "meaning": "购物" }
+          ],
+          "grammar": "任务完成后回访店主，世界台词随之产生真实变化。",
+          "translation": "花子高兴吗？欢迎以后再来买东西哦！",
+          "knowledgePointIds": ["jp.n5.pragmatics.greeting", "jp.n5.grammar.wo-kudasai"],
+          "auditNote": "Post-quest revisit dialogue verified."
+        }
+      ]
+    },
+    "epilogueBeforeDelivery": {
+      "title": "けんじ（茶亭老人）",
+      "lines": [
+        {
+          "id": "line.epi.pre.01",
+          "speaker": "けんじ",
+          "jp": "こんにちは！さくらむら へ ようこそ。いりぐち の かんばん は よみましたか？",
+          "kana": "こんにちは！さくらむら へ ようこそ。いりぐち の かんばん は よみましたか？",
+          "vocab": [
+            { "term": "いりぐち", "reading": "いりぐち", "meaning": "入口" },
+            { "term": "かんばん", "reading": "かんばん", "meaning": "告示牌、招牌" },
+            { "term": "よみましたか", "reading": "よみましたか", "meaning": "读过了吗" }
+          ],
+          "grammar": "「〜ましたか」询问对方是否已经完成某事。",
+          "translation": "你好！欢迎来到樱花村。入口的告示牌读过了吗？",
+          "knowledgePointIds": ["jp.n5.pragmatics.greeting"],
+          "auditNote": "Natural village orientation line verified."
+        },
+        {
+          "id": "line.epi.pre.02",
+          "speaker": "けんじ",
+          "jp": "きた の はなこさん が たすけ を まっている みたいですよ。おわったら また ここ へ きて くださいね。",
+          "kana": "きた の はなこさん が たすけ を まっている みたいですよ。おわったら また ここ へ きて くださいね。",
+          "vocab": [
+            { "term": "きた", "reading": "きた", "meaning": "北边" },
+            { "term": "まっている", "reading": "まっている", "meaning": "正在等待" },
+            { "term": "おわったら", "reading": "おわったら", "meaning": "结束之后" }
+          ],
+          "grammar": "引导玩家先去帮北边的花子，完成后再来西侧茶亭。",
+          "translation": "北边的花子好像正等着帮忙呢。忙完了再来这里坐坐吧。",
+          "knowledgePointIds": ["jp.n5.vocab.directions", "jp.n5.grammar.wo-kudasai"],
+          "auditNote": "Natural pre-completion world pointer verified."
+        }
+      ]
+    },
+    "epilogueAfterComplete": {
+      "title": "けんじ（茶亭老人）",
+      "lines": [
+        {
+          "id": "line.epi.revisit.01",
+          "speaker": "けんじ",
+          "jp": "さくらもち と おちゃ は よく あいますよ。いつでも ゆっくり して いって くださいね。",
+          "kana": "さくらもち と おちゃ は よく あいますよ。いつでも ゆっくり して いって くださいね。",
+          "vocab": [
+            { "term": "よく あいます", "reading": "よく あいます", "meaning": "很搭、很相配" },
+            { "term": "ゆっくり して", "reading": "ゆっくり して", "meaning": "慢慢休息、别客气" }
+          ],
+          "grammar": "「ゆっくり して いって ください」是待客时的地道寒暄语。",
+          "translation": "樱饼和茶非常搭哦。随时欢迎慢慢歇歇脚。",
+          "knowledgePointIds": ["jp.n5.pragmatics.thanks-recovery"],
+          "auditNote": "Post-completion revisit dialogue verified."
+        }
+      ]
+    }
+  },
+  "copy": {
+    "hubName": "樱花村（さくらむら）",
+    "titleKicker": "日语学习 RPG · 阶段 1 最小可玩原型",
+    "titleHeading": "初到樱花村",
+    "titleDescription": "读村口告示、听懂村民委托、到商店挑选物品并带回找零——用日语完成真实世界目标。",
+    "titlePrototypeNote": "原型测试存档已独立隔离（不写入正式长期档案），支持随时按需打开假名/词义/语法/中文辅助。",
+    "startButton": "开始樱花村试玩",
+    "continueButton": "继续试玩存档",
+    "noSaveMessage": "当前没有可恢复的樱花村原型存档。",
+    "hudTitle": "樱花村任务",
+    "walletLabel": "所持金",
+    "bagLabel": "持ち物",
+    "emptyBagLabel": "空",
+    "currencyUnit": "円",
+    "completeTitle": "初到樱花村 · 试玩完成！",
+    "completeSummary": "你已经通过理解日语告示、委托、数量、单价与找零，完成了樱花村的第一件真实跑腿任务。",
+    "exploreButton": "继续在村里逛逛（回访）",
+    "replayButton": "重新开始试玩",
+    "helpLabels": {
+      "kana": "假名",
+      "vocab": "词义",
+      "grammar": "语法",
+      "translation": "中文"
+    },
+    "actionLabels": {
+      "close": "关闭对话",
+      "acceptErrand": "接受委托（收下 500円）",
+      "buyConfirm": "确认购买（かう）",
+      "refund": "全额退换（退回 500円）",
+      "retryChoice": "重新回答",
+      "totalLabel": "合计",
+      "selectItemLabel": "选择商品（なに を）",
+      "selectQuantityLabel": "选择数量（いくつ）"
+    }
+  }
+}
