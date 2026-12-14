@@ -55,7 +55,6 @@ import {
   getAvailableQuestsForNpc,
   getNextActivityForQuest,
   isSituationalNpcActive,
-  issueActivityInstance,
   issueOrderInstance,
   issueFreshActivityInstance,
   serializeGameState,
@@ -409,7 +408,8 @@ function makeBasePayload(
     canRefund: Boolean(opts.canRefund),
     helpLabels: pack.copy.helpLabels,
     actionLabels: pack.copy.actionLabels,
-    openedHelp: opts.openedHelp ?? profile.helpOpenedByPack[pack.id]?.[opts.sceneKey] ?? [],
+    // A new prompt starts with help closed. Only explicit retries inherit hints.
+    openedHelp: opts.openedHelp ?? (opts.activityInstanceId ? [] : profile.helpOpenedByPack[pack.id]?.[opts.sceneKey] ?? []),
     completeSummary:
       opts.mode === 'complete'
         ? {
@@ -474,7 +474,7 @@ export async function openSituationalNpc(
     const active = activePanelByPlayer.get(player.id)
     if (!active) return
     if (active.npcId !== npcId || (data?.sceneKey && data.sceneKey !== active.sceneKey)) return
-    if ((active.mode === 'input' || active.mode === 'choice') && data?.activityInstanceId !== active.activityInstanceId) return
+    if (active.activityInstanceId && data?.activityInstanceId !== active.activityInstanceId) return
     const lvl = String(data?.level || '')
     if (
       lvl !== 'kana' &&
@@ -499,6 +499,8 @@ export async function openSituationalNpc(
   })
 
   gui.on('accept-errand', async () => {
+    const active = activePanelByPlayer.get(player.id)
+    if (active?.sceneKey !== 'scene.hanako.intro' || active.npcId !== npcId) return
     const next = applyAcceptErrand(pack, getSituationalState(player))
     setSituationalState(player, next)
     await saveSituationalCheckpoint(player, pack.quest.title)
@@ -515,13 +517,12 @@ export async function openSituationalNpc(
     }) => {
       const active = activePanelByPlayer.get(player.id)
       const current = getSituationalState(player)
-      if (!active || !current.pendingActivity) return
-      if (
-        data?.activityInstanceId &&
-        data.activityInstanceId !== current.pendingActivity.activityInstanceId
-      ) {
-        return
-      }
+      const pending = current.pendingActivity
+      if (!pending || active?.sceneKey !== 'shop.open' ||
+          active.npcId !== npcId || pending.npcId !== npcId ||
+          active.questId !== pending.questId || active.activityId !== pending.activityId ||
+          active.activityInstanceId !== pending.activityInstanceId ||
+          data?.activityInstanceId !== pending.activityInstanceId) return
       const itemId = String(data?.itemId || '')
       const quantity = Number(data?.quantity || 0)
       const res = applyShopPurchase(pack, current, itemId, quantity)
@@ -530,7 +531,7 @@ export async function openSituationalNpc(
       const shopAct = resolveActivityById(pack, current.pendingActivity.activityId)
       let currentProfile = getOrLoadLearningProfile(pack)
       if (shopAct && shopAct.kind === 'shop-transaction') {
-        const mergedHelp = [...new Set([...(data?.helpUsed ?? []), ...active.openedHelp])]
+        const mergedHelp = [...active.openedHelp]
         const grading = gradeShopActivity(
           pack,
           shopAct,
@@ -575,6 +576,8 @@ export async function openSituationalNpc(
   )
 
   gui.on('refund', async () => {
+    const active = activePanelByPlayer.get(player.id)
+    if (active?.sceneKey !== 'shop.holding' || active.npcId !== npcId) return
     const res = applyShopRefund(pack, getSituationalState(player))
     if (!res.ok) return
 
@@ -590,7 +593,7 @@ export async function openSituationalNpc(
 
     const shopAct = pack.activities.find((a) => a.kind === 'shop-transaction')
     const issued = shopAct
-      ? issueActivityInstance(res.state, {
+      ? issueFreshActivityInstance(res.state, {
           questId: pack.quest.id,
           activityId: shopAct.id,
           npcId,
@@ -1066,7 +1069,7 @@ export async function openSituationalNpc(
         return
       }
       if (delivery.outcome === 'ready_for_change') {
-        const issued = issueActivityInstance(delivery.state, {
+        const issued = issueFreshActivityInstance(delivery.state, {
           questId: pack.quest.id,
           activityId: changeAct.id,
           npcId,
@@ -1126,7 +1129,7 @@ export async function openSituationalNpc(
     if (state.errand.stage === 'errand_accepted') {
       const shopAct = pack.activities.find((a) => a.kind === 'shop-transaction')
       const issued = shopAct
-        ? issueActivityInstance(state, {
+        ? issueFreshActivityInstance(state, {
             questId: pack.quest.id,
             activityId: shopAct.id,
             npcId,
@@ -1185,7 +1188,7 @@ export async function openSituationalNpc(
 
   if (npc.role === 'epilogue') {
     if (state.errand.stage === 'delivered') {
-      const issued = issueActivityInstance(state, {
+      const issued = issueFreshActivityInstance(state, {
         questId: pack.quest.id,
         activityId: epilogueAct.id,
         npcId,

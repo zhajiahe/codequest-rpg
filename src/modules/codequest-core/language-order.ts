@@ -37,7 +37,17 @@ export function orderSupport(pack: SituationalPack, act: LanguageOrder, log: Lea
   const attempts = history(pack, act, log)
   const listening = attempts.filter((e) => e.ability === 'listening').slice(-2)
   const expression = attempts.filter((e) => e.ability === 'expression').slice(-2)
-  if (expression.at(-1)?.outcome === 'incorrect') return act.support.expression
+  const last = expression.at(-1)
+  if (last?.outcome === 'incorrect') {
+    // A polite paraphrase can miss the requested form without missing the order.
+    // Reuse the authored slots; never infer correctness from the ending alone.
+    const target = act.slots.at(-1)
+    if (target?.includes('ください') && last.normalizedInput &&
+        matchesSlots(last.normalizedInput, [...act.slots.slice(0, -1), ['お願いします', 'おねがいします']])) {
+      return '物品和数量都对。「お願いします」也很自然。这次练习改写，保留前半句，把结尾换成「ください」。'
+    }
+    return act.support.expression
+  }
   // A learner who succeeded through reading still has unknown listening ability.
   if (expression.at(-1)?.audioStatus === 'fallback' ||
       (listening.length && listening.at(-1)?.evidenceKind !== 'independent_correct')) {
@@ -104,7 +114,11 @@ export function gradeOrder(
         evidenceKind: 'spaced_recall', detail: previous.evidenceId })
     }
     // Previously selected the item in a shop; now independently produced it in a note.
-    const vocab = points('vocab')
+    // A fresh attempt ID is not a new context. Keep old evidence intact, but
+    // exclude points already transferred to this version of the target task.
+    const vocab = points('vocab').filter(id => !log.some(e =>
+      e.packId === pack.id && e.activityId === act.id && e.activityRevision === act.revision &&
+      e.evidenceKind === 'transfer' && e.ability === 'vocab' && e.knowledgePointIds.includes(id)))
     const prior = log.find((e) => e.packId === pack.id && e.evidenceKind === 'independent_correct' &&
       vocab.some((id) => e.knowledgePointIds.includes(id)) &&
       e.ability === 'vocab' && pack.activities.some((a) => a.kind === 'shop-transaction' &&
