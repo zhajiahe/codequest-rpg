@@ -1,5 +1,5 @@
 <script setup>
-import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import LanguageOrder from './LanguageOrder.vue'
 import { playCue } from './audio'
 
@@ -69,6 +69,21 @@ const selectedItemId = ref('')
 const selectedQty = ref(1)
 const primaryAction = ref(null)
 const panelRef = ref(null)
+const completionActionsLocked = ref(false)
+let completionUnlockTimer
+
+function separateOrderConfirmation() {
+  clearTimeout(completionUnlockTimer)
+  completionActionsLocked.value = props.sceneKey === 'quest.language.complete'
+  if (!completionActionsLocked.value) return
+  // A rapid second tap on Submit can land on a newly rendered exit button.
+  completionUnlockTimer = setTimeout(() => {
+    completionActionsLocked.value = false
+    nextTick(() => primaryAction.value?.focus?.({ preventScroll: true }))
+  }, 400)
+}
+
+onBeforeUnmount(() => clearTimeout(completionUnlockTimer))
 
 function resetLocalState() {
   // Progressive help always defaults to OFF (Japanese-first, P5)
@@ -88,9 +103,10 @@ function resetLocalState() {
 
 onMounted(() => {
   resetLocalState()
+  separateOrderConfirmation()
   nextTick(() => {
     if (panelRef.value) panelRef.value.scrollTop = 0
-    primaryAction.value?.focus?.({ preventScroll: true })
+    if (!completionActionsLocked.value) primaryAction.value?.focus?.({ preventScroll: true })
   })
 })
 
@@ -98,9 +114,10 @@ watch(
   () => [props.sceneKey, props.mode],
   () => {
     resetLocalState()
+    separateOrderConfirmation()
     nextTick(() => {
       if (panelRef.value) panelRef.value.scrollTop = 0
-      primaryAction.value?.focus?.({ preventScroll: true })
+      if (!completionActionsLocked.value) primaryAction.value?.focus?.({ preventScroll: true })
     })
   }
 )
@@ -405,11 +422,12 @@ function replayPrototype() {
             type="button"
             class="cq-btn-primary"
             data-action="explore"
+            :disabled="completionActionsLocked"
             @click="closePanel"
           >
             {{ completeSummary.exploreButton }}
           </button>
-          <button type="button" class="cq-btn-secondary" data-action="replay" @click="replayPrototype">
+          <button type="button" class="cq-btn-secondary" data-action="replay" :disabled="completionActionsLocked" @click="replayPrototype">
             {{ completeSummary.replayButton }}
           </button>
         </div>

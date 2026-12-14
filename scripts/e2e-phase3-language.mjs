@@ -68,7 +68,7 @@ export async function verifyLanguage(page, { openNpcPanel, readUi, logStep, resu
   const submit = page.getByTestId('jp-submit')
   const start = page.locator('[data-action=start-language]')
   const complete = page.locator('[data-scene="quest.language.complete"]')
-  const explore = page.locator('[data-action=explore]')
+  const explore = page.locator('[data-action=explore]:enabled')
   const status = value => page.locator(`[data-testid=jp-audio-status][data-status=${value}]`).waitFor()
   const position = async () => {
     const { x, y } = await readUi(page)
@@ -94,7 +94,15 @@ export async function verifyLanguage(page, { openNpcPanel, readUi, logStep, resu
   await page.locator('[data-testid=jp-input]:focus').waitFor()
   assert.equal(await input.inputValue(), wrong, 'Retry preserves the player’s original draft')
   await input.fill(variant)
+  await input.evaluate(el => {
+    // Record actions at the real UI boundary; this never modifies the game.
+    window.__cqOrderClickTrace = []
+    document.addEventListener('click', ev => {
+      window.__cqOrderClickTrace.push(ev.target.closest('[data-action]')?.dataset.action ?? '')
+    }, { capture: true })
+  })
   await submit.click({ clickCount: 2 })
+  logStep('phase3-order-double-click', { actions: await page.evaluate(() => window.__cqOrderClickTrace) })
   await complete.waitFor()
   const first = await evidence(page)
   const attempts = first.filter(e => e.ability === 'expression')
