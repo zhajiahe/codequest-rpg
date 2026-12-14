@@ -1,9 +1,15 @@
 <script setup>
-import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import LanguageOrder from './LanguageOrder.vue'
 import { playCue } from './audio'
 
 const props = defineProps({
-  mode: { type: String, default: 'dialogue' }, // dialogue | shop | choice | complete
+  mode: { type: String, default: 'dialogue' }, // dialogue | shop | choice | input | complete
+  canStartLanguage: Boolean,
+  audioText: String,
+  audioStatus: { type: String, default: 'pending' },
+  supportText: String,
+  retryDraft: String,
   sceneKey: { type: String, default: '' },
   questId: { type: String, default: '' },
   activityId: { type: String, default: '' },
@@ -63,6 +69,21 @@ const selectedItemId = ref('')
 const selectedQty = ref(1)
 const primaryAction = ref(null)
 const panelRef = ref(null)
+const completionActionsLocked = ref(false)
+let completionUnlockTimer
+
+function separateOrderConfirmation() {
+  clearTimeout(completionUnlockTimer)
+  completionActionsLocked.value = props.sceneKey === 'quest.language.complete'
+  if (!completionActionsLocked.value) return
+  // A rapid second tap on Submit can land on a newly rendered exit button.
+  completionUnlockTimer = setTimeout(() => {
+    completionActionsLocked.value = false
+    nextTick(() => primaryAction.value?.focus?.({ preventScroll: true }))
+  }, 400)
+}
+
+onBeforeUnmount(() => clearTimeout(completionUnlockTimer))
 
 function resetLocalState() {
   // Progressive help always defaults to OFF (Japanese-first, P5)
@@ -82,9 +103,10 @@ function resetLocalState() {
 
 onMounted(() => {
   resetLocalState()
+  separateOrderConfirmation()
   nextTick(() => {
     if (panelRef.value) panelRef.value.scrollTop = 0
-    primaryAction.value?.focus?.({ preventScroll: true })
+    if (!completionActionsLocked.value) primaryAction.value?.focus?.({ preventScroll: true })
   })
 })
 
@@ -92,9 +114,10 @@ watch(
   () => [props.sceneKey, props.mode],
   () => {
     resetLocalState()
+    separateOrderConfirmation()
     nextTick(() => {
       if (panelRef.value) panelRef.value.scrollTop = 0
-      primaryAction.value?.focus?.({ preventScroll: true })
+      if (!completionActionsLocked.value) primaryAction.value?.focus?.({ preventScroll: true })
     })
   }
 )
@@ -117,6 +140,7 @@ function toggleHelp(level) {
   if (nextVal) {
     rpgGuiInteraction('cq-quest-scene', 'help', {
       sceneKey: props.sceneKey,
+      activityInstanceId: props.activityInstanceId,
       level,
     })
   }
@@ -136,6 +160,11 @@ function acceptErrand() {
 function startReview() {
   playCue('confirm')
   rpgGuiInteraction('cq-quest-scene', 'start-review', {})
+}
+
+function startLanguage() {
+  playCue('confirm')
+  rpgGuiInteraction('cq-quest-scene', 'start-language', {})
 }
 
 function buySelected() {
@@ -366,6 +395,18 @@ function replayPrototype() {
         </div>
       </div>
 
+      <LanguageOrder
+        v-else-if="mode === 'input'"
+        :key="activityInstanceId"
+        :activity-instance-id="activityInstanceId"
+        :audio-text="audioText"
+        :audio-status="audioStatus"
+        :support-text="supportText"
+        :initial-draft="retryDraft"
+        :close-label="actionLabels.close"
+        @close="closePanel"
+      />
+
       <!-- Complete Mode -->
       <div v-else-if="mode === 'complete' && completeSummary" class="cq-complete-section">
         <p class="cq-complete-body">{{ completeSummary.body }}</p>
@@ -381,11 +422,12 @@ function replayPrototype() {
             type="button"
             class="cq-btn-primary"
             data-action="explore"
+            :disabled="completionActionsLocked"
             @click="closePanel"
           >
             {{ completeSummary.exploreButton }}
           </button>
-          <button type="button" class="cq-btn-secondary" data-action="replay" @click="replayPrototype">
+          <button type="button" class="cq-btn-secondary" data-action="replay" :disabled="completionActionsLocked" @click="replayPrototype">
             {{ completeSummary.replayButton }}
           </button>
         </div>
@@ -412,6 +454,15 @@ function replayPrototype() {
           @click="startReview"
         >
           {{ actionLabels.startReview }}
+        </button>
+        <button
+          v-if="canStartLanguage"
+          type="button"
+          class="cq-btn-primary"
+          data-action="start-language"
+          @click="startLanguage"
+        >
+          听取新委托
         </button>
         <button
           :ref="actionType !== 'accept-errand' && actionType !== 'start-review' ? (el) => (primaryAction = el) : undefined"
@@ -442,6 +493,9 @@ function replayPrototype() {
 .cq-sakura-panel {
   width: min(640px, 96vw);
   max-height: 90vh;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
   overflow-y: auto;
   background: #1b1d2e;
   border: 3px solid #f2a7b8;
@@ -493,7 +547,7 @@ h1 {
   color: #a9b1cc;
 }
 .cq-help-toggle {
-  min-height: 32px;
+  min-height: 44px;
   padding: 4px 10px;
   border-radius: 6px;
   border: 1px solid #4a5074;
@@ -673,5 +727,12 @@ h1 {
   border: 2px solid #49507a;
   background: #262a44;
   color: #e6e8f2;
+}
+@media (max-width: 480px), (max-height: 500px) {
+  .cq-sakura-overlay { padding: 4px; }
+  .cq-sakura-panel { padding: 10px; max-height: 96dvh; }
+  .cq-help-bar { padding: 6px; }
+  .cq-help-caption { flex-basis: 100%; }
+  .cq-help-toggle { flex: 1; padding: 4px; }
 }
 </style>

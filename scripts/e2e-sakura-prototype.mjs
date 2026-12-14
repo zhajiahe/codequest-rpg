@@ -669,6 +669,10 @@ try {
   if (!ui.objectives.every((o) => o.done)) {
     throw new Error(`Expected all objectives done, got: ${JSON.stringify(ui.objectives)}`)
   }
+  if (process.argv.includes('--phase3')) {
+    const { verifyLanguage } = await import('./e2e-phase3-language.mjs')
+    await verifyLanguage(page, { openNpcPanel, readUi, logStep, resultsDir })
+  }
   await page.close()
 
   // ===== Part B: Mobile Touch Viewport Verification (390×844, hasTouch: true) =====

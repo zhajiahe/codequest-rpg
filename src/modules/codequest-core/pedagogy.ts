@@ -31,6 +31,9 @@ export type LearningEvidenceDraft = {
   outcome: 'correct' | 'incorrect' | 'exposure'
   timestamp: string
   detail?: string
+  rawInput?: string
+  normalizedInput?: string
+  audioStatus?: 'played' | 'fallback'
 }
 
 export type ActivityGradingResult = {

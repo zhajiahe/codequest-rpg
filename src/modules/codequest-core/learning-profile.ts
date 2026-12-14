@@ -144,6 +144,9 @@ export function applyEvidenceToProfile(
     helpUsed: [...draft.helpUsed],
     outcome: draft.outcome,
     timestamp: draft.timestamp,
+    ...(draft.rawInput !== undefined ? { rawInput: draft.rawInput } : {}),
+    ...(draft.normalizedInput !== undefined ? { normalizedInput: draft.normalizedInput } : {}),
+    ...(draft.audioStatus ? { audioStatus: draft.audioStatus } : {}),
     ...(draft.detail !== undefined ? { detail: draft.detail } : {}),
     ...(migratedFromVersion !== undefined ? { migratedFromVersion } : {}),
   }
@@ -466,6 +469,10 @@ export function summarizeLearningProfileForPack(
     (rec) => rec.packId === pack.id || packKpIds.has(rec.id)
   )
   const packEvidence = profile.evidenceLog.filter((e) => e.packId === pack.id)
+  // One order submission can demonstrate multiple abilities, but it is one attempt.
+  const correctAttempts = (kind: 'independent_correct' | 'assisted_correct') =>
+    new Set(packEvidence.filter((e) => e.evidenceKind === kind)
+      .map((e) => e.audioStatus ? e.activityInstanceId : e.evidenceId)).size
   const helpMap = profile.helpOpenedByPack[pack.id] ?? {}
   const helpToggleCount = Object.values(helpMap).reduce(
     (sum, lvls) => sum + lvls.length,
@@ -476,12 +483,8 @@ export function summarizeLearningProfileForPack(
     knowledgePointsSeenCount: seenKps.length,
     knowledgePointsTotal: pack.knowledgePoints.filter((k) => k.status !== 'retired').length,
     totalEvidenceCount: packEvidence.length,
-    independentCorrectCount: packEvidence.filter(
-      (e) => e.evidenceKind === 'independent_correct'
-    ).length,
-    assistedCorrectCount: packEvidence.filter(
-      (e) => e.evidenceKind === 'assisted_correct'
-    ).length,
+    independentCorrectCount: correctAttempts('independent_correct'),
+    assistedCorrectCount: correctAttempts('assisted_correct'),
     spacedRecallCount: packEvidence.filter(
       (e) => e.evidenceKind === 'spaced_recall'
     ).length,
