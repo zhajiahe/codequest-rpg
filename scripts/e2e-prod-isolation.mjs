@@ -31,9 +31,24 @@ if (!fs.existsSync(distAssetsDir)) {
   process.exit(1)
 }
 const forbiddenTokens = ['smoke-unlock', '__cqUnlockLessons', 'unlockCave']
+// Candidate lessons are reviewed outside the shipped runtime. Check the real bundle,
+// not just the directory layout: accidental imports must not make them playable.
+const candidateDir = path.join(root, 'content-updates', 'jp-sakura-village')
+const candidateActivityIds = fs.readdirSync(candidateDir)
+  .filter(file => file.endsWith('.json'))
+  .flatMap(file => JSON.parse(fs.readFileSync(path.join(candidateDir, file), 'utf8')).add.activities.map(item => item.id))
+for (const id of candidateActivityIds) {
+  if (typeof id !== 'string' || !id.startsWith('act.')) throw new Error('Invalid candidate activity ID')
+}
+
 for (const file of fs.readdirSync(distAssetsDir)) {
   if (!file.endsWith('.js')) continue
   const content = fs.readFileSync(path.join(distAssetsDir, file), 'utf8')
+  for (const id of candidateActivityIds) {
+    if (content.includes(id)) {
+      throw new Error(`Production bundle ${file} leaked draft activity "${id}"`)
+    }
+  }
   for (const token of forbiddenTokens) {
     if (content.includes(token)) {
       console.error(`FAIL: production bundle ${file} leaked debug token "${token}"`)
@@ -41,7 +56,7 @@ for (const file of fs.readdirSync(distAssetsDir)) {
     }
   }
 }
-console.log('[e2e:prod-isolation] dist/assets static scan passed')
+console.log('[e2e:prod-isolation] dist/assets static scan passed; candidate activity IDs absent')
 
 // 2. Runtime browser verification against `vite preview`
 const browser = await chromium.launch({
