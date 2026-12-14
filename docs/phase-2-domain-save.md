@@ -18,7 +18,7 @@
    - `validatePrerequisiteGraph` 自动拒绝自依赖、悬空前置、循环依赖与不可达节点；Zod `.superRefine` 拒绝重复 ID、非 Semver 版本、已退役 ID 重用与错误算术不变量。
 2. **纯教学判分引擎**（[src/modules/codequest-core/pedagogy.ts](../src/modules/codequest-core/pedagogy.ts)）：
    - **零游戏状态/地图/奖励/RPGJS 依赖**。
-   - `gradeChoiceActivity` / `gradeShopActivity` 忽略任何客户端伪造字段，按已审核规则判分并输出区分 `exposure` / `assisted_correct` / `independent_correct` / `incorrect` / `spaced_recall` 的 `LearningEvidenceDraft`（带确定性 `dedupeKey`）。
+   - `gradeChoiceActivity` / `gradeShopActivity` 忽略任何客户端伪造字段，按已审核规则判分并输出区分 `exposure` / `assisted_correct` / `independent_correct` / `incorrect` 的 `LearningEvidenceDraft`（带确定性 `dedupeKey`）。
 3. **独立学习档案与持久化**（[src/modules/codequest-core/learning-profile.ts](../src/modules/codequest-core/learning-profile.ts)）：
    - 使用独立存储键 `codequest-learning-profile`（`LearningProfileStore`，`schemaVersion: 1`），按知识点、能力维度（`vocab / grammar / reading / listening / expression / pragmatics`）与证据日志持久化。
    - **单次答对不会自动标为掌握**（P3）；开始新游戏或重玩仅重置游戏进度，**不清空学习历史**（M2）。
@@ -26,7 +26,7 @@
 4. **纯游戏规则层**（[src/modules/codequest-core/situational-rules.ts](../src/modules/codequest-core/situational-rules.ts)）：
    - 仅保留 v2 `GameProgressState`（不再内嵌学习记录）。
    - 通过递增 `activityInstanceId` 发行与 `consumedActivityInstanceIds` 防重放，拒绝过期/重复提交与未授权动作。
-   - 通过 `claimedRewardIds` 保证一次性奖励幂等；`review` 任务（如健司爷爷处的 `quest.sakura.village-review`）复用既有活动 `act.sakura.change-check`（E1），完成后累计 `spaced_recall` 证据但不回滚主线剧情、不重复发 `さくらもち`。
+   - 通过 `claimedRewardIds` 保证一次性奖励幂等；`review` 任务（如健司爷爷处的 `quest.sakura.village-review`）复用既有活动 `act.sakura.change-check`（E1），完成后记录普通练习证据（无提示答对为 `independent_correct`），不因回访自动计为间隔复习，也不回滚主线或重复发 `さくらもち`。保留已有 `spaced_recall` 格式的存档读取兼容；新的间隔证据待阶段 5 验证时间条件后再写入。
 
 ---
 
@@ -61,7 +61,7 @@
 | `npm run smoke:boot` / `smoke:hud` / `smoke:legacy-map` / `smoke:agentic` | 原两包启动、HUD、旧图迁移冒烟 | PASS |
 | `npm run e2e:go-basics` & `npm run e2e:agentic` | 原两包真实玩家全路径 E2E | PASS |
 | `npm run e2e:sakura` | 樱花村桌面 31 步 + 移动端 `390×844` 触屏真实路径 E2E | PASS |
-| `npm run e2e:phase2` | 浏览器真实路径：v1 夹具迁移、健司回访复习（`spaced_recall` 不回滚剧情）、新游戏保留学习档案、未来版本与坏档原样保留 | PASS |
+| `npm run e2e:phase2` | 浏览器真实路径：v1 夹具迁移、健司回访复习（练习证据不回滚剧情）、新游戏保留学习档案、未来版本与坏档原样保留 | PASS |
 | `npm run e2e:prod-isolation` | 生产构建 `dist/` 静态扫描与运行时调试隔离 | PASS |
 
 ---

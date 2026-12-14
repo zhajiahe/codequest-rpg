@@ -131,7 +131,7 @@ test('E1 static boundary: pedagogy and learning-profile have zero imports from g
   }
 })
 
-test('E1/E2/M2: same activity reused across two quests; review adds spaced_recall without rolling back story; new game preserves learning profile', () => {
+test('E1/E2/M2: same activity reused across two quests; immediate review adds independent practice without rolling back story; new game preserves learning profile', () => {
   const pack = validateSituationalPack(jpSakuraVillagePackRaw)
   const { state: afterMain, profile: profileAfterMain } = completeMainQuest(pack)
 
@@ -158,16 +158,11 @@ test('E1/E2/M2: same activity reused across two quests; review adds spaced_recal
       npcId: 'npc-sakura-kenji',
     })
     state = issued.state
-    const hasPrior = profile.evidenceLog.some(
-      (e) => e.activityId === act.id && e.outcome === 'correct'
-    )
     const grading = gradeChoiceActivity(pack, act, {
       questId: reviewQuest.id,
       activityInstanceId: issued.activityInstanceId,
       choiceId: act.correctChoiceId,
-      context: 'review',
-      hasPriorEvidence: hasPrior,
-      timestamp: '2026-12-10T09:00:00.000Z',
+      timestamp: '2026-12-10T08:06:01.000Z',
     })
     for (const d of grading.evidenceDrafts) {
       profile = applyEvidenceToProfile(profile, d).profile
@@ -184,10 +179,11 @@ test('E1/E2/M2: same activity reused across two quests; review adds spaced_recal
   assert.equal(state.errand.rewardItemId, 'item.sakura_mochi')
   assert.deepEqual(state.claimedRewardIds, ['item.sakura_mochi'])
 
-  // Learning profile distinguishes spaced_recall on reused activity & single answer never marks mastered
-  const spaced = profile.evidenceLog.filter((e) => e.evidenceKind === 'spaced_recall')
-  assert.equal(spaced.length, 1)
-  assert.equal(spaced[0].activityId, 'act.sakura.change-check')
+  // A correct replay updates practice evidence without claiming elapsed spacing.
+  const reviewEvidence = profile.evidenceLog.slice(profileAfterMain.evidenceLog.length)
+  const changeReview = reviewEvidence.find((e) => e.activityId === 'act.sakura.change-check')
+  assert.equal(changeReview?.evidenceKind, 'independent_correct')
+  assert.equal(reviewEvidence.some((e) => e.evidenceKind === 'spaced_recall'), false)
 
   // Simulate New Game: game state resets, learning profile persists in LearningProfileStore
   const { storage } = makeMockStorage()

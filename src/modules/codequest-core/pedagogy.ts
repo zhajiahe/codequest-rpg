@@ -67,8 +67,6 @@ export function gradeChoiceActivity(
     activityInstanceId: string
     choiceId: string
     helpUsed?: readonly string[]
-    context?: 'main' | 'side' | 'review'
-    hasPriorEvidence?: boolean
     timestamp?: string
   }
 ): ActivityGradingResult {
@@ -122,8 +120,6 @@ export function gradeChoiceActivity(
     evidenceKind = 'incorrect'
   } else if (helpUsed.length > 0) {
     evidenceKind = 'assisted_correct'
-  } else if (submission.context === 'review' && submission.hasPriorEvidence) {
-    evidenceKind = 'spaced_recall'
   } else {
     evidenceKind = 'independent_correct'
   }
