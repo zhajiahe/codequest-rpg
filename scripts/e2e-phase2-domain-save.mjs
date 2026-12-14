@@ -5,7 +5,7 @@
  *   1. Committed Phase 1 v1 save migration (`codequest-prototype-save-jp-sakura-village` ->
  *      `codequest-save-jp-sakura-village` + `codequest-learning-profile`) and Continue restore.
  *   2. Main quest completion -> Kenji revisit -> Review quest (`quest.sakura.village-review`)
- *      reusing `act.sakura.change-check` + `act.sakura.direction-review` -> appends `spaced_recall`
+ *      reusing `act.sakura.change-check` + `act.sakura.direction-review` -> records independent practice, not spaced recall
  *      evidence without rolling back main story or duplicating `item.sakura_mochi`.
  *   3. New Game resets game progress (`0円`, empty bag) while `codequest-learning-profile`
  *      retains all historical evidence & KPs.
@@ -448,8 +448,14 @@ try {
   if (postReviewCheck.learning.evidenceLog.length <= evidenceBeforeReview) {
     throw new Error('Review quest did not append new learning evidence')
   }
-  if (!postReviewCheck.learning.evidenceLog.some((e) => e.evidenceKind === 'spaced_recall')) {
-    throw new Error('Expected spaced_recall evidence from reused review activity')
+  const reviewEvidence = postReviewCheck.learning.evidenceLog.slice(evidenceBeforeReview)
+  if (!reviewEvidence.some((e) =>
+    e.activityId === 'act.sakura.change-check' && e.evidenceKind === 'independent_correct'
+  )) {
+    throw new Error('Expected new independent practice evidence from the reused review activity')
+  }
+  if (reviewEvidence.some((e) => e.evidenceKind === 'spaced_recall')) {
+    throw new Error('An immediate review must not count as spaced recall')
   }
   if (
     !postReviewCheck.game.errand.completed ||
@@ -531,7 +537,7 @@ try {
   }
   logStep('future-and-corrupted-save-preservation-verified')
 
-  console.log('PASS: Phase 2 Core Domain & Save real-path E2E (v1 migration, review spaced_recall, new-game preservation, future/corrupted guard)')
+  console.log('PASS: Phase 2 Core Domain & Save real-path E2E (v1 migration, review practice evidence, new-game preservation, future/corrupted guard)')
   await browser.close()
   clearTimeout(watchdog)
   process.exit(0)

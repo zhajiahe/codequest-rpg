@@ -639,9 +639,6 @@ export async function openSituationalNpc(
       }
 
       let currentProfile = getOrLoadLearningProfile(pack)
-      const hasPriorEvidence = currentProfile.evidenceLog.some(
-        (e) => e.activityId === activity.id && e.outcome === 'correct'
-      )
       const mergedHelp = [
         ...new Set([...(data?.helpUsed ?? []), ...active.openedHelp]),
       ]
@@ -650,8 +647,6 @@ export async function openSituationalNpc(
         activityInstanceId: pending.activityInstanceId,
         choiceId: String(data?.choiceId || ''),
         helpUsed: mergedHelp,
-        context: quest.kind,
-        hasPriorEvidence,
       })
 
       if (grading.invalid) return
