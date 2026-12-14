@@ -1,0 +1,160 @@
+{
+  "fromVersion": "2.3.0",
+  "toVersion": "2.4.0",
+  "goal": "N3 体验：根据雨天通知改变祭典路牌。",
+  "author": "AI draft",
+  "source": {
+    "kind": "original",
+    "references": [
+      "LICENSE",
+      "packages/content/packs/jp-sakura-village/pack.json",
+      "packages/content/packs/jp-sakura-village/manifest.json"
+    ],
+    "license": "MIT (repository LICENSE; independent rights review pending)"
+  },
+  "reviews": {
+    "language": {
+      "status": "pending"
+    },
+    "rights": {
+      "status": "pending"
+    },
+    "playtest": {
+      "status": "pending"
+    }
+  },
+  "add": {
+    "knowledgePoints": [
+      {
+        "id": "jp.n3.grammar.baai",
+        "category": "grammar",
+        "level": "N3",
+        "label": "〜場合（根据情况调整）",
+        "summaryZh": "结合最新情况，判断原定安排是否仍然有效。",
+        "prerequisites": [
+          "jp.n4.grammar.te-oku"
+        ],
+        "revision": 1,
+        "status": "active",
+        "auditNote": "Original AI draft. Independent Japanese, rights and playtest reviews pending."
+      }
+    ],
+    "activities": [
+      {
+        "id": "act.sakura.rain-plan",
+        "kind": "contextual-choice",
+        "ability": "reading",
+        "revision": 1,
+        "knowledgePointIds": [
+          "jp.n3.grammar.baai"
+        ],
+        "lines": [
+          {
+            "id": "line.rain-plan.ask",
+            "speaker": "けんじ",
+            "jp": "今朝の案内には「雨の場合は広場から公民館に会場を移します」とあります。さっきから雨が降っています。今から来る人にはどう案内しましょうか。",
+            "kana": "けさのあんないには「あめのばあいはひろばからこうみんかんにかいじょうをうつします」とあります。さっきからあめがふっています。いまからくるひとにはどうあんないしましょうか。",
+            "translation": "今早的通知写着：“若下雨，活动场地从广场移到社区会馆。”刚才开始一直在下雨。接下来来的客人该怎么指路呢？",
+            "grammar": "「場合」前面说明触发变更的条件。",
+            "vocab": [
+              {
+                "term": "会場",
+                "reading": "かいじょう",
+                "meaning": "活动场地"
+              }
+            ],
+            "knowledgePointIds": [
+              "jp.n3.grammar.baai"
+            ],
+            "auditNote": "Original AI draft. Independent Japanese, rights and playtest reviews pending."
+          }
+        ],
+        "choices": [
+          {
+            "id": "rain-square",
+            "labelJp": "会場は広場です",
+            "reading": "かいじょうはひろばです"
+          },
+          {
+            "id": "rain-hall",
+            "labelJp": "会場は公民館です",
+            "reading": "かいじょうはこうみんかんです"
+          },
+          {
+            "id": "rain-cancel",
+            "labelJp": "本日の祭りは中止です",
+            "reading": "ほんじつのまつりはちゅうしです"
+          }
+        ],
+        "correctChoiceId": "rain-hall",
+        "wrongFeedback": {
+          "id": "line.rain-plan.retry",
+          "speaker": "けんじ",
+          "jp": "雨はまだやんでいません。もう一度、案内を見てください。",
+          "kana": "あめはまだやんでいません。もういちど、あんないをみてください。",
+          "translation": "雨还没停。请再看看通知。",
+          "grammar": "注意「から」和「に」各自标记哪个地点。",
+          "vocab": [
+            {
+              "term": "やむ",
+              "reading": "やむ",
+              "meaning": "（雨）停"
+            }
+          ],
+          "knowledgePointIds": [
+            "jp.n3.grammar.baai"
+          ],
+          "auditNote": "Original AI draft. Independent Japanese, rights and playtest reviews pending."
+        },
+        "correctFeedback": [
+          {
+            "id": "line.rain-plan.ok",
+            "speaker": "けんじ",
+            "jp": "公民館への矢印も描いておきますね。",
+            "kana": "こうみんかんへのやじるしもかいておきますね。",
+            "translation": "我也把指向社区会馆的箭头画上。",
+            "grammar": "「への」连接方向和箭头。",
+            "vocab": [
+              {
+                "term": "矢印",
+                "reading": "やじるし",
+                "meaning": "箭头"
+              }
+            ],
+            "knowledgePointIds": [
+              "jp.n3.grammar.baai"
+            ],
+            "auditNote": "Original AI draft. Independent Japanese, rights and playtest reviews pending."
+          }
+        ],
+        "status": "active"
+      }
+    ],
+    "quests": [
+      {
+        "id": "quest.sakura.rain-plan",
+        "order": 41,
+        "title": "N3 体验 · 被雨打湿的路牌",
+        "kind": "side",
+        "prerequisites": [
+          "quest.sakura.festival-prep"
+        ],
+        "npcIds": [
+          "npc-sakura-kenji"
+        ],
+        "triggerNpcId": "npc-sakura-kenji",
+        "activityIds": [
+          "act.sakura.rain-plan"
+        ],
+        "repeatable": false,
+        "steps": [
+          {
+            "id": "step.rain-plan.decide",
+            "order": 0,
+            "objectiveText": "为迟到的客人重写祭典路牌"
+          }
+        ]
+      }
+    ]
+  }
+}

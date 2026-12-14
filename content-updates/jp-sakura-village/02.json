@@ -1,0 +1,286 @@
+{
+  "fromVersion": "2.4.0",
+  "toVersion": "2.5.0",
+  "goal": "N2、N1 体验：准确传达限领规则，忠实转述村民来信。",
+  "author": "AI draft",
+  "source": {
+    "kind": "original",
+    "references": [
+      "LICENSE",
+      "packages/content/packs/jp-sakura-village/pack.json",
+      "packages/content/packs/jp-sakura-village/manifest.json"
+    ],
+    "license": "MIT (repository LICENSE; independent rights review pending)"
+  },
+  "reviews": {
+    "language": {
+      "status": "pending"
+    },
+    "rights": {
+      "status": "pending"
+    },
+    "playtest": {
+      "status": "pending"
+    }
+  },
+  "add": {
+    "knowledgePoints": [
+      {
+        "id": "jp.n2.grammar.nikagiri",
+        "category": "grammar",
+        "level": "N2",
+        "label": "〜に限り（适用范围）",
+        "summaryZh": "区分一般规则和例外，同时保留领取资格和每人限额。",
+        "prerequisites": [
+          "jp.n3.grammar.baai"
+        ],
+        "revision": 1,
+        "status": "active",
+        "auditNote": "Original AI draft. Independent Japanese, rights and playtest reviews pending."
+      },
+      {
+        "id": "jp.n1.pragmatics.qualified-critique",
+        "category": "pragmatics",
+        "level": "N1",
+        "label": "让步与保留意见",
+        "summaryZh": "在转述中保留发言者肯定的部分和质疑的对象，不擅自推导出反对立场。",
+        "prerequisites": [
+          "jp.n2.grammar.nikagiri"
+        ],
+        "revision": 1,
+        "status": "active",
+        "auditNote": "Original AI draft. Independent Japanese, rights and playtest reviews pending."
+      }
+    ],
+    "activities": [
+      {
+        "id": "act.sakura.ticket-rule",
+        "kind": "contextual-choice",
+        "ability": "reading",
+        "revision": 1,
+        "knowledgePointIds": [
+          "jp.n2.grammar.nikagiri"
+        ],
+        "lines": [
+          {
+            "id": "line.ticket-rule.ask",
+            "speaker": "けんじ",
+            "jp": "普段は券の色を問わず、お茶をお渡ししています。残り一箱となったため、これからは青い券をお持ちの方に限り、お一人様一本までとします。窓口にはどの札を出しましょうか。",
+            "kana": "ふだんはけんのいろをとわず、おちゃをおわたししています。のこりひとはことなったため、これからはあおいけんをおもちのかたにかぎり、おひとりさまいっぽんまでとします。まどぐちにはどのふだをだしましょうか。",
+            "translation": "平时不分票色都能领茶。现在只剩一箱，接下来限持蓝票者领取，每人最多一瓶。窗口该挂哪块牌子呢？",
+            "grammar": "「を問わず」表示不作区分，「に限り」划定适用对象。",
+            "vocab": [
+              {
+                "term": "窓口",
+                "reading": "まどぐち",
+                "meaning": "窗口"
+              }
+            ],
+            "knowledgePointIds": [
+              "jp.n2.grammar.nikagiri"
+            ],
+            "auditNote": "Original AI draft. Independent Japanese, rights and playtest reviews pending."
+          }
+        ],
+        "choices": [
+          {
+            "id": "ticket-blue",
+            "labelJp": "青い券のみ・一人一本まで",
+            "reading": "あおいけんのみ・ひとりいっぽんまで"
+          },
+          {
+            "id": "ticket-each",
+            "labelJp": "青い券のみ・一枚につき一本",
+            "reading": "あおいけんのみ・いちまいにつきいっぽん"
+          },
+          {
+            "id": "ticket-all",
+            "labelJp": "全色の券・一人一本まで",
+            "reading": "ぜんしょくのけん・ひとりいっぽんまで"
+          }
+        ],
+        "correctChoiceId": "ticket-blue",
+        "wrongFeedback": {
+          "id": "line.ticket-rule.retry",
+          "speaker": "けんじ",
+          "jp": "券の条件と本数の上限を両方確かめてください。",
+          "kana": "けんのじょうけんとほんすうのじょうげんをりょうほうたしかめてください。",
+          "translation": "请把票的条件和瓶数上限都核对一下。",
+          "grammar": "「両方」指两项都要核对。",
+          "vocab": [
+            {
+              "term": "上限",
+              "reading": "じょうげん",
+              "meaning": "上限"
+            }
+          ],
+          "knowledgePointIds": [
+            "jp.n2.grammar.nikagiri"
+          ],
+          "auditNote": "Original AI draft. Independent Japanese, rights and playtest reviews pending."
+        },
+        "correctFeedback": [
+          {
+            "id": "line.ticket-rule.ok",
+            "speaker": "けんじ",
+            "jp": "青い券を二枚持っていても、一本までですね。",
+            "kana": "あおいけんをにまいもっていても、いっぽんまでですね。",
+            "translation": "即便有两张蓝票，也只能领一瓶呢。",
+            "grammar": "「ても」引出不改变结果的情况。",
+            "vocab": [
+              {
+                "term": "二枚",
+                "reading": "にまい",
+                "meaning": "两张"
+              }
+            ],
+            "knowledgePointIds": [
+              "jp.n2.grammar.nikagiri"
+            ],
+            "auditNote": "Original AI draft. Independent Japanese, rights and playtest reviews pending."
+          }
+        ],
+        "status": "active"
+      },
+      {
+        "id": "act.sakura.village-report",
+        "kind": "contextual-choice",
+        "ability": "reading",
+        "revision": 1,
+        "knowledgePointIds": [
+          "jp.n1.pragmatics.qualified-critique"
+        ],
+        "lines": [
+          {
+            "id": "line.village-report.ask",
+            "speaker": "けんじ",
+            "jp": "村報にこんな手紙が届きました。「会場を移した判断は評価したい。ただ、苦情がなかったのをもって周知が行き届いたとするのは、いささか早計ではないか。そもそも会場にたどり着けなかった人の声は、受付には届きようがない。」どんな見出しにしましょうか。",
+            "kana": "そんぽうにこんなてがみがとどきました。「かいじょうをうつしたはんだんはひょうかしたい。ただ、くじょうがなかったのをもってしゅうちがいきとどいたとするのは、いささかそうけいではないか。そもそもかいじょうにたどりつけなかったひとのこえは、うけつけにはとどきようがない。」どんなみだしにしましょうか。",
+            "translation": "村报收到一封信：“我赞赏转移场地的决定。但只因没有投诉就断定通知到位，是否有些草率？连会场都没找到的人，意见又怎么传到接待处呢？”标题怎么写好呢？",
+            "grammar": "「のをもって」引出判断依据；反问表达对推断的保留。",
+            "vocab": [
+              {
+                "term": "早計",
+                "reading": "そうけい",
+                "meaning": "判断过早"
+              }
+            ],
+            "knowledgePointIds": [
+              "jp.n1.pragmatics.qualified-critique"
+            ],
+            "auditNote": "Original AI draft. Independent Japanese, rights and playtest reviews pending."
+          }
+        ],
+        "choices": [
+          {
+            "id": "report-oppose",
+            "labelJp": "移転は失策、周知も不十分",
+            "reading": "いてんはしっさく、しゅうちもふじゅうぶん"
+          },
+          {
+            "id": "report-endorse",
+            "labelJp": "移転は妥当、周知の徹底も確認",
+            "reading": "いてんはだとう、しゅうちのてっていもかくにん"
+          },
+          {
+            "id": "report-revise",
+            "labelJp": "移転は妥当、周知の成否は即断できず",
+            "reading": "いてんはだとう、しゅうちのせいひはそくだんできず"
+          }
+        ],
+        "correctChoiceId": "report-revise",
+        "wrongFeedback": {
+          "id": "line.village-report.retry",
+          "speaker": "けんじ",
+          "jp": "筆者は何を評価し、何に疑問を呈していますか。",
+          "kana": "ひっしゃはなにをひょうかし、なににぎもんをていしていますか。",
+          "translation": "写信人肯定什么，又对什么提出疑问？",
+          "grammar": "注意「ただ」前后谈论的对象有没有变化。",
+          "vocab": [
+            {
+              "term": "疑問を呈する",
+              "reading": "ぎもんをていする",
+              "meaning": "提出疑问"
+            }
+          ],
+          "knowledgePointIds": [
+            "jp.n1.pragmatics.qualified-critique"
+          ],
+          "auditNote": "Original AI draft. Independent Japanese, rights and playtest reviews pending."
+        },
+        "correctFeedback": [
+          {
+            "id": "line.village-report.ok",
+            "speaker": "けんじ",
+            "jp": "これなら、移転そのものへの反対だと誤解されずに済みますね。",
+            "kana": "これなら、いてんそのものへのはんたいだとごかいされずにすみますね。",
+            "translation": "这样就不会被误解为反对搬迁本身了。",
+            "grammar": "「ずに済む」表示得以避免某种结果。",
+            "vocab": [
+              {
+                "term": "移転",
+                "reading": "いてん",
+                "meaning": "迁移"
+              }
+            ],
+            "knowledgePointIds": [
+              "jp.n1.pragmatics.qualified-critique"
+            ],
+            "auditNote": "Original AI draft. Independent Japanese, rights and playtest reviews pending."
+          }
+        ],
+        "status": "active"
+      }
+    ],
+    "quests": [
+      {
+        "id": "quest.sakura.ticket-rule",
+        "order": 42,
+        "title": "N2 体验 · 最后一箱茶",
+        "kind": "side",
+        "prerequisites": [
+          "quest.sakura.rain-plan"
+        ],
+        "npcIds": [
+          "npc-sakura-kenji"
+        ],
+        "triggerNpcId": "npc-sakura-kenji",
+        "activityIds": [
+          "act.sakura.ticket-rule"
+        ],
+        "repeatable": false,
+        "steps": [
+          {
+            "id": "step.ticket-rule.decide",
+            "order": 0,
+            "objectiveText": "按临时规定给领茶窗口换牌子"
+          }
+        ]
+      },
+      {
+        "id": "quest.sakura.village-report",
+        "order": 43,
+        "title": "N1 体验 · 村报截稿前",
+        "kind": "side",
+        "prerequisites": [
+          "quest.sakura.ticket-rule"
+        ],
+        "npcIds": [
+          "npc-sakura-kenji"
+        ],
+        "triggerNpcId": "npc-sakura-kenji",
+        "activityIds": [
+          "act.sakura.village-report"
+        ],
+        "repeatable": false,
+        "steps": [
+          {
+            "id": "step.village-report.decide",
+            "order": 0,
+            "objectiveText": "替健司选一句忠实转述村民来信的标题"
+          }
+        ]
+      }
+    ]
+  }
+}

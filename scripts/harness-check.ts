@@ -54,7 +54,8 @@ if (!fs.existsSync(packPath)) {
 
 let pack: AnyContentPack
 try {
-  pack = validateAnyPack(JSON.parse(fs.readFileSync(packPath, 'utf8')))
+  const input = process.argv[3] === "--candidate-stdin" ? 0 : packPath
+  pack = validateAnyPack(JSON.parse(fs.readFileSync(input, 'utf8')))
   ok(`schema: ${pack.id}@${pack.version} (${pack.topic})`)
   if (isSituationalPack(pack)) {
     ok(
