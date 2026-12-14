@@ -5,8 +5,8 @@ import {
   SITUATIONAL_STATE_VAR,
   buildSituationalObjectives,
   buildSituationalStatusBadges,
-  createInitialSituationalState,
-  deserializeSituationalState,
+  createInitialGameState,
+  deserializeGameState,
 } from './situational-rules'
 
 /** Matches provideClientGlobalConfig keyboardControls.action (Space + Enter). */
@@ -201,8 +201,8 @@ export function buildObjectives(player: RpgPlayer): HudObjective[] {
   const anyPack = getAnyPack()
   if (isSituationalPack(anyPack)) {
     const state =
-      deserializeSituationalState(anyPack, player.getVariable(SITUATIONAL_STATE_VAR)) ??
-      createInitialSituationalState(anyPack)
+      deserializeGameState(anyPack, player.getVariable(SITUATIONAL_STATE_VAR)) ??
+      createInitialGameState(anyPack)
     return buildSituationalObjectives(anyPack, state)
   }
   const pack = getPack()
@@ -239,8 +239,8 @@ function readTelemetry(player: RpgPlayer): HudTelemetry {
   const mapId = String(player.getCurrentMap?.()?.id ?? '').replace(/^map-/, '')
   let tier = ''
   if (isSituationalPack(pack)) {
-    const state = deserializeSituationalState(pack, player.getVariable(SITUATIONAL_STATE_VAR))
-    tier = state?.game.stage ?? 'arrived'
+    const state = deserializeGameState(pack, player.getVariable(SITUATIONAL_STATE_VAR))
+    tier = state?.errand.stage ?? 'arrived'
   } else {
     tier = String(player.getVariable(pack.engineFlags.difficulty) ?? '')
   }
@@ -260,8 +260,8 @@ export function buildHudData(player: RpgPlayer): HudData {
   const statusBadges = isSituationalPack(pack)
     ? buildSituationalStatusBadges(
         pack,
-        deserializeSituationalState(pack, player.getVariable(SITUATIONAL_STATE_VAR)) ??
-          createInitialSituationalState(pack)
+        deserializeGameState(pack, player.getVariable(SITUATIONAL_STATE_VAR)) ??
+          createInitialGameState(pack)
       )
     : []
   return {

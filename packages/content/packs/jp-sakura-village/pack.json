@@ -1,14 +1,14 @@
 {
-  "packKind": "situational-prototype",
+  "packKind": "japanese-rpg",
   "id": "jp-sakura-village",
-  "topic": "日语 N5 原型 · 初到樱花村",
-  "version": "1.0.0",
+  "topic": "日语 N5 冒险 · 初到樱花村",
+  "version": "2.0.0",
   "targetAudience": "已掌握五十音、正在学习 N5 基础表达的中文母语玩家",
   "learningGoals": [
     "结合村口告示与村民对话中的方位、物品和单价信息完成跑腿任务",
     "区分常见物品词（りんご・みかん・おにぎり）与通用量词（ひとつ〜よっつ）",
     "理解日语基础请求表达（〜を 〜つ かってきて ください）与价格找零（〜えん・おつり）",
-    "在买错物品或数量时根据村民的日语提示完成退换与恢复"
+    "在买错物品或数量时根据村民的日语提示完成退换与恢复，并通过回访复习巩固能力"
   ],
   "maps": [
     {
@@ -26,14 +26,20 @@
     "graphic": "hero"
   },
   "save": {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "legacyMapIds": [],
-    "isPrototype": true,
-    "storageKeyPrefix": "codequest-prototype-save-"
+    "legacyStorageKeys": ["codequest-prototype-save-jp-sakura-village"],
+    "isPrototype": false,
+    "storageKeyPrefix": "codequest-save-"
   },
   "world": {
     "homeSettlementId": "sakura-village",
     "districtId": "district-jp-sakura-village"
+  },
+  "contentAudit": {
+    "reviewer": "codequest-n5-curriculum-review",
+    "reviewedAt": "2026-12-10",
+    "licenseNote": "Original Japanese N5 pedagogical dialogue authored for CodeQuest RPG; reuses Pipoya BaseChip visual assets documented in docs/assets-licenses.md."
   },
   "knowledgePoints": [
     {
@@ -41,70 +47,100 @@
       "category": "vocab",
       "level": "N5",
       "label": "りんご（苹果）",
-      "summaryZh": "表示“苹果”，日常购物高频名词。"
+      "summaryZh": "表示“苹果”，日常购物高频名词。",
+      "prerequisites": [],
+      "revision": 1,
+      "status": "active"
     },
     {
       "id": "jp.n5.vocab.mikan",
       "category": "vocab",
       "level": "N5",
       "label": "みかん（橘子）",
-      "summaryZh": "表示“橘子”，用于与りんご做物品区分。"
+      "summaryZh": "表示“橘子”，用于与りんご做物品区分。",
+      "prerequisites": [],
+      "revision": 1,
+      "status": "active"
     },
     {
       "id": "jp.n5.vocab.onigiri",
       "category": "vocab",
       "level": "N5",
       "label": "おにぎり（饭团）",
-      "summaryZh": "表示“饭团”，与苹果/橘子同样使用「〜つ」计数。"
+      "summaryZh": "表示“饭团”，与苹果/橘子同样使用「〜つ」计数。",
+      "prerequisites": [],
+      "revision": 1,
+      "status": "active"
     },
     {
       "id": "jp.n5.counter.tsu",
       "category": "grammar",
       "level": "N5",
       "label": "量词 〜つ（ひとつ〜よっつ）",
-      "summaryZh": "和语通用物品数量词：ひとつ(1)、ふたつ(2)、みっつ(3)、よっつ(4)。"
+      "summaryZh": "和语通用物品数量词：ひとつ(1)、ふたつ(2)、みっつ(3)、よっつ(4)。",
+      "prerequisites": [],
+      "revision": 1,
+      "status": "active"
     },
     {
       "id": "jp.n5.vocab.price-change",
       "category": "vocab",
       "level": "N5",
       "label": "〜えん・いくら・おつり",
-      "summaryZh": "货币与找零表达：えん（日元）、いくら（多少钱）、おつり（找零）。"
+      "summaryZh": "货币与找零表达：えん（日元）、いくら（多少钱）、おつり（找零）。",
+      "prerequisites": [],
+      "revision": 1,
+      "status": "active"
     },
     {
       "id": "jp.n5.vocab.directions",
       "category": "vocab",
       "level": "N5",
       "label": "方位词（きた・ひがし・にし）",
-      "summaryZh": "地图探索必需方位词：きた（北）、ひがし（东）、にし（西）。"
+      "summaryZh": "地图探索必需方位词：きた（北）、ひがし（东）、にし（西）。",
+      "prerequisites": [],
+      "revision": 1,
+      "status": "active"
     },
     {
       "id": "jp.n5.grammar.wo-kudasai",
       "category": "grammar",
       "level": "N5",
       "label": "N を 数量 + てください",
-      "summaryZh": "表示礼貌请求对方做某事，如「りんごを みっつ かってきて ください」。"
+      "summaryZh": "表示礼貌请求对方做某事，如「りんごを みっつ かってきて ください」。",
+      "prerequisites": ["jp.n5.vocab.ringo", "jp.n5.counter.tsu"],
+      "revision": 1,
+      "status": "active"
     },
     {
       "id": "jp.n5.grammar.wa-ni-arimasu",
       "category": "grammar",
       "level": "N5",
       "label": "A は 场所 に あります / います",
-      "summaryZh": "描述地点或人物位置：无生命用あります，人/动物用います。"
+      "summaryZh": "描述地点或人物位置：无生命用あります，人/动物用います。",
+      "prerequisites": ["jp.n5.vocab.directions"],
+      "revision": 1,
+      "status": "active"
     },
     {
       "id": "jp.n5.pragmatics.greeting",
       "category": "pragmatics",
       "level": "N5",
       "label": "日常寒暄（こんにちは・いらっしゃいませ・すみません）",
-      "summaryZh": "进入商店、向村民搭话和引起注意时的礼貌开场。"
+      "summaryZh": "进入商店、向村民搭话和引起注意时的礼貌开场。",
+      "prerequisites": [],
+      "revision": 1,
+      "status": "active"
     },
     {
       "id": "jp.n5.pragmatics.thanks-recovery",
       "category": "pragmatics",
       "level": "N5",
       "label": "感谢与回应（ありがとうございます・だいじょうぶです）",
-      "summaryZh": "表达感谢、安抚对方以及礼貌回应问候。"
+      "summaryZh": "表达感谢、安抚对方以及礼貌回应问候。",
+      "prerequisites": ["jp.n5.pragmatics.greeting"],
+      "revision": 1,
+      "status": "active"
     }
   ],
   "items": [
@@ -181,43 +217,51 @@
       "graphic": "female"
     }
   ],
-  "quest": {
-    "id": "quest.sakura.first-errand",
-    "title": "初到樱花村 · 帮花子跑腿",
-    "budgetYen": 500,
-    "targetItemId": "item.ringo",
-    "targetQuantity": 3,
-    "expectedChangeYen": 200,
-    "rewardItemId": "item.sakura_mochi",
-    "steps": [
-      {
-        "id": "step.read_notice",
-        "order": 0,
-        "objectiveText": "阅读村口的日语告示牌，了解村子方位与价格"
-      },
-      {
-        "id": "step.talk_hanako",
-        "order": 1,
-        "objectiveText": "前往北侧房屋前拜访はなこ，听取委托"
-      },
-      {
-        "id": "step.buy_at_shop",
-        "order": 2,
-        "objectiveText": "前往东侧商店，按委托购买正确的物品与数量"
-      },
-      {
-        "id": "step.deliver_hanako",
-        "order": 3,
-        "objectiveText": "将买好的物品与找零带回给北侧的はなこ"
-      },
-      {
-        "id": "step.greet_kenji",
-        "order": 4,
-        "objectiveText": "带着谢礼去西侧茶亭向けんじ打招呼"
-      }
-    ],
-    "changeCheck": {
-      "id": "prompt.sakura.change",
+  "activities": [
+    {
+      "id": "act.sakura.shop-order",
+      "kind": "shop-transaction",
+      "ability": "vocab",
+      "revision": 1,
+      "knowledgePointIds": [
+        "jp.n5.vocab.ringo",
+        "jp.n5.vocab.mikan",
+        "jp.n5.vocab.onigiri",
+        "jp.n5.counter.tsu",
+        "jp.n5.vocab.price-change"
+      ],
+      "lines": [
+        {
+          "id": "line.act.shop.01",
+          "speaker": "さとう",
+          "jp": "いらっしゃいませ！なに を いくつ かいますか？",
+          "kana": "いらっしゃいませ！なに を いくつ かいますか？",
+          "vocab": [
+            { "term": "なに", "reading": "なに", "meaning": "什么" },
+            { "term": "いくつ", "reading": "いくつ", "meaning": "几个" },
+            { "term": "かいますか", "reading": "かいますか", "meaning": "要买吗" }
+          ],
+          "grammar": "「いくつ」是对应「ひとつ・ふたつ・みっつ」的疑问词（几个）。",
+          "translation": "欢迎光临！请问要买什么、买几个呢？",
+          "knowledgePointIds": ["jp.n5.pragmatics.greeting", "jp.n5.counter.tsu"],
+          "auditNote": "Standard N5 shopping question verified."
+        }
+      ],
+      "allowedItemIds": ["item.ringo", "item.mikan", "item.onigiri"],
+      "allowedQuantities": [1, 2, 3, 4],
+      "status": "active"
+    },
+    {
+      "id": "act.sakura.change-check",
+      "kind": "contextual-choice",
+      "ability": "vocab",
+      "revision": 1,
+      "knowledgePointIds": [
+        "jp.n5.vocab.ringo",
+        "jp.n5.counter.tsu",
+        "jp.n5.vocab.price-change",
+        "jp.n5.pragmatics.thanks-recovery"
+      ],
       "lines": [
         {
           "id": "line.change.01",
@@ -261,17 +305,16 @@
       "wrongFeedback": {
         "id": "line.change.wrong",
         "speaker": "はなこ",
-        "jp": "あれ？500えん から 300えん を はらいましたよ。もういちど かぞえて みましょう。",
-        "kana": "あれ？ごひゃくえん から さんびゃくえん を はらいましたよ。もういちど かぞえて みましょう。",
+        "jp": "ん？500えん から 300えん を ひくと、いくら に なりますか？",
+        "kana": "ん？ごひゃくえん から さんびゃくえん を ひくと、いくら に なりますか？",
         "vocab": [
-          { "term": "はらいました", "reading": "はらいました", "meaning": "支付了（はらう的过去礼貌形）" },
-          { "term": "もういちど", "reading": "もういちど", "meaning": "再一次" },
-          { "term": "かぞえて みましょう", "reading": "かぞえて みましょう", "meaning": "试着数一数吧" }
+          { "term": "〜から 〜を ひく", "reading": "〜から 〜を ひく", "meaning": "从……减去……" },
+          { "term": "いくら", "reading": "いくら", "meaning": "多少" }
         ],
-        "grammar": "「〜て みましょう」表示“试着做……吧”，语气温和鼓励。",
-        "translation": "咦？从 500 日元里付了 300 日元哦。我们再算一次吧。",
-        "knowledgePointIds": ["jp.n5.vocab.price-change", "jp.n5.pragmatics.thanks-recovery"],
-        "auditNote": "Natural encouraging recovery line verified."
+        "grammar": "「500 − 300」的找零再想一想，可以直接点击正确金额重答。",
+        "translation": "嗯？从 500 日元里减去 300 日元，会变成多少钱呢？",
+        "knowledgePointIds": ["jp.n5.vocab.price-change"],
+        "auditNote": "Gentle math/price recovery prompt verified."
       },
       "correctFeedback": [
         {
@@ -305,10 +348,19 @@
           "knowledgePointIds": ["jp.n5.counter.tsu", "jp.n5.vocab.directions", "jp.n5.pragmatics.thanks-recovery"],
           "auditNote": "Natural gift & world direction cue verified."
         }
-      ]
+      ],
+      "status": "active"
     },
-    "epilogueCheck": {
-      "id": "prompt.sakura.epilogue",
+    {
+      "id": "act.sakura.epilogue-greeting",
+      "kind": "contextual-choice",
+      "ability": "pragmatics",
+      "revision": 1,
+      "knowledgePointIds": [
+        "jp.n5.pragmatics.greeting",
+        "jp.n5.pragmatics.thanks-recovery",
+        "jp.n5.grammar.wo-kudasai"
+      ],
       "lines": [
         {
           "id": "line.epi.01",
@@ -378,8 +430,228 @@
           "knowledgePointIds": ["jp.n5.pragmatics.greeting", "jp.n5.grammar.wo-kudasai"],
           "auditNote": "Natural closing dialogue verified."
         }
-      ]
+      ],
+      "status": "active"
+    },
+    {
+      "id": "act.sakura.direction-review",
+      "kind": "contextual-choice",
+      "ability": "reading",
+      "revision": 1,
+      "knowledgePointIds": [
+        "jp.n5.vocab.directions",
+        "jp.n5.grammar.wa-ni-arimasu"
+      ],
+      "lines": [
+        {
+          "id": "line.review.dir.01",
+          "speaker": "けんじ",
+          "jp": "おさらい しましょう。さとうさん の おみせ は さくらむら の どこ に ありますか？",
+          "kana": "おさらい しましょう。さとうさん の おみせ は さくらむら の どこ に ありますか？",
+          "vocab": [
+            { "term": "おさらい", "reading": "おさらい", "meaning": "复习、回顾" },
+            { "term": "おみせ", "reading": "おみせ", "meaning": "商店" },
+            { "term": "どこ", "reading": "どこ", "meaning": "哪里" },
+            { "term": "あります", "reading": "あります", "meaning": "在（无生命/场所）" }
+          ],
+          "grammar": "「A は 场所 に ありますか」用于询问地点在哪里，回答同样使用「あります」。",
+          "translation": "我们来复习一下吧。佐藤的商店在樱花村的哪里呢？",
+          "knowledgePointIds": ["jp.n5.vocab.directions", "jp.n5.grammar.wa-ni-arimasu"],
+          "auditNote": "N5 direction + existence verb review prompt verified."
+        }
+      ],
+      "choices": [
+        { "id": "dir-east", "labelJp": "ひがし に あります。", "reading": "ひがし に あります。" },
+        { "id": "dir-north", "labelJp": "きた に あります。", "reading": "きた に あります。" },
+        { "id": "dir-west", "labelJp": "にし に あります。", "reading": "にし に あります。" }
+      ],
+      "correctChoiceId": "dir-east",
+      "wrongFeedback": {
+        "id": "line.review.dir.wrong",
+        "speaker": "けんじ",
+        "jp": "おや、きた には はなこさん が いますよ。おみせ の ほうこう を おもいだして ください。",
+        "kana": "おや、きた には はなこさん が いますよ。おみせ の ほうこう を おもいだして ください。",
+        "vocab": [
+          { "term": "きた", "reading": "きた", "meaning": "北边" },
+          { "term": "ほうこう", "reading": "ほうこう", "meaning": "方向" },
+          { "term": "おもいだして", "reading": "おもいだして", "meaning": "回想一下" }
+        ],
+        "grammar": "回忆一下告示牌和花子提到的商店方位（ひがし / きた / にし）。",
+        "translation": "哎呀，北边住着花子哦。请再回想一下商店的方向吧。",
+        "knowledgePointIds": ["jp.n5.vocab.directions", "jp.n5.grammar.wa-ni-arimasu"],
+        "auditNote": "Recoverable direction review hint verified."
+      },
+      "correctFeedback": [
+        {
+          "id": "line.review.dir.ok",
+          "speaker": "けんじ",
+          "jp": "そのとおり！おみせ は ひがし に あります。しっかり おぼえていますね。",
+          "kana": "そのとおり！おみせ は ひがし に あります。しっかり おぼえていますね。",
+          "vocab": [
+            { "term": "そのとおり", "reading": "そのとおり", "meaning": "正是如此" },
+            { "term": "ひがし", "reading": "ひがし", "meaning": "东边" },
+            { "term": "おぼえています", "reading": "おぼえています", "meaning": "记得" }
+          ],
+          "grammar": "「しっかり おぼえていますね」称赞对方牢牢记住了学过的内容。",
+          "translation": "正是如此！商店在东边。记得很牢固呢。",
+          "knowledgePointIds": ["jp.n5.vocab.directions", "jp.n5.grammar.wa-ni-arimasu"],
+          "auditNote": "Positive reinforcement for N5 review verified."
+        }
+      ],
+      "status": "active"
     }
+  ],
+  "quests": [
+    {
+      "id": "quest.sakura.first-errand",
+      "order": 0,
+      "title": "初到樱花村 · 帮花子跑腿",
+      "kind": "main",
+      "prerequisites": [],
+      "npcIds": [
+        "obj-sakura-notice",
+        "npc-sakura-hanako",
+        "npc-sakura-shopkeeper",
+        "npc-sakura-kenji"
+      ],
+      "activityIds": [
+        "act.sakura.shop-order",
+        "act.sakura.change-check",
+        "act.sakura.epilogue-greeting"
+      ],
+      "oneTimeRewardId": "item.sakura_mochi",
+      "repeatable": false,
+      "steps": [
+        {
+          "id": "step.read_notice",
+          "order": 0,
+          "objectiveText": "阅读村口的日语告示牌，了解村子方位与价格"
+        },
+        {
+          "id": "step.talk_hanako",
+          "order": 1,
+          "objectiveText": "前往北侧房屋前拜访はなこ，听取委托"
+        },
+        {
+          "id": "step.buy_at_shop",
+          "order": 2,
+          "objectiveText": "前往东侧商店，按委托购买正确的物品与数量"
+        },
+        {
+          "id": "step.deliver_hanako",
+          "order": 3,
+          "objectiveText": "将买好的物品与找零带回给北侧的はなこ"
+        },
+        {
+          "id": "step.greet_kenji",
+          "order": 4,
+          "objectiveText": "带着谢礼去西侧茶亭向けんじ打招呼"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "id": "quest.sakura.village-review",
+      "order": 1,
+      "title": "樱花村回访 · 找零与方位复习",
+      "kind": "review",
+      "prerequisites": ["quest.sakura.first-errand"],
+      "npcIds": ["npc-sakura-kenji"],
+      "triggerNpcId": "npc-sakura-kenji",
+      "activityIds": [
+        "act.sakura.change-check",
+        "act.sakura.direction-review"
+      ],
+      "repeatable": true,
+      "introLines": [
+        {
+          "id": "line.review.intro.01",
+          "speaker": "けんじ",
+          "jp": "おちゃ を のみながら、さっき の おかいもの を すこし ふりかえりましょう。",
+          "kana": "おちゃ を のみながら、さっき の おかいもの を すこし ふりかえりましょう。",
+          "vocab": [
+            { "term": "おちゃ", "reading": "おちゃ", "meaning": "茶" },
+            { "term": "ふりかえりましょう", "reading": "ふりかえりましょう", "meaning": "一起来回顾吧" }
+          ],
+          "grammar": "复习模式可积累跨情境学习证据，不会回滚已完成的剧情或重复发奖励。",
+          "translation": "一边喝茶，一边稍微回顾一下刚才的购物吧。",
+          "knowledgePointIds": ["jp.n5.pragmatics.greeting"],
+          "auditNote": "Post-quest review intro line verified."
+        }
+      ],
+      "completionLines": [
+        {
+          "id": "line.review.done.01",
+          "speaker": "けんじ",
+          "jp": "おつかれさまでした！きほん が ばっちり ですね。",
+          "kana": "おつかれさまでした！きほん が ばっちり ですね。",
+          "vocab": [
+            { "term": "おつかれさまでした", "reading": "おつかれさまでした", "meaning": "辛苦了" },
+            { "term": "きほん", "reading": "きほん", "meaning": "基础" }
+          ],
+          "grammar": "「おつかれさまでした」常用于完成一次练习或任务后的肯定问候。",
+          "translation": "辛苦了！基础掌握得很扎实呢。",
+          "knowledgePointIds": ["jp.n5.pragmatics.thanks-recovery"],
+          "auditNote": "Post-review closing line verified."
+        }
+      ],
+      "steps": [
+        {
+          "id": "step.review_change",
+          "order": 0,
+          "objectiveText": "在复习中再次提取 500円 买 3 个苹果的找零金额"
+        },
+        {
+          "id": "step.review_direction",
+          "order": 1,
+          "objectiveText": "确认商店所在方位与存在句「あります」"
+        }
+      ],
+      "status": "active"
+    }
+  ],
+  "compatibility": {
+    "retiredIds": {},
+    "idAliases": {},
+    "revisions": []
+  },
+  "quest": {
+    "id": "quest.sakura.first-errand",
+    "title": "初到樱花村 · 帮花子跑腿",
+    "budgetYen": 500,
+    "targetItemId": "item.ringo",
+    "targetQuantity": 3,
+    "expectedChangeYen": 200,
+    "rewardItemId": "item.sakura_mochi",
+    "steps": [
+      {
+        "id": "step.read_notice",
+        "order": 0,
+        "objectiveText": "阅读村口的日语告示牌，了解村子方位与价格"
+      },
+      {
+        "id": "step.talk_hanako",
+        "order": 1,
+        "objectiveText": "前往北侧房屋前拜访はなこ，听取委托"
+      },
+      {
+        "id": "step.buy_at_shop",
+        "order": 2,
+        "objectiveText": "前往东侧商店，按委托购买正确的物品与数量"
+      },
+      {
+        "id": "step.deliver_hanako",
+        "order": 3,
+        "objectiveText": "将买好的物品与找零带回给北侧的はなこ"
+      },
+      {
+        "id": "step.greet_kenji",
+        "order": 4,
+        "objectiveText": "带着谢礼去西侧茶亭向けんじ打招呼"
+      }
+    ],
+    "changeActivityId": "act.sakura.change-check",
+    "epilogueActivityId": "act.sakura.epilogue-greeting"
   },
   "scenes": {
     "noticeBoard": {
@@ -768,22 +1040,27 @@
   },
   "copy": {
     "hubName": "樱花村（さくらむら）",
-    "titleKicker": "日语学习 RPG · 阶段 1 最小可玩原型",
+    "titleKicker": "日语学习 RPG · 阶段 2 核心领域与独立存档",
     "titleHeading": "初到樱花村",
     "titleDescription": "读村口告示、听懂村民委托、到商店挑选物品并带回找零——用日语完成真实世界目标。",
-    "titlePrototypeNote": "原型测试存档已独立隔离（不写入正式长期档案），支持随时按需打开假名/词义/语法/中文辅助。",
-    "startButton": "开始樱花村试玩",
-    "continueButton": "继续试玩存档",
-    "noSaveMessage": "当前没有可恢复的樱花村原型存档。",
+    "titlePrototypeNote": "独立学习档案与剧情存档已分离（新游戏不清空学习记录），支持按需假名/词义/语法/中文辅助与安全旧档迁移。",
+    "learningProfilePreserved": "独立学习档案：已记录 {{kps}} 个知识点、{{evidences}} 条学习证据（开始新游戏不会清空）。",
+    "corruptedSaveMessage": "检测到损坏的存档，已原样保留原始数据，请点击开始新游戏或修复存档。",
+    "futureSaveMessage": "检测到来自更高版本的存档，当前版本已拒绝读取并原样保留原始数据。",
+    "startButton": "开始樱花村冒险",
+    "continueButton": "继续冒险存档",
+    "noSaveMessage": "当前没有可恢复的樱花村存档。",
     "hudTitle": "樱花村任务",
     "walletLabel": "所持金",
     "bagLabel": "持ち物",
     "emptyBagLabel": "空",
     "currencyUnit": "円",
-    "completeTitle": "初到樱花村 · 试玩完成！",
+    "completeTitle": "初到樱花村 · 跑腿完成！",
     "completeSummary": "你已经通过理解日语告示、委托、数量、单价与找零，完成了樱花村的第一件真实跑腿任务。",
+    "reviewTitle": "樱花村回访复习",
+    "reviewCompleteSummary": "已完成本轮情境复习，新的学习证据已写入独立学习档案，主线剧情与一次性谢礼均保持不变。",
     "exploreButton": "继续在村里逛逛（回访）",
-    "replayButton": "重新开始试玩",
+    "replayButton": "开始新游戏（保留学习档案）",
     "helpLabels": {
       "kana": "假名",
       "vocab": "词义",
@@ -796,6 +1073,7 @@
       "buyConfirm": "确认购买（かう）",
       "refund": "全额退换（退回 500円）",
       "retryChoice": "重新回答",
+      "startReview": "进行情境复习",
       "totalLabel": "合计",
       "selectItemLabel": "选择商品（なに を）",
       "selectQuantityLabel": "选择数量（いくつ）"

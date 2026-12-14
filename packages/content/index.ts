@@ -22,6 +22,37 @@ export {
 } from './schema'
 
 export {
+  SemverSchema,
+  StableIdSchema,
+  AbilityDimensionSchema,
+  EvidenceKindSchema,
+  VocabGlossSchema,
+  ContextualChoiceActivitySchema,
+  ShopTransactionActivitySchema,
+  ActivityDefinitionSchema,
+  QuestStepSchema,
+  QuestDefinitionSchema,
+  ContentRevisionEntrySchema,
+  ContentCompatibilitySchema,
+  ContentAuditSchema,
+  LearningEvidenceSchema,
+  validatePrerequisiteGraph,
+  type AbilityDimension,
+  type EvidenceKind,
+  type ContextualChoiceActivity,
+  type ShopTransactionActivity,
+  type ActivityDefinition,
+  type QuestStep,
+  type QuestDefinition,
+  type ContentRevisionEntry,
+  type ContentCompatibility,
+  type ContentAudit,
+  type LearningEvidence,
+  type PrerequisiteGraphNode,
+  type PrerequisiteGraphError,
+} from './domain-schema'
+
+export {
   SituationalPackSchema,
   KnowledgePointSchema,
   ProgressiveLineSchema,
@@ -32,6 +63,9 @@ export {
   SituationalNpcSchema,
   validateSituationalPack,
   isSituationalPackRaw,
+  resolveActivityById,
+  resolveQuestChangeActivity,
+  resolveQuestEpilogueActivity,
   type SituationalPack,
   type KnowledgePoint,
   type ProgressiveLine,
@@ -45,7 +79,8 @@ export {
 export type AnyContentPack = ContentPack | SituationalPack
 
 export function isSituationalPack(pack: AnyContentPack): pack is SituationalPack {
-  return (pack as Partial<SituationalPack>).packKind === 'situational-prototype'
+  const kind = (pack as Partial<SituationalPack>).packKind
+  return kind === 'situational-prototype' || kind === 'japanese-rpg'
 }
 
 export function validateAnyPack(data: unknown): AnyContentPack {

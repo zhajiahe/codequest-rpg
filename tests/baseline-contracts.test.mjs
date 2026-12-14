@@ -44,7 +44,12 @@ test('committed save fixtures are valid, sanitized, and free of secrets or PII',
   assert.ok(fs.existsSync(fixtureDir), 'tests/fixtures/saves directory must exist')
 
   const files = fs.readdirSync(fixtureDir).filter((f) => f.endsWith('.json'))
-  assert.ok(files.length >= 3, 'expected mid-quest fixtures for both packs + legacy map fixture')
+  assert.ok(files.length >= 5, 'expected mid-quest & v1 migration fixtures + legacy map fixture')
+
+  const learningFixtureDir = path.join(root, 'tests/fixtures/learning')
+  assert.ok(fs.existsSync(learningFixtureDir), 'tests/fixtures/learning directory must exist')
+  const learningFiles = fs.readdirSync(learningFixtureDir).filter((f) => f.endsWith('.json'))
+  assert.ok(learningFiles.length >= 1, 'expected at least one learning profile fixture')
 
   const secretOrPiiPatterns = [
     /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, // email
@@ -71,6 +76,15 @@ test('committed save fixtures are valid, sanitized, and free of secrets or PII',
     assert.equal(typeof snap.cqSaveSchema, 'number', `${file} snapshot missing cqSaveSchema`)
     assert.ok(snap.variables && typeof snap.variables === 'object', `${file} snapshot missing variables`)
   }
+
+  for (const file of learningFiles) {
+    const raw = fs.readFileSync(path.join(learningFixtureDir, file), 'utf8')
+    for (const pattern of secretOrPiiPatterns) {
+      assert.doesNotMatch(raw, pattern, `learning fixture ${file} matched forbidden secret/PII pattern ${pattern}`)
+    }
+    const parsed = JSON.parse(raw)
+    assert.equal(typeof parsed.schemaVersion, 'number', `${file} missing schemaVersion`)
+  }
 })
 
 test('CI workflow is enabled and includes required quality and real-path gates', () => {
@@ -89,6 +103,7 @@ test('CI workflow is enabled and includes required quality and real-path gates',
     'npm run e2e:go-basics',
     'npm run e2e:agentic',
     'npm run e2e:sakura',
+    'npm run e2e:phase2',
     'npm run e2e:prod-isolation',
   ]) {
     assert.ok(yml.includes(required), `CI workflow missing required gate: ${required}`)

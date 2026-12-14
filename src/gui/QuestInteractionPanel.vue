@@ -5,9 +5,12 @@ import { playCue } from './audio'
 const props = defineProps({
   mode: { type: String, default: 'dialogue' }, // dialogue | shop | choice | complete
   sceneKey: { type: String, default: '' },
+  questId: { type: String, default: '' },
+  activityId: { type: String, default: '' },
+  activityInstanceId: { type: String, default: '' },
   title: { type: String, default: '' },
   lines: { type: Array, default: () => [] },
-  actionType: { type: String, default: 'close' }, // close | accept-errand
+  actionType: { type: String, default: 'close' }, // close | accept-errand | start-review
   feedbackLine: { type: Object, default: null },
   feedbackStatus: { type: String, default: '' },
   choices: { type: Array, default: () => [] },
@@ -37,6 +40,7 @@ const props = defineProps({
       buyConfirm: '确认购买',
       refund: '全额退换',
       retryChoice: '重新回答',
+      startReview: '进行情境复习',
       totalLabel: '合计',
       selectItemLabel: '选择商品',
       selectQuantityLabel: '选择数量',
@@ -58,6 +62,7 @@ const activeHelp = ref({
 const selectedItemId = ref('')
 const selectedQty = ref(1)
 const primaryAction = ref(null)
+const panelRef = ref(null)
 
 function resetLocalState() {
   // Progressive help always defaults to OFF (Japanese-first, P5)
@@ -77,14 +82,20 @@ function resetLocalState() {
 
 onMounted(() => {
   resetLocalState()
-  nextTick(() => primaryAction.value?.focus?.())
+  nextTick(() => {
+    if (panelRef.value) panelRef.value.scrollTop = 0
+    primaryAction.value?.focus?.({ preventScroll: true })
+  })
 })
 
 watch(
   () => [props.sceneKey, props.mode],
   () => {
     resetLocalState()
-    nextTick(() => primaryAction.value?.focus?.())
+    nextTick(() => {
+      if (panelRef.value) panelRef.value.scrollTop = 0
+      primaryAction.value?.focus?.({ preventScroll: true })
+    })
   }
 )
 
@@ -111,17 +122,30 @@ function toggleHelp(level) {
   }
 }
 
+function openedHelpList() {
+  return Object.entries(activeHelp.value)
+    .filter(([, enabled]) => Boolean(enabled))
+    .map(([level]) => level)
+}
+
 function acceptErrand() {
   playCue('correct')
   rpgGuiInteraction('cq-quest-scene', 'accept-errand', {})
+}
+
+function startReview() {
+  playCue('confirm')
+  rpgGuiInteraction('cq-quest-scene', 'start-review', {})
 }
 
 function buySelected() {
   if (!selectedItem.value || !canAfford.value) return
   playCue('confirm')
   rpgGuiInteraction('cq-quest-scene', 'buy', {
+    activityInstanceId: props.activityInstanceId,
     itemId: selectedItem.value.id,
     quantity: selectedQty.value,
+    helpUsed: openedHelpList(),
   })
 }
 
@@ -132,7 +156,11 @@ function requestRefund() {
 
 function pickChoice(choiceId) {
   playCue('confirm')
-  rpgGuiInteraction('cq-quest-scene', 'choice', { choiceId })
+  rpgGuiInteraction('cq-quest-scene', 'choice', {
+    activityInstanceId: props.activityInstanceId,
+    choiceId,
+    helpUsed: openedHelpList(),
+  })
 }
 
 function closePanel() {
@@ -149,6 +177,7 @@ function replayPrototype() {
 <template>
   <div class="cq-overlay cq-sakura-overlay">
     <section
+      ref="panelRef"
       class="cq-panel cq-sakura-panel"
       role="dialog"
       aria-modal="true"
@@ -341,9 +370,10 @@ function replayPrototype() {
       <div v-else-if="mode === 'complete' && completeSummary" class="cq-complete-section">
         <p class="cq-complete-body">{{ completeSummary.body }}</p>
         <ul class="cq-stats-list">
-          <li>接触 N5 知识点：{{ completeSummary.stats.knowledgePointsSeenCount }} / {{ completeSummary.stats.knowledgePointsTotal }}</li>
-          <li>打开按需辅助次数：{{ completeSummary.stats.helpToggleCount }}</li>
-          <li>商店购买 / 退换次数：{{ completeSummary.stats.purchaseCount }} / {{ completeSummary.stats.refundCount }}</li>
+          <li>接触知识点：{{ completeSummary.stats.knowledgePointsSeenCount }} / {{ completeSummary.stats.knowledgePointsTotal }}</li>
+          <li>独立 / 辅助答对证据：{{ completeSummary.stats.independentCorrectCount }} / {{ completeSummary.stats.assistedCorrectCount }}</li>
+          <li>间隔提取 / 累计学习证据：{{ completeSummary.stats.spacedRecallCount }} / {{ completeSummary.stats.totalEvidenceCount }}</li>
+          <li>打开按需辅助次数：{{ completeSummary.stats.helpToggleCount }}（退换 {{ completeSummary.stats.refundCount }} 次）</li>
         </ul>
         <div class="cq-btn-row">
           <button
@@ -374,9 +404,19 @@ function replayPrototype() {
           {{ actionLabels.acceptErrand }}
         </button>
         <button
-          :ref="actionType !== 'accept-errand' ? (el) => (primaryAction = el) : undefined"
+          v-if="actionType === 'start-review'"
+          ref="primaryAction"
           type="button"
-          :class="actionType === 'accept-errand' ? 'cq-btn-secondary' : 'cq-btn-primary'"
+          class="cq-btn-primary"
+          data-action="start-review"
+          @click="startReview"
+        >
+          {{ actionLabels.startReview }}
+        </button>
+        <button
+          :ref="actionType !== 'accept-errand' && actionType !== 'start-review' ? (el) => (primaryAction = el) : undefined"
+          type="button"
+          :class="actionType === 'accept-errand' || actionType === 'start-review' ? 'cq-btn-secondary' : 'cq-btn-primary'"
           data-action="close"
           @click="closePanel"
         >
