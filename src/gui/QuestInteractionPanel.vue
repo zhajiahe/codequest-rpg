@@ -461,11 +461,12 @@ function replayPrototype() {
           :key="quest.id"
           type="button"
           class="cq-btn-primary"
-          data-action="start-side"
+          :data-action="quest.when ? 'start-parcel' : 'start-side'"
           :data-quest-id="quest.id"
           @click="rpgGuiInteraction('cq-quest-scene', 'start-side', { questId: quest.id })"
         >
           {{ quest.title }}
+          <span v-if="quest.when" style="display: block; white-space: normal">{{ quest.when }}</span>
         </button>
         <button
           v-if="canStartLanguage"

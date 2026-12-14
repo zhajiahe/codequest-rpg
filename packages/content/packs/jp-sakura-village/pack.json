@@ -2,7 +2,7 @@
   "packKind": "japanese-rpg",
   "id": "jp-sakura-village",
   "topic": "日语 N5 冒险 · 初到樱花村",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "targetAudience": "已掌握五十音、正在学习 N5 基础表达的中文母语玩家",
   "learningGoals": [
     "结合村口告示与村民对话中的方位、物品和单价信息完成跑腿任务",
@@ -825,6 +825,95 @@
         }
       ],
       "status": "active"
+    },
+    {
+      "id": "act.sakura.parcel-route",
+      "kind": "contextual-choice",
+      "ability": "reading",
+      "revision": 1,
+      "knowledgePointIds": [
+        "jp.n5.vocab.directions"
+      ],
+      "lines": [
+        {
+          "id": "line.parcel.ask",
+          "speaker": "さとう",
+          "jp": "はなこさんの にもつです。いえは むらの きたに あります。どの くるまに のせますか。",
+          "kana": "はなこさんの にもつです。いえは むらの きたに あります。どの くるまに のせますか。",
+          "vocab": [
+            {
+              "term": "にもつ",
+              "reading": "にもつ",
+              "meaning": "包裹"
+            }
+          ],
+          "grammar": "「どの＋名词」询问是哪一个。帮佐藤选送货车。",
+          "translation": "这是花子的包裹。她家在村北。要装到哪辆车上？",
+          "knowledgePointIds": [
+            "jp.n5.vocab.directions"
+          ],
+          "auditNote": "Original situational dialogue. Human language review pending."
+        }
+      ],
+      "choices": [
+        {
+          "id": "parcel-west",
+          "labelJp": "にしへ いく くるま",
+          "reading": "にしへ いく くるま"
+        },
+        {
+          "id": "parcel-north",
+          "labelJp": "きたへ いく くるま",
+          "reading": "きたへ いく くるま"
+        },
+        {
+          "id": "parcel-east",
+          "labelJp": "ひがしへ いく くるま",
+          "reading": "ひがしへ いく くるま"
+        }
+      ],
+      "correctChoiceId": "parcel-north",
+      "wrongFeedback": {
+        "id": "line.parcel.retry",
+        "speaker": "さとう",
+        "jp": "その くるまは ちがいます。いえは どこですか。",
+        "kana": "その くるまは ちがいます。いえは どこですか。",
+        "vocab": [
+          {
+            "term": "ちがいます",
+            "reading": "ちがいます",
+            "meaning": "不对"
+          }
+        ],
+        "grammar": "看「いえは」后面的方位。",
+        "translation": "不是那辆车。家在哪里呢？",
+        "knowledgePointIds": [
+          "jp.n5.vocab.directions"
+        ],
+        "auditNote": "Original situational dialogue. Human language review pending."
+      },
+      "correctFeedback": [
+        {
+          "id": "line.parcel.ok",
+          "speaker": "さとう",
+          "jp": "ありがとう。これで はなこさんに にもつが とどきます。",
+          "kana": "ありがとう。これで はなこさんに にもつが とどきます。",
+          "vocab": [
+            {
+              "term": "とどきます",
+              "reading": "とどきます",
+              "meaning": "送到"
+            }
+          ],
+          "grammar": "「に」标明接收包裹的人。",
+          "translation": "谢谢。这样包裹就能送到花子手上了。",
+          "knowledgePointIds": [
+            "jp.n5.vocab.directions"
+          ],
+          "auditNote": "Original situational dialogue. Human language review pending."
+        }
+      ],
+      "status": "active"
     }
   ],
   "quests": [
@@ -1047,6 +1136,30 @@
             "jp.n5.vocab.directions"
           ],
           "auditNote": "Original situational dialogue. Human language review pending."
+        }
+      ]
+    },
+    {
+      "id": "quest.sakura.parcel-route",
+      "order": 4,
+      "title": "包裹分拣 · 送往花子家",
+      "kind": "side",
+      "prerequisites": [
+        "quest.sakura.first-errand"
+      ],
+      "npcIds": [
+        "npc-sakura-shopkeeper"
+      ],
+      "triggerNpcId": "npc-sakura-shopkeeper",
+      "activityIds": [
+        "act.sakura.parcel-route"
+      ],
+      "repeatable": true,
+      "steps": [
+        {
+          "id": "step.parcel.sort",
+          "order": 0,
+          "objectiveText": "帮佐藤选出送货车"
         }
       ]
     }
@@ -1497,7 +1610,7 @@
     "emptyBagLabel": "空",
     "currencyUnit": "円",
     "completeTitle": "初到樱花村 · 跑腿完成！",
-    "completeSummary": "花子收到苹果了。再和茶亭的健司说话，听取新委托，帮他订一份水果。",
+    "completeSummary": "花子收到苹果了。再和茶亭的健司说话，听取新委托，帮他订一份水果。也可回佐藤的店帮忙分拣包裹。",
     "reviewTitle": "樱花村回访复习",
     "reviewCompleteSummary": "已完成本轮情境复习，新的学习证据已写入独立学习档案，主线剧情与一次性谢礼均保持不变。",
     "exploreButton": "继续在村里逛逛（回访）",
