@@ -389,6 +389,14 @@ export const SituationalPackSchema = z
           })
         }
         allLines.push(act.wrongFeedback, ...act.correctFeedback)
+      } else if (act.kind === 'language-order') {
+        for (const category of ['vocab', 'grammar', 'expression']) {
+          if (!act.knowledgePointIds.some((id) => kpById.get(id)?.category === category)) {
+            ctx.addIssue({ code: 'custom', message: 'Missing order knowledge: ' + category,
+              path: ['activities', i, 'knowledgePointIds'] })
+          }
+        }
+        allLines.push(act.wrongFeedback, ...act.correctFeedback)
       } else if (act.kind === 'shop-transaction') {
         for (const itemId of act.allowedItemIds) {
           if (!itemById.has(itemId)) {

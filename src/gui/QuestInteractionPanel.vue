@@ -1,9 +1,15 @@
 <script setup>
 import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
+import LanguageOrder from './LanguageOrder.vue'
 import { playCue } from './audio'
 
 const props = defineProps({
-  mode: { type: String, default: 'dialogue' }, // dialogue | shop | choice | complete
+  mode: { type: String, default: 'dialogue' }, // dialogue | shop | choice | input | complete
+  canStartLanguage: Boolean,
+  audioText: String,
+  audioStatus: { type: String, default: 'pending' },
+  supportText: String,
+  retryDraft: String,
   sceneKey: { type: String, default: '' },
   questId: { type: String, default: '' },
   activityId: { type: String, default: '' },
@@ -117,6 +123,7 @@ function toggleHelp(level) {
   if (nextVal) {
     rpgGuiInteraction('cq-quest-scene', 'help', {
       sceneKey: props.sceneKey,
+      activityInstanceId: props.activityInstanceId,
       level,
     })
   }
@@ -136,6 +143,11 @@ function acceptErrand() {
 function startReview() {
   playCue('confirm')
   rpgGuiInteraction('cq-quest-scene', 'start-review', {})
+}
+
+function startLanguage() {
+  playCue('confirm')
+  rpgGuiInteraction('cq-quest-scene', 'start-language', {})
 }
 
 function buySelected() {
@@ -366,6 +378,18 @@ function replayPrototype() {
         </div>
       </div>
 
+      <LanguageOrder
+        v-else-if="mode === 'input'"
+        :key="activityInstanceId"
+        :activity-instance-id="activityInstanceId"
+        :audio-text="audioText"
+        :audio-status="audioStatus"
+        :support-text="supportText"
+        :initial-draft="retryDraft"
+        :close-label="actionLabels.close"
+        @close="closePanel"
+      />
+
       <!-- Complete Mode -->
       <div v-else-if="mode === 'complete' && completeSummary" class="cq-complete-section">
         <p class="cq-complete-body">{{ completeSummary.body }}</p>
@@ -414,6 +438,15 @@ function replayPrototype() {
           {{ actionLabels.startReview }}
         </button>
         <button
+          v-if="canStartLanguage"
+          type="button"
+          class="cq-btn-primary"
+          data-action="start-language"
+          @click="startLanguage"
+        >
+          听取新委托
+        </button>
+        <button
           :ref="actionType !== 'accept-errand' && actionType !== 'start-review' ? (el) => (primaryAction = el) : undefined"
           type="button"
           :class="actionType === 'accept-errand' || actionType === 'start-review' ? 'cq-btn-secondary' : 'cq-btn-primary'"
@@ -442,6 +475,9 @@ function replayPrototype() {
 .cq-sakura-panel {
   width: min(640px, 96vw);
   max-height: 90vh;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
   overflow-y: auto;
   background: #1b1d2e;
   border: 3px solid #f2a7b8;
@@ -493,7 +529,7 @@ h1 {
   color: #a9b1cc;
 }
 .cq-help-toggle {
-  min-height: 32px;
+  min-height: 44px;
   padding: 4px 10px;
   border-radius: 6px;
   border: 1px solid #4a5074;
@@ -673,5 +709,12 @@ h1 {
   border: 2px solid #49507a;
   background: #262a44;
   color: #e6e8f2;
+}
+@media (max-width: 480px), (max-height: 500px) {
+  .cq-sakura-overlay { padding: 4px; }
+  .cq-sakura-panel { padding: 10px; max-height: 96dvh; }
+  .cq-help-bar { padding: 6px; }
+  .cq-help-caption { flex-basis: 100%; }
+  .cq-help-toggle { flex: 1; padding: 4px; }
 }
 </style>

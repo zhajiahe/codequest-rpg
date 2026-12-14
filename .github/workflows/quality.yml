@@ -36,7 +36,7 @@ jobs:
           npm run smoke:agentic
           npm run e2e:go-basics
           npm run e2e:agentic
-          npm run e2e:sakura
+          npm run e2e:sakura -- --phase3
           npm run e2e:phase2
       - name: Production build debug-isolation gate
         run: |

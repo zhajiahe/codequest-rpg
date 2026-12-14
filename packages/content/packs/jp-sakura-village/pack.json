@@ -2,7 +2,7 @@
   "packKind": "japanese-rpg",
   "id": "jp-sakura-village",
   "topic": "日语 N5 冒险 · 初到樱花村",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "targetAudience": "已掌握五十音、正在学习 N5 基础表达的中文母语玩家",
   "learningGoals": [
     "结合村口告示与村民对话中的方位、物品和单价信息完成跑腿任务",
@@ -42,6 +42,14 @@
     "licenseNote": "Original Japanese N5 pedagogical dialogue authored for CodeQuest RPG; reuses Pipoya BaseChip visual assets documented in docs/assets-licenses.md."
   },
   "knowledgePoints": [
+    {
+      "id": "jp.n5.expression.shop-note",
+      "category": "expression",
+      "level": "N5",
+      "label": "注文を書く",
+      "summaryZh": "把口头请求改写成给店主的礼貌订单。",
+      "prerequisites": ["jp.n5.grammar.wo-kudasai"]
+    },
     {
       "id": "jp.n5.vocab.ringo",
       "category": "vocab",
@@ -499,6 +507,126 @@
         }
       ],
       "status": "active"
+    },
+    {
+      "id": "act.sakura.orchard-order",
+      "kind": "language-order",
+      "ability": "expression",
+      "revision": 1,
+      "knowledgePointIds": [
+        "jp.n5.expression.shop-note",
+        "jp.n5.vocab.ringo",
+        "jp.n5.counter.tsu",
+        "jp.n5.grammar.wo-kudasai"
+      ],
+      "lines": [
+        {
+          "id": "line.orchard.note",
+          "speaker": "けんじ",
+          "jp": "果物屋さんに注文を書いてください。",
+          "kana": "くだものやさんにちゅうもんをかいてください。",
+          "vocab": [
+            {
+              "term": "果物屋さん",
+              "reading": "くだものやさん",
+              "meaning": "水果店老板"
+            },
+            {
+              "term": "注文",
+              "reading": "ちゅうもん",
+              "meaning": "订单"
+            }
+          ],
+          "grammar": "点单用「物品を＋数量＋ください」，例如「みかんを一つください」。",
+          "translation": "请帮我写一张给水果店老板的订单。",
+          "knowledgePointIds": [
+            "jp.n5.grammar.wo-kudasai"
+          ],
+          "auditNote": "Original polite shop dialogue; human language review pending."
+        }
+      ],
+      "audioText": "りんごを二つお願いします。",
+      "audioAudit": "Original script; 二つ = ふたつ. Device synthesis at runtime; no recorded voice redistributed. Human listening check pending.",
+      "answerAudit": "Original constrained output: polite object を + generic counter つ + ください. お願いします is also polite but not the requested transformation. Human language review pending.",
+      "normalization": {
+        "kanaWidth": true,
+        "digitWidth": true,
+        "ignoreSpaces": true,
+        "finalPunctuation": [
+          "。",
+          "！",
+          "!",
+          ".",
+          "．",
+          "｡"
+        ]
+      },
+      "slots": [
+        [
+          "りんご",
+          "リンゴ",
+          "林檎"
+        ],
+        [
+          "を"
+        ],
+        [
+          "二つ",
+          "ふたつ",
+          "2つ"
+        ],
+        [
+          "ください",
+          "下さい"
+        ]
+      ],
+      "support": {
+        "initial": "听健司的留言，用「物品を＋数量（つ）＋ください」给水果店写订单。",
+        "listening": "先听物品，再听数量。可以重播，或看文字。用「物品を＋数量（つ）＋ください」下单。",
+        "expression": "留意助词和量词：例如「みかんを一つください」。请按留言换成正确的物品和数量。",
+        "challenge": "把留言改写成「を…つください」的订单，试试不看提示。"
+      },
+      "wrongFeedback": {
+        "id": "line.orchard.retry",
+        "speaker": "けんじ",
+        "jp": "品物と数をもう一度確認してください。",
+        "kana": "しなものとかずをもういちどかくにんしてください。",
+        "vocab": [
+          {
+            "term": "数",
+            "reading": "かず",
+            "meaning": "数量"
+          }
+        ],
+        "grammar": "订单还没寄出。核对物品和数量，练习指定的「を…つください」句型。",
+        "translation": "请再确认一下物品和数量。",
+        "knowledgePointIds": [
+          "jp.n5.grammar.wo-kudasai"
+        ],
+        "auditNote": "Original polite shop dialogue; human language review pending."
+      },
+      "correctFeedback": [
+        {
+          "id": "line.orchard.done",
+          "speaker": "果物屋",
+          "jp": "りんごを二つですね。すぐに届けます。",
+          "kana": "りんごをふたつですね。すぐにとどけます。",
+          "vocab": [
+            {
+              "term": "届けます",
+              "reading": "とどけます",
+              "meaning": "送到"
+            }
+          ],
+          "grammar": "「ですね」用于向对方确认订单。",
+          "translation": "两个苹果，对吧？马上送到。",
+          "knowledgePointIds": [
+            "jp.n5.grammar.wo-kudasai"
+          ],
+          "auditNote": "Original polite shop dialogue; human language review pending."
+        }
+      ],
+      "completeBody": "水果店收到了你的订单，两个苹果会直接送到健司家。"
     }
   ],
   "quests": [
@@ -608,6 +736,30 @@
         }
       ],
       "status": "active"
+    },
+    {
+      "id": "quest.sakura.orchard-order",
+      "order": 2,
+      "title": "健司的留言 · 水果店订单",
+      "kind": "side",
+      "prerequisites": [
+        "quest.sakura.first-errand"
+      ],
+      "npcIds": [
+        "npc-sakura-kenji"
+      ],
+      "triggerNpcId": "npc-sakura-kenji",
+      "activityIds": [
+        "act.sakura.orchard-order"
+      ],
+      "repeatable": true,
+      "steps": [
+        {
+          "id": "step.orchard.order",
+          "order": 0,
+          "objectiveText": "听健司的留言，给水果店写订单"
+        }
+      ]
     }
   ],
   "compatibility": {

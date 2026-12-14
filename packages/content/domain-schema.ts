@@ -104,9 +104,42 @@ export const ShopTransactionActivitySchema = z.object({
 })
 export type ShopTransactionActivity = z.infer<typeof ShopTransactionActivitySchema>
 
+export const LanguageOrderSchema = z.object({
+  id: StableIdSchema,
+  kind: z.literal('language-order'),
+  ability: z.literal('expression'),
+  revision: z.number().int().positive(),
+  knowledgePointIds: z.array(StableIdSchema).min(1),
+  lines: z.array(ProgressiveLineSchema).min(1),
+  audioText: z.string().min(1),
+  audioAudit: z.string().min(1),
+  answerAudit: z.string().min(1),
+  normalization: z.object({
+    kanaWidth: z.boolean(),
+    digitWidth: z.boolean(),
+    ignoreSpaces: z.boolean(),
+    finalPunctuation: z.array(z.string().length(1)),
+  }),
+  // Each slot must match one literal. No regexes or code from content.
+  slots: z.array(z.array(z.string().min(1)).min(1)).min(1),
+  support: z.object({
+    initial: z.string().min(1),
+    listening: z.string().min(1),
+    expression: z.string().min(1),
+    challenge: z.string().min(1),
+  }),
+  wrongFeedback: ProgressiveLineSchema,
+  correctFeedback: z.array(ProgressiveLineSchema).min(1),
+  completeBody: z.string().min(1),
+  status: z.enum(['active', 'retired']).default('active'),
+  replacedBy: StableIdSchema.optional(),
+})
+export type LanguageOrder = z.infer<typeof LanguageOrderSchema>
+
 export const ActivityDefinitionSchema = z.discriminatedUnion('kind', [
   ContextualChoiceActivitySchema,
   ShopTransactionActivitySchema,
+  LanguageOrderSchema,
 ])
 export type ActivityDefinition = z.infer<typeof ActivityDefinitionSchema>
 
@@ -173,6 +206,9 @@ export const LearningEvidenceSchema = z.object({
   outcome: z.enum(['correct', 'incorrect', 'exposure']),
   timestamp: z.string().min(1),
   detail: z.string().optional(),
+  rawInput: z.string().max(128).optional(),
+  normalizedInput: z.string().optional(),
+  audioStatus: z.enum(['played', 'fallback']).optional(),
   migratedFromVersion: z.number().int().positive().optional(),
 })
 export type LearningEvidence = z.infer<typeof LearningEvidenceSchema>

@@ -5,6 +5,8 @@ import {
   resolveQuestChangeActivity,
   resolveQuestEpilogueActivity,
   type ProgressiveLine,
+  type LanguageOrder,
+  type QuestDefinition,
   type SituationalPack,
 } from '../../../packages/content'
 import {
@@ -18,6 +20,7 @@ import {
   syncHud,
   withInteractPrompt,
 } from './hud'
+import { gradeOrder, orderSupport, type AudioStatus } from './language-order'
 import { showQuestMarker } from './events'
 import {
   gradeChoiceActivity,
@@ -52,6 +55,7 @@ import {
   getNextActivityForQuest,
   isSituationalNpcActive,
   issueActivityInstance,
+  issueOrderInstance,
   serializeGameState,
   type GameProgressState,
 } from './situational-rules'
@@ -75,6 +79,8 @@ const activePanelByPlayer = new Map<
     activityId?: string
     activityInstanceId?: string
     openedHelp: Set<HelpLevel>
+    audioStatus: AudioStatus
+    retry: boolean
   }
 >()
 
@@ -313,7 +319,14 @@ function makeBasePayload(
   state: GameProgressState,
   profile: LearningProfileState,
   opts: {
-    mode: 'dialogue' | 'shop' | 'choice' | 'complete'
+    mode: 'dialogue' | 'shop' | 'choice' | 'complete' | 'input'
+    canStartLanguage?: boolean
+    audioStatus?: AudioStatus
+    audioText?: string
+    supportText?: string
+    retryDraft?: string
+    retry?: boolean
+    openedHelp?: HelpLevel[]
     sceneKey: string
     questId?: string
     activityId?: string
@@ -340,6 +353,12 @@ function makeBasePayload(
 
   return {
     mode: opts.mode,
+    canStartLanguage: Boolean(opts.canStartLanguage),
+    audioText: opts.audioText ?? '',
+    audioStatus: opts.audioStatus ?? 'pending',
+    supportText: opts.supportText ?? '',
+    retryDraft: opts.retryDraft ?? '',
+    retry: Boolean(opts.retry),
     sceneKey: opts.sceneKey,
     questId: opts.questId ?? '',
     activityId: opts.activityId ?? '',
@@ -373,7 +392,7 @@ function makeBasePayload(
     canRefund: Boolean(opts.canRefund),
     helpLabels: pack.copy.helpLabels,
     actionLabels: pack.copy.actionLabels,
-    openedHelp: profile.helpOpenedByPack[pack.id]?.[opts.sceneKey] ?? [],
+    openedHelp: opts.openedHelp ?? profile.helpOpenedByPack[pack.id]?.[opts.sceneKey] ?? [],
     completeSummary:
       opts.mode === 'complete'
         ? {
@@ -427,14 +446,18 @@ export async function openSituationalNpc(
       questId: payload.questId,
       activityId: payload.activityId,
       activityInstanceId: payload.activityInstanceId,
-      openedHelp: sameInstance ? prev.openedHelp : new Set<HelpLevel>(),
+      openedHelp: sameInstance ? prev.openedHelp : new Set<HelpLevel>(payload.openedHelp),
+      audioStatus: payload.audioStatus,
+      retry: payload.retry,
     })
     gui.open(payload, { waitingAction: false, blockPlayerInput: true })
   }
 
-  gui.on('help', async (data: { sceneKey?: string; level?: string }) => {
+  gui.on('help', async (data: { sceneKey?: string; level?: string; activityInstanceId?: string }) => {
     const active = activePanelByPlayer.get(player.id)
     if (!active) return
+    if (active.npcId !== npcId || (data?.sceneKey && data.sceneKey !== active.sceneKey)) return
+    if (active.mode === 'input' && data?.activityInstanceId !== active.activityInstanceId) return
     const lvl = String(data?.level || '')
     if (
       lvl !== 'kana' &&
@@ -574,10 +597,103 @@ export async function openSituationalNpc(
     )
   })
 
+  function findOrder(current: GameProgressState) {
+    for (const quest of getAvailableQuestsForNpc(pack, current, npcId)) {
+      if (quest.kind !== 'side' || quest.activityIds.length !== 1) continue
+      const act = resolveActivityById(pack, quest.activityIds[0])
+      if (act?.kind === 'language-order' && act.status === 'active') return { quest, act }
+    }
+  }
+
+  function showOrder(
+    current: GameProgressState, quest: QuestDefinition, act: LanguageOrder,
+    audioStatus: AudioStatus, retry: boolean, openedHelp: HelpLevel[], retryDraft = ''
+  ) {
+    const currentProfile = getOrLoadLearningProfile(pack)
+    openPayload(makeBasePayload(pack, current, currentProfile, {
+      mode: 'input', sceneKey: 'quest.language.order', title: quest.title,
+      activityId: act.id, questId: quest.id,
+      activityInstanceId: current.pendingActivity!.activityInstanceId,
+      lines: act.lines, audioText: act.audioText, audioStatus, retry, openedHelp, retryDraft,
+      supportText: orderSupport(pack, act, currentProfile.evidenceLog),
+      feedbackLine: retry ? act.wrongFeedback : null,
+      feedbackStatus: retry ? 'wrong' : '',
+    }))
+  }
+
+  function issueOrder(current: GameProgressState, quest: QuestDefinition, act: LanguageOrder) {
+    const next = issueOrderInstance(current, { questId: quest.id, activityId: act.id, npcId })
+    setSituationalState(player, next)
+    return next
+  }
+
+  function currentOrder(id: unknown) {
+    const active = activePanelByPlayer.get(player.id)
+    const current = getSituationalState(player)
+    const pending = current.pendingActivity
+    if (!active || active.mode !== 'input' || active.npcId !== npcId ||
+        !pending || pending.npcId !== npcId || !id || id !== pending.activityInstanceId ||
+        id !== active.activityInstanceId || current.consumedActivityInstanceIds.includes(id)) return
+    const order = findOrder(current)
+    if (!order || order.quest.id !== pending.questId || order.act.id !== pending.activityId) return
+    return { ...order, active, current, activityInstanceId: pending.activityInstanceId }
+  }
+
+  gui.on('start-language', () => {
+    const active = activePanelByPlayer.get(player.id)
+    const current = getSituationalState(player)
+    const order = findOrder(current)
+    if (!order || active?.sceneKey !== 'scene.epilogue.revisit' || active.npcId !== npcId) return
+    const { quest, act } = order
+    recordLinesExposure(pack, 'quest.language.order', act.lines)
+    showOrder(issueOrder(current, quest, act), quest, act, 'pending', false, [])
+  })
+
+  gui.on('audio-result', (data: { activityInstanceId?: string; result?: unknown }) => {
+    const order = currentOrder(data?.activityInstanceId)
+    if (!order || (data.result !== 'played' && data.result !== 'fallback')) return
+    const { active, current, quest, act } = order
+    // Text disclosure is sticky; late playback callbacks cannot undo it.
+    if (active.audioStatus === 'fallback' || active.audioStatus === data.result) return
+    showOrder(current, quest, act, data.result, active.retry, [...active.openedHelp])
+  })
+
+  gui.on('submit-input', async (data: { activityInstanceId?: string; value?: unknown }) => {
+    const order = currentOrder(data?.activityInstanceId)
+    if (!order) return
+    const { active, current, quest, act, activityInstanceId } = order
+    let nextProfile = getOrLoadLearningProfile(pack)
+    const grading = gradeOrder(pack, act, nextProfile.evidenceLog, {
+      activityInstanceId, value: data.value, audioStatus: active.audioStatus,
+      helpUsed: [...active.openedHelp], retry: active.retry,
+    })
+    const result = applyGradedActivityResult(pack, current, grading)
+    if (result.rejected) return
+    for (const draft of grading.evidenceDrafts) {
+      nextProfile = applyEvidenceToProfile(nextProfile, draft).profile
+    }
+    const lines = grading.ok ? act.correctFeedback : [act.wrongFeedback]
+    nextProfile = applyExposureToProfile(nextProfile, pack, 'quest.language.feedback', lines)
+    saveLearningProfile(nextProfile)
+    if (!grading.ok) {
+      showOrder(issueOrder(current, quest, act), quest, act,
+        active.audioStatus, true, [...active.openedHelp], String(data.value))
+      return
+    }
+    setSituationalState(player, result.state)
+    openPayload(makeBasePayload(pack, result.state, nextProfile, {
+      mode: 'complete', sceneKey: 'quest.language.complete', title: quest.title,
+      lines, completeTitle: quest.title, completeBody: act.completeBody,
+    }))
+    await saveSituationalCheckpoint(player, quest.title)
+  })
+
   gui.on('start-review', async () => {
+    const active = activePanelByPlayer.get(player.id)
+    if (active?.sceneKey !== 'scene.epilogue.revisit' || active.npcId !== npcId) return
     const current = getSituationalState(player)
     const available = getAvailableQuestsForNpc(pack, current, npcId)
-    const reviewQuest = available[0]
+    const reviewQuest = available.find((q) => q.kind === 'review')
     if (!reviewQuest) return
     const nextActId = getNextActivityForQuest(pack, current, reviewQuest.id)
     if (!nextActId) return
@@ -1047,7 +1163,7 @@ export async function openSituationalNpc(
     }
     if (state.errand.stage === 'completed') {
       const available = getAvailableQuestsForNpc(pack, state, npcId)
-      const hasReview = available.length > 0
+      const hasReview = available.some((q) => q.kind === 'review')
       profile = recordLinesExposure(
         pack,
         'scene.epilogue.revisit',
@@ -1059,6 +1175,7 @@ export async function openSituationalNpc(
           sceneKey: 'scene.epilogue.revisit',
           title: pack.scenes.epilogueAfterComplete.title,
           lines: pack.scenes.epilogueAfterComplete.lines,
+          canStartLanguage: Boolean(findOrder(state)),
           actionType: hasReview ? 'start-review' : 'close',
         })
       )

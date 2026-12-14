@@ -29,6 +29,8 @@ export {
   VocabGlossSchema,
   ContextualChoiceActivitySchema,
   ShopTransactionActivitySchema,
+  LanguageOrderSchema,
+  type LanguageOrder,
   ActivityDefinitionSchema,
   QuestStepSchema,
   QuestDefinitionSchema,
