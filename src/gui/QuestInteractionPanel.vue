@@ -414,6 +414,7 @@ function replayPrototype() {
         <ul class="cq-stats-list">
           <li>接触知识点：{{ completeSummary.stats.knowledgePointsSeenCount }} / {{ completeSummary.stats.knowledgePointsTotal }}</li>
           <li>独立 / 辅助答对证据：{{ completeSummary.stats.independentCorrectCount }} / {{ completeSummary.stats.assistedCorrectCount }}</li>
+          <li data-testid="transfer-activities">换场景运用：{{ completeSummary.stats.transferActivityCount }} 项（同一活动只计一次）</li>
           <li>间隔提取 / 累计学习证据：{{ completeSummary.stats.spacedRecallCount }} / {{ completeSummary.stats.totalEvidenceCount }}</li>
           <li>打开按需辅助次数：{{ completeSummary.stats.helpToggleCount }}（退换 {{ completeSummary.stats.refundCount }} 次）</li>
         </ul>

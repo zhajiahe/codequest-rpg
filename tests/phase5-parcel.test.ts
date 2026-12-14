@@ -59,6 +59,7 @@ test('NPC runtime: optional shop revisit after Kenji, transfer once, restored pr
     if (i === 2) await choose('parcel-east')
     await choose('parcel-north')
     assert.equal(panel.mode, 'complete')
+    assert.equal(panel.completeSummary.stats.transferActivityCount, 1)
     resetSituationalSession()
     snapshot = checkpoint
     const restored = getSituationalState(player)

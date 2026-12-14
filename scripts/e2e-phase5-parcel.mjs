@@ -15,6 +15,12 @@ export async function verifyParcel(page, { openNpcPanel, readUi, logStep }) {
   await click('[data-action=start-review]')
   await click('[data-choice-id=change-200]')
   await click('[data-choice-id=dir-east]')
+  const transferCount = async () => {
+    const text = await page.getByTestId('transfer-activities').innerText()
+    assert.match(text, /换场景运用：\d+ 项/)
+    return Number(text.match(/\d+/)[0])
+  }
+  const baseline = await transferCount()
   await finish()
   const { wallet, bag } = (await readUi(page)).badges
   const shop = async () => {
@@ -23,6 +29,7 @@ export async function verifyParcel(page, { openNpcPanel, readUi, logStep }) {
     assert.match(await offer.innerText(), /可提前练习.*下次复习/)
     await offer.click()
     await click('[data-choice-id=parcel-north]')
+    assert.equal(await transferCount(), baseline + 1, 'Only the first parcel adds a transfer activity')
     await finish()
     const badges = (await readUi(page)).badges
     assert.equal(badges.wallet, wallet)

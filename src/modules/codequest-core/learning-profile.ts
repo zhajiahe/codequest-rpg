@@ -484,6 +484,10 @@ export function summarizeLearningProfileForPack(
     knowledgePointsSeenCount: seenKps.length,
     knowledgePointsTotal: pack.knowledgePoints.filter((k) => k.status !== 'retired').length,
     totalEvidenceCount: packEvidence.length,
+    // Repeated orders can emit multiple transfer rows for the same new context.
+    // Count distinct activities, not attempts or presumed mastery.
+    transferActivityCount: new Set(packEvidence.filter(e => e.evidenceKind === 'transfer')
+      .map(e => e.activityId)).size,
     independentCorrectCount: correctAttempts('independent_correct'),
     assistedCorrectCount: correctAttempts('assisted_correct'),
     spacedRecallCount: packEvidence.filter(

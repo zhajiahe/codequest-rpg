@@ -93,6 +93,10 @@ export async function verifyLanguage(page, { openNpcPanel, readUi, logStep, resu
   await page.locator('.cq-feedback-card.wrong').waitFor()
   await page.locator('[data-testid=jp-input]:focus').waitFor()
   assert.equal(await input.inputValue(), wrong, 'Retry preserves the player’s original draft')
+  await input.fill(order)
+  await submit.click()
+  await page.getByText(/物品和数量都对。.*お願いします.*ください/).waitFor()
+  assert.equal(await input.inputValue(), order)
   await input.fill(variant)
   await input.evaluate(el => {
     // Record actions at the real UI boundary; this never modifies the game.
@@ -106,8 +110,8 @@ export async function verifyLanguage(page, { openNpcPanel, readUi, logStep, resu
   await complete.waitFor()
   const first = await evidence(page)
   const attempts = first.filter(e => e.ability === 'expression')
-  assert.deepEqual(attempts.map(e => e.rawInput), [wrong, variant])
-  assert.deepEqual(attempts.map(e => e.evidenceKind), ['incorrect', 'assisted_correct'])
+  assert.deepEqual(attempts.map(e => e.rawInput), [wrong, order, variant])
+  assert.deepEqual(attempts.map(e => e.evidenceKind), ['incorrect', 'incorrect', 'assisted_correct'])
   assert.ok(first.some(e => e.ability === 'reading'))
   assert.ok(!first.some(e => e.ability === 'listening'))
   logStep('phase3-fallback-retry-composition')

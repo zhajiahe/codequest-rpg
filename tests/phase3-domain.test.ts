@@ -122,3 +122,54 @@ test('E7: LAN-safe issuance, wrong retry, restored checkpoint, stale & duplicate
     assert.equal(applyEvidenceToProfile(answer.profile, draft).added, false)
   }
 })
+
+test('M3: distinguish a natural request from the target form without accepting a different order', () => {
+  for (const value of [act.audioText, 'リンゴ を ２つ おねがいします！']) {
+    const { profile, result } = run({ value })
+    assert.equal(result.ok, false)
+    assert.equal(profile.byAbility.expression.incorrectCount, 1)
+    assert.match(orderSupport(pack, act, profile.evidenceLog), /物品和数量都对。.*お願いします.*ください/)
+    const fixed = run({ activityInstanceId: 'fixed', retry: true }, profile)
+    assert.equal(fixed.profile.byAbility.expression.assistedCorrectCount, 1)
+    assert.doesNotMatch(orderSupport(pack, act, fixed.profile.evidenceLog), /物品和数量都对/)
+  }
+  for (const value of ['りんごを三つお願いします', 'みかんを二つお願いします', 'お願いします']) {
+    assert.equal(orderSupport(pack, act, run({ value }).profile.evidenceLog), act.support.expression)
+  }
+})
+
+test('M2: shop → note transfer is earned once per target, even after restoring the profile', () => {
+  const shop = pack.activities.find(a => a.kind === 'shop-transaction')!
+  const purchase = gradeShopActivity(pack, shop, {
+    activityInstanceId: 'purchase', itemId: pack.quest.targetItemId,
+    quantity: pack.quest.targetQuantity, helpUsed: [], timestamp: start.toISOString(),
+  }, pack.quest)
+  const initial = applyEvidenceToProfile(createInitialLearningProfile(), purchase.evidenceDrafts[0]).profile
+  const first = run({}, initial).profile
+  const transfer = first.evidenceLog.find(e => e.evidenceKind === 'transfer')!
+  assert.equal(first.byAbility.vocab.transferCount, 1)
+  const replay = run({ activityInstanceId: 'replay' }, first, 1000)
+  assert.ok(replay.result.ok)
+  assert.equal(replay.profile.byAbility.vocab.transferCount, 1)
+  assert.equal(replay.profile.byAbility.expression.independentCorrectCount, 2)
+  const restored = LearningProfileStateSchema.parse(JSON.parse(JSON.stringify(replay.profile)))
+  const later = run({ activityInstanceId: 'later' }, restored, 86_401_000)
+  assert.equal(later.profile.byAbility.vocab.transferCount, 1)
+  assert.equal(later.profile.byAbility.expression.spacedRecallCount, 1)
+  assert.deepEqual(later.profile.evidenceLog.filter(e => e.evidenceKind === 'transfer'), [transfer])
+  const extra = 'jp.n5.vocab.mikan'
+  const extended = { ...act, knowledgePointIds: [...act.knowledgePointIds, extra] }
+  const priorPurchase = initial.evidenceLog[0]
+  const partial = gradeOrder(pack, extended, [
+    { ...priorPurchase, knowledgePointIds: [...priorPurchase.knowledgePointIds, extra] }, transfer,
+  ], { ...attempt, activityInstanceId: 'partial' })
+  assert.deepEqual(partial.evidenceDrafts.find(d => d.evidenceKind === 'transfer')?.knowledgePointIds, [extra])
+  for (const other of [
+    { packId: 'another-pack' }, { activityId: 'another-note' }, { activityRevision: act.revision + 1 },
+    { ability: 'reading' as const }, { knowledgePointIds: ['jp.n5.vocab.mikan'] },
+  ]) {
+    const log = [...initial.evidenceLog, { ...transfer, ...other }]
+    const result = gradeOrder(pack, act, log, { ...attempt, activityInstanceId: 'new' })
+    assert.ok(result.evidenceDrafts.some(d => d.evidenceKind === 'transfer'))
+  }
+})
