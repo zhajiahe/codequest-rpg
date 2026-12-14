@@ -535,7 +535,18 @@ try {
   if (rawAfterCorrupt !== corruptedPayload) {
     throw new Error('Corrupted save was modified or overwritten!')
   }
-  logStep('future-and-corrupted-save-preservation-verified')
+  const protection = page.waitForEvent('console', {
+    predicate: (msg) => msg.text().includes('situational checkpoint save failed')
+      && msg.text().includes('存档受保护'),
+  })
+  await page.locator('.cq-title button.cq-primary').click()
+  await protection
+  await page.locator('.cq-objectives').waitFor()
+  const afterFreshRun = await page.evaluate(k => localStorage.getItem(k), primarySaveKey)
+  if (afterFreshRun !== corruptedPayload) {
+    throw new Error('New Game overwrote the original corrupted save')
+  }
+  logStep('future-and-corrupted-save-preservation-verified', { protectedAfterNewGame: true })
 
   console.log('PASS: Phase 2 Core Domain & Save real-path E2E (v1 migration, review practice evidence, new-game preservation, future/corrupted guard)')
   await browser.close()

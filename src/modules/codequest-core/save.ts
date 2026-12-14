@@ -59,16 +59,20 @@ export class CodequestSaveStorageStrategy extends LocalStorageSaveStorageStrateg
 
     const storage = getBrowserStorage()
     if (storage) {
-      let slots: any[] = []
-      try {
-        const raw = storage.getItem(storageKey)
-        if (raw) {
-          const parsed = JSON.parse(raw)
-          if (Array.isArray(parsed)) slots = parsed
+      // New-game and automatic checkpoints can write without a successful
+      // title inspection. Recheck the actual storage, not a stale diagnostic.
+      if (isSituationalPack(pack)) {
+        const prior = loadAndMigrateSaveFromStorage(
+          storage, pack, storageKey, sharedLearningStore, index
+        )
+        if (!prior.ok) {
+          lastLoadDiagnostics.set(pack.id, prior)
+          throw new Error('存档受保护，本次进度未保存。请恢复备份或使用兼容版本后重试。')
         }
-      } catch {
-        slots = []
       }
+      const raw = storage.getItem(storageKey)
+      const slots = raw == null ? [] : JSON.parse(raw)
+      if (!Array.isArray(slots)) throw new Error('Invalid save array; original preserved')
       slots[index] = {
         ...(slots[index] ?? {}),
         ...meta,

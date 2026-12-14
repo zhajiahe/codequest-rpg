@@ -492,7 +492,7 @@ export function loadAndMigrateSaveFromStorage(
   let rawSlotsText: string | null = null
   for (const k of candidateKeys) {
     const val = storage.getItem(k)
-    if (val != null && val !== '') {
+    if (val != null) {
       sourceKey = k
       rawSlotsText = val
       break

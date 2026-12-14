@@ -56,6 +56,7 @@ import {
   isSituationalNpcActive,
   issueActivityInstance,
   issueOrderInstance,
+  issueFreshActivityInstance,
   serializeGameState,
   type GameProgressState,
 } from './situational-rules'
@@ -320,6 +321,7 @@ function makeBasePayload(
   profile: LearningProfileState,
   opts: {
     mode: 'dialogue' | 'shop' | 'choice' | 'complete' | 'input'
+    sideChoices?: Array<{ id: string; title: string }>
     canStartLanguage?: boolean
     audioStatus?: AudioStatus
     audioText?: string
@@ -353,6 +355,7 @@ function makeBasePayload(
 
   return {
     mode: opts.mode,
+    sideChoices: opts.sideChoices ?? [],
     canStartLanguage: Boolean(opts.canStartLanguage),
     audioText: opts.audioText ?? '',
     audioStatus: opts.audioStatus ?? 'pending',
@@ -457,7 +460,7 @@ export async function openSituationalNpc(
     const active = activePanelByPlayer.get(player.id)
     if (!active) return
     if (active.npcId !== npcId || (data?.sceneKey && data.sceneKey !== active.sceneKey)) return
-    if (active.mode === 'input' && data?.activityInstanceId !== active.activityInstanceId) return
+    if ((active.mode === 'input' || active.mode === 'choice') && data?.activityInstanceId !== active.activityInstanceId) return
     const lvl = String(data?.level || '')
     if (
       lvl !== 'kana' &&
@@ -688,44 +691,47 @@ export async function openSituationalNpc(
     await saveSituationalCheckpoint(player, quest.title)
   })
 
-  gui.on('start-review', async () => {
+  function startChoiceQuest(kind: 'review' | 'side', questId?: string) {
     const active = activePanelByPlayer.get(player.id)
     if (active?.sceneKey !== 'scene.epilogue.revisit' || active.npcId !== npcId) return
     const current = getSituationalState(player)
     const available = getAvailableQuestsForNpc(pack, current, npcId)
-    const reviewQuest = available.find((q) => q.kind === 'review')
-    if (!reviewQuest) return
-    const nextActId = getNextActivityForQuest(pack, current, reviewQuest.id)
+    const selectedQuest = available.find(q => q.kind === kind && (kind === 'review' || q.id === questId))
+    if (!selectedQuest) return
+    const nextActId = getNextActivityForQuest(pack, current, selectedQuest.id)
     if (!nextActId) return
     const act = resolveActivityById(pack, nextActId)
     if (!act || act.kind !== 'contextual-choice') return
 
-    const issued = issueActivityInstance(current, {
-      questId: reviewQuest.id,
+    const issued = issueFreshActivityInstance(current, {
+      questId: selectedQuest.id,
       activityId: act.id,
       npcId,
     })
     setSituationalState(player, issued.state)
 
-    const introLines = [...(reviewQuest.introLines ?? []), ...act.lines]
+    const introLines = [...(selectedQuest.introLines ?? []), ...act.lines]
     const currentProfile = recordLinesExposure(
       pack,
-      `review.${reviewQuest.id}.${act.id}`,
+      `${kind}.${selectedQuest.id}.${act.id}`,
       introLines
     )
     openPayload(
       makeBasePayload(pack, issued.state, currentProfile, {
         mode: 'choice',
-        sceneKey: `quest.review.${act.id}`,
-        questId: reviewQuest.id,
+        sceneKey: `quest.${kind}.${act.id}`,
+        questId: selectedQuest.id,
         activityId: act.id,
         activityInstanceId: issued.activityInstanceId,
-        title: reviewQuest.title,
+        title: selectedQuest.title,
+        openedHelp: [],
         lines: introLines,
         choices: act.choices,
       })
     )
-  })
+  }
+  gui.on('start-review', () => startChoiceQuest('review'))
+  gui.on('start-side', (data: { questId?: string }) => startChoiceQuest('side', data?.questId))
 
   gui.on(
     'choice',
@@ -742,8 +748,9 @@ export async function openSituationalNpc(
         return
       }
       if (
-        data?.activityInstanceId &&
-        data.activityInstanceId !== pending.activityInstanceId
+        active.mode !== 'choice' || active.npcId !== npcId || pending.npcId !== npcId ||
+        active.questId !== pending.questId || active.activityId !== pending.activityId ||
+        data?.activityInstanceId !== pending.activityInstanceId
       ) {
         return
       }
@@ -755,13 +762,12 @@ export async function openSituationalNpc(
       }
 
       let currentProfile = getOrLoadLearningProfile(pack)
-      const mergedHelp = [
-        ...new Set([...(data?.helpUsed ?? []), ...active.openedHelp]),
-      ]
+      const mergedHelp = [...active.openedHelp]
       const grading = gradeChoiceActivity(pack, activity, {
         questId: quest.id,
         activityInstanceId: pending.activityInstanceId,
         choiceId: String(data?.choiceId || ''),
+        retry: active.retry,
         helpUsed: mergedHelp,
       })
 
@@ -773,13 +779,16 @@ export async function openSituationalNpc(
 
       const ruleRes = applyGradedActivityResult(pack, current, grading)
       if (ruleRes.rejected) {
-        saveLearningProfile(currentProfile)
         return
       }
 
-      setSituationalState(player, ruleRes.state)
-
       if (!grading.ok) {
+        // A correction is help, not an independent recall. Rotate the attempt
+        // before accepting another click, without dropping the opened hints.
+        const retry = issueFreshActivityInstance(ruleRes.state, {
+          questId: quest.id, activityId: activity.id, npcId,
+        })
+        setSituationalState(player, retry.state)
         if (grading.feedbackLine) {
           currentProfile = applyExposureToProfile(
             currentProfile,
@@ -790,12 +799,14 @@ export async function openSituationalNpc(
         }
         saveLearningProfile(currentProfile)
         openPayload(
-          makeBasePayload(pack, ruleRes.state, currentProfile, {
+          makeBasePayload(pack, retry.state, currentProfile, {
             mode: 'choice',
             sceneKey: active.sceneKey,
             questId: quest.id,
             activityId: activity.id,
-            activityInstanceId: pending.activityInstanceId,
+            activityInstanceId: retry.activityInstanceId,
+            retry: true,
+            openedHelp: mergedHelp,
             title:
               quest.kind === 'main' && activity.id === changeAct.id
                 ? pack.scenes.requesterIntro.title
@@ -811,6 +822,7 @@ export async function openSituationalNpc(
         return
       }
 
+      setSituationalState(player, ruleRes.state)
       // Correct choice!
       if (grading.feedbackLines?.length) {
         currentProfile = applyExposureToProfile(
@@ -860,7 +872,7 @@ export async function openSituationalNpc(
         const nextActId = getNextActivityForQuest(pack, ruleRes.state, quest.id)
         const nextAct = nextActId ? resolveActivityById(pack, nextActId) : undefined
         if (nextAct && nextAct.kind === 'contextual-choice') {
-          const nextIssued = issueActivityInstance(ruleRes.state, {
+          const nextIssued = issueFreshActivityInstance(ruleRes.state, {
             questId: quest.id,
             activityId: nextAct.id,
             npcId,
@@ -881,6 +893,7 @@ export async function openSituationalNpc(
               activityId: nextAct.id,
               activityInstanceId: nextIssued.activityInstanceId,
               title: quest.title,
+              openedHelp: [],
               lines: [...(grading.feedbackLines ?? []), ...nextAct.lines],
               choices: nextAct.choices,
             })
@@ -898,18 +911,23 @@ export async function openSituationalNpc(
         )
       }
       saveLearningProfile(currentProfile)
+      const side = quest.kind === 'side'
+      const reward = pack.items.find(item => item.id === quest.oneTimeRewardId &&
+        !current.claimedRewardIds.includes(item.id))
       await saveSituationalCheckpoint(player, quest.title)
       openPayload(
         makeBasePayload(pack, ruleRes.state, currentProfile, {
           mode: 'complete',
-          sceneKey: 'quest.review.complete',
-          title: pack.copy.reviewTitle,
+          sceneKey: side ? 'quest.side.complete' : 'quest.review.complete',
+          title: side ? quest.title : pack.copy.reviewTitle,
           lines: [
             ...(grading.feedbackLines ?? []),
             ...(quest.completionLines ?? []),
           ],
-          completeTitle: pack.copy.reviewTitle,
-          completeBody: pack.copy.reviewCompleteSummary,
+          completeTitle: side ? quest.title : pack.copy.reviewTitle,
+          completeBody: side
+            ? [reward && `收到：${reward.meaningZh}。`, '委托完成。回到茶亭，可继续复习或查看新委托。'].filter(Boolean).join('')
+            : pack.copy.reviewCompleteSummary,
         })
       )
     }
@@ -1163,18 +1181,31 @@ export async function openSituationalNpc(
     }
     if (state.errand.stage === 'completed') {
       const available = getAvailableQuestsForNpc(pack, state, npcId)
+      const sideChoices = available.filter(q => {
+        if (q.kind !== 'side') return false
+        const id = getNextActivityForQuest(pack, state, q.id)
+        return id && resolveActivityById(pack, id)?.kind === 'contextual-choice'
+      }).map(({ id, title }) => ({ id, title }))
+      // A finished one-shot errand leaves a visible trace on subsequent visits.
+      const lastDelivery = pack.quests.filter(q =>
+        q.kind === 'side' && !q.repeatable && q.status !== 'retired' &&
+        q.triggerNpcId === npcId && q.completionLines?.length &&
+        state.quests[q.id]?.status === 'completed'
+      ).sort((a, b) => b.order - a.order)[0]
+      const revisitLines = lastDelivery?.completionLines ?? pack.scenes.epilogueAfterComplete.lines
       const hasReview = available.some((q) => q.kind === 'review')
       profile = recordLinesExposure(
         pack,
         'scene.epilogue.revisit',
-        pack.scenes.epilogueAfterComplete.lines
+        revisitLines
       )
       openPayload(
         makeBasePayload(pack, state, profile, {
           mode: 'dialogue',
           sceneKey: 'scene.epilogue.revisit',
           title: pack.scenes.epilogueAfterComplete.title,
-          lines: pack.scenes.epilogueAfterComplete.lines,
+          lines: revisitLines,
+          sideChoices,
           canStartLanguage: Boolean(findOrder(state)),
           actionType: hasReview ? 'start-review' : 'close',
         })

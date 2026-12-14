@@ -17,12 +17,15 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { TiledParser } from '@canvasengine/tiled'
+import { guardLocalNetwork } from './e2e-local-network.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
 const tiledDir = path.join(root, 'src', 'tiled')
 const baseOrigin = (process.env.CQ_ORIGIN || 'http://localhost:5173').replace(/\/$/, '')
 const packId = 'jp-sakura-village'
+const localNetworkOnly = process.argv.includes('--local-network-only')
+const blockedOrigins = new Set()
 const primarySaveKey = `codequest-save-${packId}`
 const learningProfileKey = 'codequest-learning-profile'
 const resultsDir = path.join(root, 'test-results', 'e2e')
@@ -487,7 +490,12 @@ activeBrowser = browser
 
 try {
   // ===== Part A: Desktop Full Real-Path Playthrough =====
-  const page = await browser.newPage({ viewport: { width: 800, height: 450 } })
+  const desktopCtx = await browser.newContext({
+    viewport: { width: 800, height: 450 },
+    ...(localNetworkOnly && { serviceWorkers: 'block' }),
+  })
+  if (localNetworkOnly) await guardLocalNetwork(desktopCtx, baseOrigin, blockedOrigins)
+  const page = await desktopCtx.newPage()
   activePage = page
   page.setDefaultTimeout(20000)
   page.on('pageerror', (err) => pageErrors.push(String(err)))
@@ -673,14 +681,16 @@ try {
     const { verifyLanguage } = await import('./e2e-phase3-language.mjs')
     await verifyLanguage(page, { openNpcPanel, readUi, logStep, resultsDir })
   }
-  await page.close()
+  await desktopCtx.close()
 
   // ===== Part B: Mobile Touch Viewport Verification (390×844, hasTouch: true) =====
   const mobileCtx = await browser.newContext({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     isMobile: true,
+    ...(localNetworkOnly && { serviceWorkers: 'block' }),
   })
+  if (localNetworkOnly) await guardLocalNetwork(mobileCtx, baseOrigin, blockedOrigins)
   const mobilePage = await mobileCtx.newPage()
   activePage = mobilePage
   mobilePage.setDefaultTimeout(20000)
@@ -723,6 +733,10 @@ try {
     afterY: afterTouch.y,
   })
   await mobileCtx.close()
+
+  if (localNetworkOnly) {
+    logStep('local-network-only-complete', { blocked: [...blockedOrigins].sort() })
+  }
 
   const badTilesets = pageErrors.filter((e) => /tilesets is not iterable/i.test(e))
   if (badTilesets.length > 0) {

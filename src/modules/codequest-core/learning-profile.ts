@@ -526,7 +526,7 @@ export class LearningProfileStore {
       return { ok: true, profile: createInitialLearningProfile(), isNew: true }
     }
     const raw = storage.getItem(this.key)
-    if (raw == null || raw === '') {
+    if (raw == null) {
       return { ok: true, profile: createInitialLearningProfile(), isNew: true }
     }
 
@@ -603,6 +603,12 @@ export class LearningProfileStore {
       return { ok: true }
     }
 
+    // Exposure and help events may follow a failed load and an in-memory
+    // fallback profile. Never let that fallback replace unreadable history.
+    const prior = this.load(storage)
+    if (!prior.ok) {
+      return { ok: false, reason: 'write_failed', previousPreserved: true, error: prior.error }
+    }
     const prevRaw = storage.getItem(this.key)
     const serialized = JSON.stringify(checked.data)
     try {

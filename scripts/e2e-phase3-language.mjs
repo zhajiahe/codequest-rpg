@@ -153,5 +153,9 @@ export async function verifyLanguage(page, { openNpcPanel, readUi, logStep, resu
   await page.locator('.cq-objectives').waitFor()
   assert.deepEqual(await evidence(page), all)
   logStep('phase3-touch-played-reload', { simulatedSpeech: true, simulatedIME: true })
+  const { verifyTea } = await import('./e2e-phase4-tea.mjs')
+  await verifyTea(page, { tap, logStep })
+  const { verifyFestival } = await import('./e2e-phase4-n4.mjs')
+  await verifyFestival(page, { tap, logStep })
   await cdp.detach()
 }

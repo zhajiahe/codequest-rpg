@@ -5,6 +5,7 @@ import { playCue } from './audio'
 
 const props = defineProps({
   mode: { type: String, default: 'dialogue' }, // dialogue | shop | choice | input | complete
+  sideChoices: { type: Array, default: () => [] },
   canStartLanguage: Boolean,
   audioText: String,
   audioStatus: { type: String, default: 'pending' },
@@ -454,6 +455,17 @@ function replayPrototype() {
           @click="startReview"
         >
           {{ actionLabels.startReview }}
+        </button>
+        <button
+          v-for="quest in sideChoices"
+          :key="quest.id"
+          type="button"
+          class="cq-btn-primary"
+          data-action="start-side"
+          :data-quest-id="quest.id"
+          @click="rpgGuiInteraction('cq-quest-scene', 'start-side', { questId: quest.id })"
+        >
+          {{ quest.title }}
         </button>
         <button
           v-if="canStartLanguage"

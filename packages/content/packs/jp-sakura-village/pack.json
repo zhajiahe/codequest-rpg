@@ -2,7 +2,7 @@
   "packKind": "japanese-rpg",
   "id": "jp-sakura-village",
   "topic": "日语 N5 冒险 · 初到樱花村",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "targetAudience": "已掌握五十音、正在学习 N5 基础表达的中文母语玩家",
   "learningGoals": [
     "结合村口告示与村民对话中的方位、物品和单价信息完成跑腿任务",
@@ -42,6 +42,18 @@
     "licenseNote": "Original Japanese N5 pedagogical dialogue authored for CodeQuest RPG; reuses Pipoya BaseChip visual assets documented in docs/assets-licenses.md."
   },
   "knowledgePoints": [
+    {
+      "id": "jp.n4.grammar.te-oku",
+      "category": "grammar",
+      "level": "N4",
+      "label": "〜ておく（事先做好）",
+      "summaryZh": "为了之后的事，提前完成准备动作。",
+      "prerequisites": [
+        "jp.n5.grammar.wo-kudasai"
+      ],
+      "revision": 1,
+      "status": "active"
+    },
     {
       "id": "jp.n5.expression.shop-note",
       "category": "expression",
@@ -184,6 +196,15 @@
       "nameJp": "さくらもち",
       "reading": "さくらもち",
       "meaningZh": "樱饼（谢礼）",
+      "unitPriceYen": 0,
+      "counterJp": "ひとつ",
+      "forSale": false
+    },
+    {
+      "id": "item.apple_tea",
+      "nameJp": "りんごちゃ",
+      "reading": "りんごちゃ",
+      "meaningZh": "苹果茶（茶亭谢礼）",
       "unitPriceYen": 0,
       "counterJp": "ひとつ",
       "forSale": false
@@ -509,6 +530,94 @@
       "status": "active"
     },
     {
+      "id": "act.sakura.festival-prep",
+      "kind": "contextual-choice",
+      "ability": "reading",
+      "revision": 1,
+      "knowledgePointIds": [
+        "jp.n4.grammar.te-oku"
+      ],
+      "lines": [
+        {
+          "id": "line.festival.request",
+          "speaker": "けんじ",
+          "jp": "明日の祭りは朝早く始まります。今夜、広場に椅子を並べておいてください。",
+          "kana": "あしたのまつりはあさはやくはじまります。こんや、ひろばにいすをならべておいてください。",
+          "translation": "明天的祭典一早就开始。请今晚提前把椅子在广场上摆好。",
+          "grammar": "並べて＋おいて＋ください：请为后面的事提前摆好。",
+          "vocab": [
+            {
+              "term": "並べる",
+              "reading": "ならべる",
+              "meaning": "排列、摆放"
+            }
+          ],
+          "knowledgePointIds": [
+            "jp.n4.grammar.te-oku"
+          ],
+          "auditNote": "Original dialogue; preparatory V-ておく. Independent human review pending."
+        }
+      ],
+      "choices": [
+        {
+          "id": "chairs-later",
+          "labelJp": "今夜は椅子を運んで、明日の朝、並べます。",
+          "reading": "こんやはいすをはこんで、あしたのあさ、ならべます。"
+        },
+        {
+          "id": "chairs-ready",
+          "labelJp": "今夜、椅子を並べて、そのままにします。",
+          "reading": "こんや、いすをならべて、そのままにします。"
+        },
+        {
+          "id": "chairs-clear",
+          "labelJp": "今夜、椅子を並べて、すぐに片付けます。",
+          "reading": "こんや、いすをならべて、すぐにかたづけます。"
+        }
+      ],
+      "correctChoiceId": "chairs-ready",
+      "wrongFeedback": {
+        "id": "line.festival.retry",
+        "speaker": "けんじ",
+        "jp": "朝は時間がありません。お客さんがすぐに座れるようにお願いします。",
+        "kana": "あさはじかんがありません。おきゃくさんがすぐにすわれるようにおねがいします。",
+        "translation": "早上没时间了。请让客人一来就能坐下。",
+        "grammar": "要看准备的结果：明早人们到了，椅子能直接用吗？",
+        "vocab": [
+          {
+            "term": "座れる",
+            "reading": "すわれる",
+            "meaning": "能坐下"
+          }
+        ],
+        "knowledgePointIds": [
+          "jp.n4.grammar.te-oku"
+        ],
+        "auditNote": "Original dialogue; preparatory V-ておく. Independent human review pending."
+      },
+      "correctFeedback": [
+        {
+          "id": "line.festival.thanks",
+          "speaker": "けんじ",
+          "jp": "助かります！では、私は旗を飾ります。",
+          "kana": "たすかります！では、わたしははたをかざります。",
+          "translation": "帮大忙了！那我去挂旗子。",
+          "grammar": "「では」引出分工中的下一步。",
+          "vocab": [
+            {
+              "term": "旗",
+              "reading": "はた",
+              "meaning": "旗子"
+            }
+          ],
+          "knowledgePointIds": [
+            "jp.n4.grammar.te-oku"
+          ],
+          "auditNote": "Original dialogue; preparatory V-ておく. Independent human review pending."
+        }
+      ]
+    },
+    {
       "id": "act.sakura.orchard-order",
       "kind": "language-order",
       "ability": "expression",
@@ -589,17 +698,17 @@
       "wrongFeedback": {
         "id": "line.orchard.retry",
         "speaker": "けんじ",
-        "jp": "品物と数をもう一度確認してください。",
-        "kana": "しなものとかずをもういちどかくにんしてください。",
+        "jp": "しなものと かずと かきかたを もういちど かくにんしてください。",
+        "kana": "しなものと かずと かきかたを もういちど かくにんしてください。",
         "vocab": [
           {
-            "term": "数",
+            "term": "かず",
             "reading": "かず",
             "meaning": "数量"
           }
         ],
-        "grammar": "订单还没寄出。核对物品和数量，练习指定的「を…つください」句型。",
-        "translation": "请再确认一下物品和数量。",
+        "grammar": "请核对物品和数量。「お願いします」也礼貌，但这里练习「物品を＋数量（つ）＋ください」。",
+        "translation": "请再核对一下物品、数量和写法。",
         "knowledgePointIds": [
           "jp.n5.grammar.wo-kudasai"
         ],
@@ -626,7 +735,96 @@
           "auditNote": "Original polite shop dialogue; human language review pending."
         }
       ],
-      "completeBody": "水果店收到了你的订单，两个苹果会直接送到健司家。"
+      "completeBody": "水果店已接单。回到茶亭，找健司确认送货地点；已收货后可随时重练。"
+    },
+    {
+      "id": "act.sakura.tea-delivery",
+      "kind": "contextual-choice",
+      "ability": "reading",
+      "revision": 1,
+      "knowledgePointIds": [
+        "jp.n5.vocab.directions"
+      ],
+      "lines": [
+        {
+          "id": "line.tea.ask",
+          "speaker": "けんじ",
+          "jp": "りんごは いえではなく、ここの ちゃやに おねがいします。ちゃやは むらの にしに あります。",
+          "kana": "りんごは いえではなく、ここの ちゃやに おねがいします。ちゃやは むらの にしに あります。",
+          "vocab": [
+            {
+              "term": "ちゃや",
+              "reading": "ちゃや",
+              "meaning": "茶亭"
+            }
+          ],
+          "grammar": "「A ではなく、B」表示不是 A 而是 B。替健司挑一张新的送货单。",
+          "translation": "苹果请送到这里的茶亭，不要送到家里。茶亭在村西。",
+          "knowledgePointIds": [
+            "jp.n5.vocab.directions"
+          ],
+          "auditNote": "Original situational dialogue. Human language review pending."
+        }
+      ],
+      "choices": [
+        {
+          "id": "tea-east",
+          "labelJp": "ひがしの おみせへ",
+          "reading": "ひがしの おみせへ"
+        },
+        {
+          "id": "tea-west",
+          "labelJp": "にしの ちゃやへ",
+          "reading": "にしの ちゃやへ"
+        },
+        {
+          "id": "tea-home",
+          "labelJp": "けんじさんの いえへ",
+          "reading": "けんじさんの いえへ"
+        }
+      ],
+      "correctChoiceId": "tea-west",
+      "wrongFeedback": {
+        "id": "line.tea.retry",
+        "speaker": "けんじ",
+        "jp": "まだ まにあいますよ。ちゃやは どこに ありますか。",
+        "kana": "まだ まにあいますよ。ちゃやは どこに ありますか。",
+        "vocab": [
+          {
+            "term": "まにあいます",
+            "reading": "まにあいます",
+            "meaning": "来得及"
+          }
+        ],
+        "grammar": "留意「にし」的方向，店铺是出发地。",
+        "translation": "还来得及。茶亭在哪里呢？",
+        "knowledgePointIds": [
+          "jp.n5.vocab.directions"
+        ],
+        "auditNote": "Original situational dialogue. Human language review pending."
+      },
+      "correctFeedback": [
+        {
+          "id": "line.tea.ok",
+          "speaker": "けんじ",
+          "jp": "りんごが ふたつ とどきました！",
+          "kana": "りんごが ふたつ とどきました！",
+          "vocab": [
+            {
+              "term": "とどきました",
+              "reading": "とどきました",
+              "meaning": "送到了"
+            }
+          ],
+          "grammar": "「ました」表示动作已经发生。",
+          "translation": "两个苹果送到了！",
+          "knowledgePointIds": [
+            "jp.n5.vocab.directions"
+          ],
+          "auditNote": "Original situational dialogue. Human language review pending."
+        }
+      ],
+      "status": "active"
     }
   ],
   "quests": [
@@ -738,6 +936,51 @@
       "status": "active"
     },
     {
+      "id": "quest.sakura.festival-prep",
+      "order": 40,
+      "title": "N4 体验 · 祭典前夜",
+      "kind": "side",
+      "prerequisites": [
+        "quest.sakura.tea-delivery"
+      ],
+      "npcIds": [
+        "npc-sakura-kenji"
+      ],
+      "triggerNpcId": "npc-sakura-kenji",
+      "activityIds": [
+        "act.sakura.festival-prep"
+      ],
+      "repeatable": false,
+      "steps": [
+        {
+          "id": "step.festival.chairs",
+          "order": 0,
+          "objectiveText": "和健司商量祭典的座椅安排"
+        }
+      ],
+      "completionLines": [
+        {
+          "id": "line.festival.ready",
+          "speaker": "けんじ",
+          "jp": "椅子がきれいに並んでいますね。これで明日の準備は終わりです。",
+          "kana": "いすがきれいにならんでいますね。これであしたのじゅんびはおわりです。",
+          "translation": "椅子摆得真整齐。这样明天的准备工作就完成了。",
+          "grammar": "「並んでいます」说明摆好之后的状态。",
+          "vocab": [
+            {
+              "term": "準備",
+              "reading": "じゅんび",
+              "meaning": "准备"
+            }
+          ],
+          "knowledgePointIds": [
+            "jp.n4.grammar.te-oku"
+          ],
+          "auditNote": "Original dialogue; preparatory V-ておく. Independent human review pending."
+        }
+      ]
+    },
+    {
       "id": "quest.sakura.orchard-order",
       "order": 2,
       "title": "健司的留言 · 水果店订单",
@@ -758,6 +1001,52 @@
           "id": "step.orchard.order",
           "order": 0,
           "objectiveText": "听健司的留言，给水果店写订单"
+        }
+      ]
+    },
+    {
+      "id": "quest.sakura.tea-delivery",
+      "order": 3,
+      "title": "茶亭收货 · 改送到哪里？",
+      "kind": "side",
+      "prerequisites": [
+        "quest.sakura.orchard-order"
+      ],
+      "npcIds": [
+        "npc-sakura-kenji"
+      ],
+      "triggerNpcId": "npc-sakura-kenji",
+      "activityIds": [
+        "act.sakura.tea-delivery"
+      ],
+      "repeatable": false,
+      "oneTimeRewardId": "item.apple_tea",
+      "steps": [
+        {
+          "id": "step.tea.delivery",
+          "order": 0,
+          "objectiveText": "为健司改送苹果"
+        }
+      ],
+      "completionLines": [
+        {
+          "id": "line.tea.welcome",
+          "speaker": "けんじ",
+          "jp": "どうぞ、りんごちゃです。はなこさんも いっしょに のみましょう。",
+          "kana": "どうぞ、りんごちゃです。はなこさんも いっしょに のみましょう。",
+          "vocab": [
+            {
+              "term": "りんごちゃ",
+              "reading": "りんごちゃ",
+              "meaning": "苹果茶"
+            }
+          ],
+          "grammar": "「いっしょに〜ましょう」邀请对方一起做某事。",
+          "translation": "请用苹果茶。花子也一起来喝吧。",
+          "knowledgePointIds": [
+            "jp.n5.vocab.directions"
+          ],
+          "auditNote": "Original situational dialogue. Human language review pending."
         }
       ]
     }
@@ -1192,13 +1481,13 @@
   },
   "copy": {
     "hubName": "樱花村（さくらむら）",
-    "titleKicker": "日语学习 RPG · 阶段 2 核心领域与独立存档",
+    "titleKicker": "日语冒险 · N5 第一章",
     "titleHeading": "初到樱花村",
     "titleDescription": "读村口告示、听懂村民委托、到商店挑选物品并带回找零——用日语完成真实世界目标。",
-    "titlePrototypeNote": "独立学习档案与剧情存档已分离（新游戏不清空学习记录），支持按需假名/词义/语法/中文辅助与安全旧档迁移。",
+    "titlePrototypeNote": "读不懂时可展开假名、词义和译文。新游戏只重开剧情，保留学习记录。",
     "learningProfilePreserved": "独立学习档案：已记录 {{kps}} 个知识点、{{evidences}} 条学习证据（开始新游戏不会清空）。",
-    "corruptedSaveMessage": "检测到损坏的存档，已原样保留原始数据，请点击开始新游戏或修复存档。",
-    "futureSaveMessage": "检测到来自更高版本的存档，当前版本已拒绝读取并原样保留原始数据。",
+    "corruptedSaveMessage": "检测到损坏的存档。原数据已保留；可以开始新游戏，但本轮进度无法保存。请恢复备份后重试。",
+    "futureSaveMessage": "检测到来自更高版本的存档。原数据已保留；可以开始新游戏，但本轮进度无法保存。请使用兼容版本。",
     "startButton": "开始樱花村冒险",
     "continueButton": "继续冒险存档",
     "noSaveMessage": "当前没有可恢复的樱花村存档。",
@@ -1208,7 +1497,7 @@
     "emptyBagLabel": "空",
     "currencyUnit": "円",
     "completeTitle": "初到樱花村 · 跑腿完成！",
-    "completeSummary": "你已经通过理解日语告示、委托、数量、单价与找零，完成了樱花村的第一件真实跑腿任务。",
+    "completeSummary": "花子收到苹果了。再和茶亭的健司说话，听取新委托，帮他订一份水果。",
     "reviewTitle": "樱花村回访复习",
     "reviewCompleteSummary": "已完成本轮情境复习，新的学习证据已写入独立学习档案，主线剧情与一次性谢礼均保持不变。",
     "exploreButton": "继续在村里逛逛（回访）",
