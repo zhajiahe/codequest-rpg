@@ -1,5 +1,7 @@
 <script setup>
 import { inject, nextTick, onMounted, ref } from 'vue'
+import BackupPanel from './BackupPanel.vue'
+import { getActivePackId } from '../modules/codequest-core/pack'
 import { playCue } from './audio'
 
 const props = defineProps({
@@ -17,6 +19,14 @@ const props = defineProps({
 
 const rpgGuiInteraction = inject('rpgGuiInteraction')
 const firstControl = ref(null)
+const backupControl = ref(null)
+const backupOpen = ref(false)
+const supportsBackup = getActivePackId() === 'jp-sakura-village'
+
+function closeBackup() {
+  backupOpen.value = false
+  nextTick(() => backupControl.value?.focus())
+}
 
 onMounted(() => nextTick(() => firstControl.value?.focus()))
 
@@ -33,25 +43,35 @@ function choose(action) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="cq-title-heading"
-      aria-describedby="cq-title-description"
+      :aria-describedby="backupOpen ? undefined : 'cq-title-description'"
     >
       <img class="cq-emblem" src="/codequest-art/codequest-emblem.png" alt="" width="64" height="64" />
       <p class="cq-kicker">{{ kicker || 'An adaptive learning adventure' }}</p>
       <h1 id="cq-title-heading" v-if="heading">{{ heading }}</h1>
       <h1 id="cq-title-heading" v-else>Code<span>Quest</span></h1>
-      <p id="cq-title-description">
-        {{ description || `Learn ${topic}. Help the village. Defeat the bug.` }}
-      </p>
-      <p v-if="prototypeNote" class="cq-prototype-note">{{ prototypeNote }}</p>
-      <p v-if="saveMessage" class="cq-save-message" role="status">{{ saveMessage }}</p>
-      <div class="cq-actions">
-        <button ref="firstControl" type="button" class="cq-primary" @click="choose('new')">
-          {{ primaryLabel || 'New Quest' }}
-        </button>
-        <button type="button" :disabled="!hasSave" @click="choose('continue')">
-          {{ secondaryLabel || 'Continue' }}<span v-if="saveLabel" class="cq-button-detail">{{ saveLabel }}</span>
-        </button>
-      </div>
+      <BackupPanel v-if="backupOpen" @close="closeBackup" />
+      <template v-else>
+        <p id="cq-title-description">
+          {{ description || `Learn ${topic}. Help the village. Defeat the bug.` }}
+        </p>
+        <p v-if="prototypeNote" class="cq-prototype-note">{{ prototypeNote }}</p>
+        <p v-if="saveMessage" class="cq-save-message" role="status">{{ saveMessage }}</p>
+        <div class="cq-actions">
+          <button ref="firstControl" type="button" class="cq-primary" @click="choose('new')">
+            {{ primaryLabel || 'New Quest' }}
+          </button>
+          <button type="button" data-action="continue" :disabled="!hasSave" @click="choose('continue')">
+            {{ secondaryLabel || 'Continue' }}<span v-if="saveLabel" class="cq-button-detail">{{ saveLabel }}</span>
+          </button>
+        </div>
+        <button
+          v-if="supportsBackup"
+          ref="backupControl"
+          type="button"
+          data-action="open-backup"
+          @click="backupOpen = true"
+        >本地备份 · 导出 / 恢复</button>
+      </template>
     </main>
   </div>
 </template>
@@ -118,6 +138,13 @@ button {
   color: var(--cq-text);
   font: 600 1rem inherit;
   cursor: pointer;
+}
+[data-action="open-backup"] {
+  margin-top: 0.7rem;
+  color: var(--cq-blue);
+  background: transparent;
+  border: none;
+  text-decoration: underline;
 }
 button.cq-primary {
   border-color: var(--cq-gold);

@@ -53,8 +53,11 @@ test('N5: new context transfers once, never stacked with recall; survives save/l
   assert.equal(expected.spaced, 0)
   assert.equal(reviewKind(expected, directions), 'independent_correct')
   const store = new LearningProfileStore()
-  let raw: string | null = null
-  const storage = { getItem: () => raw, setItem: (_: string, v: string) => { raw = v } }
+  const records = new Map<string, string>()
+  const storage = {
+    getItem: (key: string) => records.get(key) ?? null,
+    setItem: (key: string, value: string) => { records.set(key, value) },
+  }
   assert.ok(store.save(storage, { ...createInitialLearningProfile(), evidenceLog: [first, second] }).ok)
   const restored = store.load(storage)
   assert.ok(restored.ok)

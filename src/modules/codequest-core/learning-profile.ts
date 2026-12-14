@@ -1,3 +1,4 @@
+import { recoverBackup, PROFILE_KEY } from './backup-journal'
 import { z } from 'zod'
 import {
   AbilityDimensionSchema,
@@ -10,7 +11,7 @@ import {
 import type { HelpLevel, LearningEvidenceDraft } from './pedagogy'
 
 export const CURRENT_LEARNING_SCHEMA_VERSION = 1
-export const LEARNING_PROFILE_STORAGE_KEY = 'codequest-learning-profile'
+export const LEARNING_PROFILE_STORAGE_KEY = PROFILE_KEY
 
 export interface StorageLike {
   getItem(key: string): string | null
@@ -524,6 +525,11 @@ export class LearningProfileStore {
   load(storage: StorageLike | null | undefined): LearningProfileLoadResult {
     if (!storage) {
       return { ok: true, profile: createInitialLearningProfile(), isNew: true }
+    }
+    // The game load and save paths also enter here before reading a slot.
+    if (!recoverBackup(storage)) return {
+      ok: false, reason: "corrupted", rawPreserved: true,
+      error: "上次恢复尚未完成，请关闭其他标签页、检查存储空间并刷新。",
     }
     const raw = storage.getItem(this.key)
     if (raw == null) {
