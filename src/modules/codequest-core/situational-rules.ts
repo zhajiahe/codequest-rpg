@@ -210,16 +210,21 @@ export function issueActivityInstance(
 
 // LAN playtests over HTTP lack randomUUID(). getRandomValues works there too.
 // Restoring a checkpoint must not reuse the earlier attempt's evidence key.
-export function issueOrderInstance(
+export function issueFreshActivityInstance(
   state: GameProgressState,
   opts: { questId: string; activityId: string; npcId: string },
   source: Pick<Crypto, 'getRandomValues'> = crypto
-): GameProgressState {
+) {
   const issued = issueActivityInstance(state, opts)
   const nonce = source.getRandomValues(new Uint8Array(16))
-  issued.state.pendingActivity!.activityInstanceId += ':' +
+  issued.activityInstanceId += ':' +
     Array.from(nonce, (n) => n.toString(16).padStart(2, '0')).join('')
-  return issued.state
+  issued.state.pendingActivity!.activityInstanceId = issued.activityInstanceId
+  return issued
+}
+
+export function issueOrderInstance(...args: Parameters<typeof issueFreshActivityInstance>): GameProgressState {
+  return issueFreshActivityInstance(...args).state
 }
 
 export function clearPendingActivity(state: GameProgressState): GameProgressState {

@@ -69,6 +69,7 @@ export function gradeChoiceActivity(
     questId?: string
     activityInstanceId: string
     choiceId: string
+    retry?: boolean
     helpUsed?: readonly string[]
     timestamp?: string
   }
@@ -121,7 +122,7 @@ export function gradeChoiceActivity(
   let evidenceKind: EvidenceKind
   if (!isCorrect) {
     evidenceKind = 'incorrect'
-  } else if (helpUsed.length > 0) {
+  } else if (submission.retry || helpUsed.length > 0) {
     evidenceKind = 'assisted_correct'
   } else {
     evidenceKind = 'independent_correct'

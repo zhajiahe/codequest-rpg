@@ -56,6 +56,7 @@ import {
   isSituationalNpcActive,
   issueActivityInstance,
   issueOrderInstance,
+  issueFreshActivityInstance,
   serializeGameState,
   type GameProgressState,
 } from './situational-rules'
@@ -459,7 +460,7 @@ export async function openSituationalNpc(
     const active = activePanelByPlayer.get(player.id)
     if (!active) return
     if (active.npcId !== npcId || (data?.sceneKey && data.sceneKey !== active.sceneKey)) return
-    if (active.mode === 'input' && data?.activityInstanceId !== active.activityInstanceId) return
+    if ((active.mode === 'input' || active.mode === 'choice') && data?.activityInstanceId !== active.activityInstanceId) return
     const lvl = String(data?.level || '')
     if (
       lvl !== 'kana' &&
@@ -702,7 +703,7 @@ export async function openSituationalNpc(
     const act = resolveActivityById(pack, nextActId)
     if (!act || act.kind !== 'contextual-choice') return
 
-    const issued = issueActivityInstance(current, {
+    const issued = issueFreshActivityInstance(current, {
       questId: selectedQuest.id,
       activityId: act.id,
       npcId,
@@ -723,6 +724,7 @@ export async function openSituationalNpc(
         activityId: act.id,
         activityInstanceId: issued.activityInstanceId,
         title: selectedQuest.title,
+        openedHelp: [],
         lines: introLines,
         choices: act.choices,
       })
@@ -765,6 +767,7 @@ export async function openSituationalNpc(
         questId: quest.id,
         activityInstanceId: pending.activityInstanceId,
         choiceId: String(data?.choiceId || ''),
+        retry: active.retry,
         helpUsed: mergedHelp,
       })
 
@@ -779,9 +782,13 @@ export async function openSituationalNpc(
         return
       }
 
-      setSituationalState(player, ruleRes.state)
-
       if (!grading.ok) {
+        // A correction is help, not an independent recall. Rotate the attempt
+        // before accepting another click, without dropping the opened hints.
+        const retry = issueFreshActivityInstance(ruleRes.state, {
+          questId: quest.id, activityId: activity.id, npcId,
+        })
+        setSituationalState(player, retry.state)
         if (grading.feedbackLine) {
           currentProfile = applyExposureToProfile(
             currentProfile,
@@ -792,12 +799,14 @@ export async function openSituationalNpc(
         }
         saveLearningProfile(currentProfile)
         openPayload(
-          makeBasePayload(pack, ruleRes.state, currentProfile, {
+          makeBasePayload(pack, retry.state, currentProfile, {
             mode: 'choice',
             sceneKey: active.sceneKey,
             questId: quest.id,
             activityId: activity.id,
-            activityInstanceId: pending.activityInstanceId,
+            activityInstanceId: retry.activityInstanceId,
+            retry: true,
+            openedHelp: mergedHelp,
             title:
               quest.kind === 'main' && activity.id === changeAct.id
                 ? pack.scenes.requesterIntro.title
@@ -813,6 +822,7 @@ export async function openSituationalNpc(
         return
       }
 
+      setSituationalState(player, ruleRes.state)
       // Correct choice!
       if (grading.feedbackLines?.length) {
         currentProfile = applyExposureToProfile(
@@ -862,7 +872,7 @@ export async function openSituationalNpc(
         const nextActId = getNextActivityForQuest(pack, ruleRes.state, quest.id)
         const nextAct = nextActId ? resolveActivityById(pack, nextActId) : undefined
         if (nextAct && nextAct.kind === 'contextual-choice') {
-          const nextIssued = issueActivityInstance(ruleRes.state, {
+          const nextIssued = issueFreshActivityInstance(ruleRes.state, {
             questId: quest.id,
             activityId: nextAct.id,
             npcId,
@@ -883,6 +893,7 @@ export async function openSituationalNpc(
               activityId: nextAct.id,
               activityInstanceId: nextIssued.activityInstanceId,
               title: quest.title,
+              openedHelp: [],
               lines: [...(grading.feedbackLines ?? []), ...nextAct.lines],
               choices: nextAct.choices,
             })

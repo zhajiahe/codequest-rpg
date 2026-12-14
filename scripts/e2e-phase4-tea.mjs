@@ -14,6 +14,10 @@ export async function verifyTea(page, { tap, logStep }) {
   const finish = page.locator('[data-scene="quest.side.complete"]')
   await finish.waitFor()
   assert.match(await finish.innerText(), /苹果茶/)
+  const attempts = await page.evaluate(() => JSON.parse(localStorage.getItem('codequest-learning-profile')).evidenceLog
+    .filter(e => e.activityId === 'act.sakura.tea-delivery' && e.evidenceKind !== 'exposure').slice(-2))
+  assert.deepEqual(attempts.map(e => e.evidenceKind), ['incorrect', 'assisted_correct'])
+  assert.notEqual(attempts[0].activityInstanceId, attempts[1].activityInstanceId)
   await tap(finish.locator('[data-action=explore]:enabled'))
   await closed()
   await tap(page.locator('.cq-touch-action'))
