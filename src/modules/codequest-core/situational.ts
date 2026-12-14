@@ -21,6 +21,7 @@ import {
   withInteractPrompt,
 } from './hud'
 import { gradeOrder, orderSupport, type AudioStatus } from './language-order'
+import { reviewKind, reviewSchedule } from './review-schedule'
 import { showQuestMarker } from './events'
 import {
   gradeChoiceActivity,
@@ -313,6 +314,19 @@ export async function startFreshSituationalRun(
   unlockMovement(player)
   startProximityWatcher(player)
   syncHud(player)
+}
+
+function shopReviews(pack: SituationalPack, state: GameProgressState, profile: LearningProfileState, npcId: string) {
+  const schedule = reviewSchedule(pack, profile.evidenceLog, new Date().toISOString())
+  return getAvailableQuestsForNpc(pack, state, npcId).flatMap(q => {
+    if (q.kind !== 'side' || !q.repeatable || q.activityIds.length !== 1) return []
+    const act = resolveActivityById(pack, q.activityIds[0])
+    if (act?.kind !== 'contextual-choice' || act.knowledgePointIds.length !== 1) return []
+    const point = schedule.find(p => p.ability === act.ability && p.knowledgePointId === act.knowledgePointIds[0])
+    const when = !point ? '随时练习' : point.due ? '已到复习时间' :
+      '可提前练习，下次复习：' + new Date(point.dueAt).toLocaleString('zh-CN', { dateStyle: 'short', timeStyle: 'short' })
+    return [{ id: q.id, title: q.title, when }]
+  })
 }
 
 function makeBasePayload(
@@ -693,8 +707,11 @@ export async function openSituationalNpc(
 
   function startChoiceQuest(kind: 'review' | 'side', questId?: string) {
     const active = activePanelByPlayer.get(player.id)
-    if (active?.sceneKey !== 'scene.epilogue.revisit' || active.npcId !== npcId) return
+    if (!active || active.npcId !== npcId) return
+    if (active.sceneKey !== 'scene.epilogue.revisit' &&
+      !(active.sceneKey === 'scene.shop.done' && kind === 'side')) return
     const current = getSituationalState(player)
+    if (current.errand.stage !== 'completed') return
     const available = getAvailableQuestsForNpc(pack, current, npcId)
     const selectedQuest = available.find(q => q.kind === kind && (kind === 'review' || q.id === questId))
     if (!selectedQuest) return
@@ -774,6 +791,13 @@ export async function openSituationalNpc(
       if (grading.invalid) return
 
       for (const draft of grading.evidenceDrafts) {
+        // Multi-point prompts must not award retention for unrelated concepts.
+        if (quest.kind === 'side' && quest.repeatable && draft.evidenceKind === 'independent_correct' &&
+            draft.knowledgePointIds.length === 1) {
+          const point = reviewSchedule(pack, currentProfile.evidenceLog, draft.timestamp)
+            .find(p => p.ability === draft.ability && p.knowledgePointId === draft.knowledgePointIds[0])
+          draft.evidenceKind = reviewKind(point, activity.id)
+        }
         currentProfile = applyEvidenceToProfile(currentProfile, draft).profile
       }
 
@@ -925,7 +949,9 @@ export async function openSituationalNpc(
             ...(quest.completionLines ?? []),
           ],
           completeTitle: side ? quest.title : pack.copy.reviewTitle,
-          completeBody: side
+          completeBody: side && quest.repeatable
+            ? '包裹已装车。可随时来店里帮忙，不会重复发放谢礼。'
+            : side
             ? [reward && `收到：${reward.meaningZh}。`, '委托完成。回到茶亭，可继续复习或查看新委托。'].filter(Boolean).join('')
             : pack.copy.reviewCompleteSummary,
         })
@@ -1148,6 +1174,7 @@ export async function openSituationalNpc(
       makeBasePayload(pack, state, profile, {
         mode: 'dialogue',
         sceneKey: 'scene.shop.done',
+        sideChoices: state.errand.stage === 'completed' ? shopReviews(pack, state, profile, npcId) : [],
         title: pack.scenes.shopOpen.title,
         lines: pack.scenes.shopOpen.afterCompleteLines,
         actionType: 'close',

@@ -680,6 +680,8 @@ try {
   if (process.argv.includes('--phase3')) {
     const { verifyLanguage } = await import('./e2e-phase3-language.mjs')
     await verifyLanguage(page, { openNpcPanel, readUi, logStep, resultsDir })
+    const { verifyParcel } = await import("./e2e-phase5-parcel.mjs")
+    await verifyParcel(page, { openNpcPanel, readUi, logStep })
   }
   await desktopCtx.close()
 
