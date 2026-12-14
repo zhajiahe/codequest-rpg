@@ -17,6 +17,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { TiledParser } from '@canvasengine/tiled'
+import { exportMidQuest, restoreMidQuest } from './e2e-phase7-backup.mjs'
 import { guardLocalNetwork } from './e2e-local-network.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -631,7 +632,8 @@ try {
     timeout: 60000,
   })
   await page.waitForSelector('.cq-title', { timeout: 45000 })
-  const continueBtn = page.locator('.cq-title button:not(.cq-primary)')
+  const midQuestBackup = process.argv.includes('--phase3') ? await exportMidQuest(page, logStep) : null
+  const continueBtn = page.locator('.cq-title [data-action=continue]')
   if (await continueBtn.isDisabled()) {
     throw new Error('Continue button disabled after mid-quest save')
   }
@@ -682,6 +684,7 @@ try {
     await verifyLanguage(page, { openNpcPanel, readUi, logStep, resultsDir })
     const { verifyParcel } = await import("./e2e-phase5-parcel.mjs")
     await verifyParcel(page, { openNpcPanel, readUi, logStep })
+    await restoreMidQuest(page, midQuestBackup, { readUi, logStep })
   }
   await desktopCtx.close()
 

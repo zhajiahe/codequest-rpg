@@ -26,7 +26,7 @@ export async function verifyFestival(page, { tap, logStep }) {
   await tap(page.locator('[data-action=explore]:enabled'))
   await page.locator('.cq-sakura-panel').waitFor({ state: 'detached' })
   await page.reload({ waitUntil: 'domcontentloaded' })
-  const resume = page.locator('.cq-title button:not(.cq-primary)')
+  const resume = page.locator('.cq-title [data-action=continue]')
   await resume.waitFor()
   await tap(resume)
   await page.locator('.cq-objectives').waitFor()

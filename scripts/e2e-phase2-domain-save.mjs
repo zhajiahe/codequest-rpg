@@ -370,7 +370,7 @@ try {
   )
   await page.goto(`${baseOrigin}/?pack=${packId}`, { waitUntil: 'domcontentloaded', timeout: 60000 })
   await page.waitForSelector('.cq-title', { timeout: 45000 })
-  const continueBtn = page.locator('.cq-title button:not(.cq-primary)')
+  const continueBtn = page.locator('.cq-title [data-action=continue]')
   if (await continueBtn.isDisabled()) {
     throw new Error('Continue button disabled despite valid v1 save fixture')
   }
@@ -508,7 +508,7 @@ try {
 
   await page.goto(`${baseOrigin}/?pack=${packId}`, { waitUntil: 'domcontentloaded', timeout: 60000 })
   await page.waitForSelector('.cq-title', { timeout: 45000 })
-  if (!(await page.locator('.cq-title button:not(.cq-primary)').isDisabled())) {
+  if (!(await page.locator('.cq-title [data-action=continue]').isDisabled())) {
     throw new Error('Continue must be disabled on unsupported future save')
   }
   const futureMsg = await page.locator('.cq-save-message').innerText()
@@ -528,7 +528,7 @@ try {
   )
   await page.goto(`${baseOrigin}/?pack=${packId}`, { waitUntil: 'domcontentloaded', timeout: 60000 })
   await page.waitForSelector('.cq-title', { timeout: 45000 })
-  if (!(await page.locator('.cq-title button:not(.cq-primary)').isDisabled())) {
+  if (!(await page.locator('.cq-title [data-action=continue]').isDisabled())) {
     throw new Error('Continue must be disabled on corrupted save')
   }
   const rawAfterCorrupt = await page.evaluate((k) => localStorage.getItem(k), primarySaveKey)

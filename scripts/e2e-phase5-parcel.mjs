@@ -31,7 +31,7 @@ export async function verifyParcel(page, { openNpcPanel, readUi, logStep }) {
   await shop()
   assert.deepEqual(await attempts(), ['transfer'])
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await click('.cq-title button:not(.cq-primary)')
+  await click('.cq-title [data-action=continue]')
   await page.locator('.cq-objectives').waitFor()
   assert.deepEqual(await attempts(), ['transfer'])
   await shop()

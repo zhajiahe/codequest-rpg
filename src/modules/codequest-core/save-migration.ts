@@ -461,7 +461,12 @@ export function loadAndMigrateSaveFromStorage(
   index: number = 0,
   now: string = new Date().toISOString()
 ): StorageLoadMigrationResult {
-  const learnRes = learningStore.load(storage)
+  // Classic games own only their slot. Never let a blocked Sakura restore
+  // hide their Continue option or let a classic migration roll it back.
+  const usesProfile = isSituationalPack(pack)
+  const learnRes = usesProfile
+    ? learningStore.load(storage)
+    : { ok: true as const, profile: createInitialLearningProfile(now) }
   if (!learnRes.ok) {
     return {
       ok: false,
@@ -554,7 +559,7 @@ export function loadAndMigrateSaveFromStorage(
     nextSlots[index] = migRes.slot
     const serializedSlots = JSON.stringify(nextSlots)
     const prevPrimaryRaw = storage.getItem(primaryKey)
-    const prevLearningRaw = storage.getItem(learningStore.key)
+    const prevLearningRaw = usesProfile ? storage.getItem(learningStore.key) : null
 
     if (isSituationalPack(pack)) {
       const saveLearn = learningStore.save(storage, migRes.learningProfile)
@@ -573,9 +578,9 @@ export function loadAndMigrateSaveFromStorage(
     } catch (err: any) {
       // Roll back learning profile if game save write failed
       try {
-        if (prevLearningRaw !== null) {
+        if (usesProfile && prevLearningRaw !== null) {
           storage.setItem(learningStore.key, prevLearningRaw)
-        } else {
+        } else if (usesProfile) {
           storage.removeItem?.(learningStore.key)
         }
         if (prevPrimaryRaw !== null) {
