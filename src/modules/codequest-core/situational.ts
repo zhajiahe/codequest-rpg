@@ -191,25 +191,44 @@ export async function handleSituationalClientReady(
 ): Promise<void> {
   const pack = getSituationalPack()
   if (import.meta.env?.DEV && typeof window !== 'undefined' && pack.id === 'jp-sakura-village') {
-    const weather = new URLSearchParams(window.location.search).get('deliveryReview')
+    const query = new URLSearchParams(window.location.search)
+    const weather = query.get('deliveryReview')
     if (weather === 'rain' || weather === 'clear') {
       const { openRoute } = await import('../../../scripts/sakura-route-review')
-      const run = openRoute(weather)
+      const destination = query.get('deliveryDestination')
+      const run = openRoute(weather, destination === 'east' || destination === 'west' ? destination : undefined)
       const hub = getHubMap(pack)
       if (reviewActions.has(player)) return
+      let panelNumber = 0
       reviewActions.set(player, npc => {
         const gui = player.gui(SITUATIONAL_GUI_ID)
-        gui.on('close', async () => {
-          await gui.close()
-          unlockMovement(player)
-          syncHud(player)
-        })
-        const result = run.visit(npc)
-        player.setVariable('reviewDeliveryObjective', result.objective)
-        gui.open(makeBasePayload(pack, createInitialGameState(pack), createInitialLearningProfile(), {
-          mode: 'dialogue', sceneKey: result.line.id, title: '临时配送 · 审稿试玩',
-          lines: [result.line], actionType: 'close',
-        }), { waitingAction: false, blockPlayerInput: true })
+        const show = (result: ReturnType<typeof run.visit>) => {
+          const instance = 'review.delivery.' + ++panelNumber
+          player.setVariable('reviewDeliveryObjective', result.objective)
+          gui.on('choice', async (data?: { choiceId?: string; activityInstanceId?: string }) => {
+            if (instance !== 'review.delivery.' + panelNumber ||
+                data?.activityInstanceId !== instance || !result.canChoose) return
+            const next = run.act(npc, data.choiceId ?? '')
+            if (next) show(next)
+          })
+          gui.on('close', async () => {
+            ++panelNumber
+            run.close()
+            await gui.close()
+            unlockMovement(player)
+            syncHud(player)
+          })
+          gui.open(makeBasePayload(pack, createInitialGameState(pack), createInitialLearningProfile(), {
+            mode: result.canChoose ? 'choice' : 'dialogue', activityInstanceId: instance,
+            sceneKey: result.line.id, title: '临时配送 · 审稿试玩',
+            lines: [result.line], actionType: 'close',
+            choices: result.canChoose ? [
+              { id: 'ask', labelJp: '道を聞く（问路）', reading: 'みちをきく' },
+              { id: 'deliver', labelJp: '荷物を渡す（交付）', reading: 'にもつをわたす' },
+            ] : [],
+          }), { waitingAction: false, blockPlayerInput: true })
+        }
+        show(run.visit(npc))
       })
       player.setVariable('reviewDeliveryObjective', '请到村口查看告示')
       if (player.getCurrentMap()?.id?.replace(/^map-/, '') !== hub.tiledId) {
