@@ -39,7 +39,7 @@ export function openRoute(weather: Weather, destination = weatherCopy[weather].d
     const words = {
       start: [{ term: '掲示板', reading: 'けいじばん', meaning: '告示牌' }],
       board: [{ term: '荷物', reading: 'にもつ', meaning: '包裹' }, placeWord],
-      contact: [],
+      contact: [{ term: 'どう', reading: 'どう', meaning: '怎样' }],
       hint: [{ term: '届け先', reading: 'とどけさき', meaning: '收货地点' }, placeWord],
       lost: [placeWord],
       arrival: [{ term: 'お礼', reading: 'おれい', meaning: '谢礼' }],
