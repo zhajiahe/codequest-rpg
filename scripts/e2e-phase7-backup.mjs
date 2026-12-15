@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -23,6 +24,11 @@ export async function exportMidQuest(page, logStep) {
   assert.match(name, /^sakura-.*\.json$/)
   const buffer = await readFile(await download.path())
   assert.ok(buffer.length > 0)
+  // Rehearse the real browser download in an isolated process without logging it.
+  const rehearsal = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/rehearse-sakura-backup.ts'],
+    { input: buffer, timeout: 30_000 })
+  assert.equal(rehearsal.status, 0, '2.3 → 2.4 recovery rehearsal failed')
+  logStep('phase7-downloaded-backup-additive-rehearsal')
   await page.locator('[data-action=cancel-backup]').click()
   assert.deepEqual(await fingerprints(page), before)
   logStep('phase7-exported-mid-quest')

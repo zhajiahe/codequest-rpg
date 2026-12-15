@@ -67,6 +67,7 @@ const learningStore = new LearningProfileStore()
 
 let sessionGameState: GameProgressState | null = null
 let sessionLearningProfile: LearningProfileState | null = null
+const reviewActions = new WeakMap<RpgPlayer, (npc: string) => void>()
 let sessionSituationalBooted = false
 const titlePending = new WeakSet<RpgPlayer>()
 const activePanelByPlayer = new Map<
@@ -189,6 +190,37 @@ export async function handleSituationalClientReady(
   player: RpgPlayer
 ): Promise<void> {
   const pack = getSituationalPack()
+  if (import.meta.env?.DEV && typeof window !== 'undefined' && pack.id === 'jp-sakura-village') {
+    const weather = new URLSearchParams(window.location.search).get('deliveryReview')
+    if (weather === 'rain' || weather === 'clear') {
+      const { openRoute } = await import('../../../scripts/sakura-route-review')
+      const run = openRoute(weather)
+      const hub = getHubMap(pack)
+      if (reviewActions.has(player)) return
+      reviewActions.set(player, npc => {
+        const gui = player.gui(SITUATIONAL_GUI_ID)
+        gui.on('close', async () => {
+          await gui.close()
+          unlockMovement(player)
+          syncHud(player)
+        })
+        const result = run.visit(npc)
+        player.setVariable('reviewDeliveryObjective', result.objective)
+        gui.open(makeBasePayload(pack, createInitialGameState(pack), createInitialLearningProfile(), {
+          mode: 'dialogue', sceneKey: result.line.id, title: '临时配送 · 审稿试玩',
+          lines: [result.line], actionType: 'close',
+        }), { waitingAction: false, blockPlayerInput: true })
+      })
+      player.setVariable('reviewDeliveryObjective', '请到村口查看告示')
+      if (player.getCurrentMap()?.id?.replace(/^map-/, '') !== hub.tiledId) {
+        await player.changeMap(hub.tiledId, hub.spawn)
+      }
+      unlockMovement(player)
+      startProximityWatcher(player)
+      syncHud(player)
+      return
+    }
+  }
   const firstBoot = !sessionSituationalBooted
 
   if (firstBoot && !titlePending.has(player)) {
@@ -431,6 +463,10 @@ export async function openSituationalNpc(
   const npc = pack.npcs.find((n) => n.id === npcId)
   if (!npc) return
 
+  if (import.meta.env?.DEV && reviewActions.has(player)) {
+    reviewActions.get(player)!(npcId)
+    return
+  }
   let state = getSituationalState(player)
   let profile = getOrLoadLearningProfile(pack)
   const changeAct = resolveQuestChangeActivity(pack)
