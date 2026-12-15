@@ -187,3 +187,34 @@ test('item_bought requires a purchase; legitimate wrong purchases survive restor
     assert.deepEqual(applyShopRefund(pack, state).state, ready)
   }
 })
+
+test('2.3 exported bytes rehearse in 2.4; rollback, continue and preserve original learning', async () => {
+  const { rehearseBackup, target } = await import('../scripts/rehearse-sakura-backup')
+  const original = source()
+  const initial = new Map(original.map)
+  const old = file(original)
+  const { state, upgraded, pending } = rehearseBackup(old)
+  assert.deepEqual(pending, ['language', 'rights', 'playtest'])
+  assert.equal(state.packVersion, '2.4.0')
+  assert.equal(state.quests['quest.sakura.rain-plan'].status, 'not_started')
+  const refund = applyShopRefund(target, state)
+  assert.ok(refund.ok)
+  assert.equal(refund.state.errand.walletYen, 500)
+  assert.ok(applyShopPurchase(target, refund.state, 'item.ringo', 3).ok)
+  assert.equal(JSON.parse(upgraded).learning, initial.get(PROFILE_KEY))
+  assert.ok(!previewBackup(upgraded, pack, original).ok)
+  assert.throws(() => rehearseBackup(upgraded))
+  assert.throws(() => rehearseBackup(old.replace('item_bought', 'completed')))
+  assert.throws(() => rehearseBackup(' '.repeat(MAX_BACKUP_BYTES + 1)))
+  assert.deepEqual(original.map, initial)
+  const dest = memory()
+  const preview = previewBackup(upgraded, target, dest)
+  assert.ok(preview.ok)
+  const write = dest.setItem
+  dest.setItem = (k, v) => {
+    if (k === PROFILE_KEY) throw new Error('quota')
+    write(k, v)
+  }
+  assert.ok(!applyBackup(preview.preview, target, dest).ok)
+  assert.equal(dest.map.size, 0)
+})

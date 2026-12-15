@@ -687,6 +687,16 @@ try {
     await restoreMidQuest(page, midQuestBackup, { readUi, logStep })
   }
   await desktopCtx.close()
+  if (process.argv.includes('--phase3')) {
+    const { checkRoute } = await import('./e2e-route-review.mjs')
+    for (const weather of ['rain', 'clear']) {
+      const review = await browser.newContext({ viewport: { width: 800, height: 450 }, serviceWorkers: 'block' })
+      if (localNetworkOnly) await guardLocalNetwork(review, baseOrigin, blockedOrigins)
+      activePage = await review.newPage()
+      await checkRoute(activePage, weather, { baseOrigin, openNpcPanel, closePanel, logStep })
+      await review.close()
+    }
+  }
 
   // ===== Part B: Mobile Touch Viewport Verification (390×844, hasTouch: true) =====
   const mobileCtx = await browser.newContext({

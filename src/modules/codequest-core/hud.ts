@@ -203,6 +203,10 @@ export function buildObjectives(player: RpgPlayer): HudObjective[] {
     const state =
       deserializeGameState(anyPack, player.getVariable(SITUATIONAL_STATE_VAR)) ??
       createInitialGameState(anyPack)
+    if (import.meta.env?.DEV && player.getVariable('reviewDeliveryObjective')) {
+      const text = String(player.getVariable('reviewDeliveryObjective'))
+      return [{ id: 'review.delivery', text, done: text.startsWith('已送达') }]
+    }
     return buildSituationalObjectives(anyPack, state)
   }
   const pack = getPack()
@@ -268,7 +272,7 @@ export function buildHudData(player: RpgPlayer): HudData {
     title: isSituationalPack(pack) ? pack.copy.hudTitle : 'Objectives',
     topic: pack.topic,
     objectives: buildObjectives(player),
-    statusBadges,
+    statusBadges: import.meta.env?.DEV && player.getVariable('reviewDeliveryObjective') ? [] : statusBadges,
     prompt: activePrompt(player),
     telemetry,
   }

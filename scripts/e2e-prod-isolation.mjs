@@ -30,7 +30,7 @@ if (!fs.existsSync(distAssetsDir)) {
   console.error('FAIL: dist/assets not found — run `npm run build` first')
   process.exit(1)
 }
-const forbiddenTokens = ['smoke-unlock', '__cqUnlockLessons', 'unlockCave']
+const forbiddenTokens = ['deliveryReview', 'review.delivery.', 'reviewDeliveryObjective', 'smoke-unlock', '__cqUnlockLessons', 'unlockCave']
 // Candidate lessons are reviewed outside the shipped runtime. Check the real bundle,
 // not just the directory layout: accidental imports must not make them playable.
 const candidateDir = path.join(root, 'content-updates', 'jp-sakura-village')
