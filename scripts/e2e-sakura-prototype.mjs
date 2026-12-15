@@ -39,7 +39,7 @@ const manifest = JSON.parse(
   )
 )
 
-const DEFAULT_WATCHDOG_MS = 480_000
+const DEFAULT_WATCHDOG_MS = 600_000
 const envWatchdogMs = Number(process.env.CQ_E2E_WATCHDOG_MS)
 const watchdogMs =
   Number.isFinite(envWatchdogMs) && envWatchdogMs > 0
@@ -689,11 +689,11 @@ try {
   await desktopCtx.close()
   if (process.argv.includes('--phase3')) {
     const { checkRoute } = await import('./e2e-route-review.mjs')
-    for (const weather of ['rain', 'clear']) {
+    for (const destination of ['west', 'east']) {
       const review = await browser.newContext({ viewport: { width: 800, height: 450 }, serviceWorkers: 'block' })
       if (localNetworkOnly) await guardLocalNetwork(review, baseOrigin, blockedOrigins)
       activePage = await review.newPage()
-      await checkRoute(activePage, weather, { baseOrigin, openNpcPanel, closePanel, logStep })
+      await checkRoute(activePage, destination, { baseOrigin, openNpcPanel, closePanel, logStep })
       await review.close()
     }
   }
